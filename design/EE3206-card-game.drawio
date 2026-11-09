@@ -1,0 +1,387 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="01-combat-and-deck" name="01  Combatants and card ownership">
+    <mxGraphModel dx="1900" dy="1510" grid="1" gridSize="10" page="1" pageWidth="1900" pageHeight="1510">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="01  Combatants and card ownership" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=30;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="20" width="1800" height="40" />
+        </mxCell>
+        <mxCell id="subtitle" value="Core state and responsibilities | Abstract names/methods are italic | - private  + public  # protected" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="65" width="1800" height="30" />
+        </mxCell>
+        <mxCell id="edge0" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Player" target="Combatant">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="335" y="710" />
+            <mxPoint as="targetPoint" x="820" y="636" />
+            <Array as="points">
+              <mxPoint x="335" y="660" />
+              <mxPoint x="820" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge1" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.49107142857142855;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Enemy" target="Combatant">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="955" y="710" />
+            <mxPoint as="targetPoint" x="955" y="636" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge2" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.24528301886792453;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Goblin" target="Enemy">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="700" y="1110" />
+            <mxPoint as="targetPoint" x="820" y="866" />
+            <Array as="points">
+              <mxPoint x="700" y="1050" />
+              <mxPoint x="820" y="1050" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge3" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7358490566037735;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Guard" target="Enemy">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1190" y="1110" />
+            <mxPoint as="targetPoint" x="1080" y="866" />
+            <Array as="points">
+              <mxPoint x="1190" y="1050" />
+              <mxPoint x="1080" y="1050" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge4" value="owns" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;startArrow=diamond;startFill=1;endArrow=none;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.17676767676767677;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Player" target="Deck">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="335" y="962" />
+            <mxPoint as="targetPoint" x="1300" y="780" />
+            <Array as="points">
+              <mxPoint x="335" y="1030" />
+              <mxPoint x="1255" y="1030" />
+              <mxPoint x="1255" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult4_0" value="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="342" y="969" width="50" height="22" />
+        </mxCell>
+        <mxCell id="mult4_1" value="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1257" y="787" width="50" height="22" />
+        </mxCell>
+        <mxCell id="Combatant" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;i&gt;Combatant&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- name: String {final}&lt;br&gt;- maxHp: int {final}&lt;br&gt;- hp: int&lt;br&gt;- block: int&lt;br&gt;- effects: List&amp;lt;StatusEffect&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ getName(): String&lt;br&gt;+ getHp(): int&lt;br&gt;+ getBlock(): int&lt;br&gt;+ takeDamage(amount: int): void&lt;br&gt;+ takeDirectDamage(amount: int): void&lt;br&gt;+ heal(amount: int): void&lt;br&gt;+ addBlock(amount: int): void&lt;br&gt;+ addStatus(effect: StatusEffect): void&lt;br&gt;+ calculateAttackDamage(base: int): int&lt;br&gt;+ onTurnStart(): void&lt;br&gt;+ onTurnEnd(): void&lt;br&gt;+ clearBattleState(): void&lt;br&gt;+ isAlive(): boolean&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="680" y="120" width="560" height="516" />
+        </mxCell>
+        <mxCell id="Player" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;Player&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- maxMp: int {final}&lt;br&gt;- mp: int&lt;br&gt;- deck: Deck {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ getMp(): int&lt;br&gt;+ getDeck(): Deck&lt;br&gt;+ resetMana(): void&lt;br&gt;+ spendMana(amount: int): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="710" width="530" height="252" />
+        </mxCell>
+        <mxCell id="Enemy" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;i&gt;Enemy&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- baseDamage: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;# attack(target: Player): void&lt;br&gt;&lt;i&gt;+ takeTurn(target: Player): void&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="710" width="530" height="156" />
+        </mxCell>
+        <mxCell id="Deck" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;Deck&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- ownedCards: List&amp;lt;Card&amp;gt;&lt;br&gt;- drawPile: List&amp;lt;Card&amp;gt;&lt;br&gt;- hand: List&amp;lt;Card&amp;gt;&lt;br&gt;- discardPile: List&amp;lt;Card&amp;gt;&lt;br&gt;- random: Random {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ startBattle(): void&lt;br&gt;+ draw(count: int): void&lt;br&gt;+ getHand(): List&amp;lt;Card&amp;gt;&lt;br&gt;+ containsInHand(card: Card): boolean&lt;br&gt;+ discard(card: Card): void&lt;br&gt;+ discardHand(): void&lt;br&gt;+ addCard(card: Card): void&lt;br&gt;- reshuffleDiscard(): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1300" y="710" width="530" height="396" />
+        </mxCell>
+        <mxCell id="Goblin" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;Goblin&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ takeTurn(target: Player): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="1110" width="440" height="132" />
+        </mxCell>
+        <mxCell id="Guard" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;Guard&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- turnCount: int&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ takeTurn(target: Player): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="970" y="1110" width="440" height="132" />
+        </mxCell>
+        <mxCell id="note0" value="&lt;b&gt;MODEL RULES&lt;/b&gt;&lt;br&gt;HP, block and effects belong to Combatant.&lt;br&gt;Only Player owns MP and a Deck.&lt;br&gt;Goblin attacks every turn.&lt;br&gt;Guard alternates block and attack.&lt;br&gt;A boss may reuse Guard with higher stats.&lt;br&gt;&lt;br&gt;Combatant is abstract because the game&lt;br&gt;creates players/enemies, never a generic&lt;br&gt;combatant. It need not have abstract methods." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="120" width="1100" height="250" />
+        </mxCell>
+        <mxCell id="note1" value="&lt;b&gt;CROSS-PAGE TYPES&lt;/b&gt;&lt;br&gt;Card and StatusEffect: page 02.&lt;br&gt;Deck owns 0..* Card objects.&lt;br&gt;Combatant owns 0..* active effects.&lt;br&gt;&lt;br&gt;All collection fields are private.&lt;br&gt;getHand() returns a read-only snapshot.&lt;br&gt;Each physical card is a distinct object.&lt;br&gt;Piles reference the same owned cards;&lt;br&gt;they do not make duplicate game cards." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1310" y="120" width="560" height="250" />
+        </mxCell>
+        <mxCell id="note2" value="&lt;b&gt;TURN CONTRACT&lt;/b&gt;&lt;br&gt;onTurnStart(): clear old block, then trigger status start hooks.&lt;br&gt;onTurnEnd(): decrement effect durations, then remove expired effects.&lt;br&gt;Normal damage consumes block first; direct damage bypasses block.&lt;br&gt;clearBattleState(): clear block and effects, preserving current HP." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="1325" width="1100" height="125" />
+        </mxCell>
+        <mxCell id="note3" value="&lt;b&gt;DECK CONTRACT&lt;/b&gt;&lt;br&gt;startBattle(): shuffle owned cards into a fresh draw pile.&lt;br&gt;draw(n): reshuffle the discard pile when needed.&lt;br&gt;Stop drawing if both available piles are empty.&lt;br&gt;Owned cards persist between battles; piles are reset." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1050" y="1325" width="820" height="125" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="02-cards-and-status-effects" name="02  Cards and status effects">
+    <mxGraphModel dx="2000" dy="1610" grid="1" gridSize="10" page="1" pageWidth="2000" pageHeight="1610">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="02  Cards and status effects" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=30;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="20" width="1900" height="40" />
+        </mxCell>
+        <mxCell id="subtitle" value="Inheritance expresses different behavior; constructor values express different strengths of the same behavior." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="65" width="1900" height="30" />
+        </mxCell>
+        <mxCell id="edge0" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.0;exitY=0.48717948717948717;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2571428571428571;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="AttackCard" target="Card">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="70" y="626" />
+            <mxPoint as="targetPoint" x="260" y="372" />
+            <Array as="points">
+              <mxPoint x="35" y="626" />
+              <mxPoint x="35" y="470" />
+              <mxPoint x="260" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge1" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.0;exitY=0.48717948717948717;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2571428571428571;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="BlockCard" target="Card">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="70" y="906" />
+            <mxPoint as="targetPoint" x="260" y="372" />
+            <Array as="points">
+              <mxPoint x="35" y="906" />
+              <mxPoint x="35" y="470" />
+              <mxPoint x="260" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge2" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.0;exitY=0.48717948717948717;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2571428571428571;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="HealCard" target="Card">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="70" y="1186" />
+            <mxPoint as="targetPoint" x="260" y="372" />
+            <Array as="points">
+              <mxPoint x="35" y="1186" />
+              <mxPoint x="35" y="470" />
+              <mxPoint x="260" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge3" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.0;exitY=0.4222222222222222;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7571428571428571;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="StrengthCard" target="Card">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="650" y="626" />
+            <mxPoint as="targetPoint" x="610" y="372" />
+            <Array as="points">
+              <mxPoint x="635" y="626" />
+              <mxPoint x="635" y="470" />
+              <mxPoint x="610" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge4" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.0;exitY=0.4222222222222222;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7571428571428571;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="PoisonCard" target="Card">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="650" y="1186" />
+            <mxPoint as="targetPoint" x="610" y="372" />
+            <Array as="points">
+              <mxPoint x="635" y="1186" />
+              <mxPoint x="635" y="470" />
+              <mxPoint x="610" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge5" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6216216216216216;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="StrengthEffect" target="StatusEffect">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1630" y="550" />
+            <mxPoint as="targetPoint" x="1630" y="324" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge6" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=1.0;exitY=0.5757575757575758;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9054054054054054;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="PoisonEffect" target="StatusEffect">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1910" y="1186" />
+            <mxPoint as="targetPoint" x="1840" y="324" />
+            <Array as="points">
+              <mxPoint x="1950" y="1186" />
+              <mxPoint x="1950" y="470" />
+              <mxPoint x="1840" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge7" value="creates" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=open;dashed=1;exitX=1.0;exitY=0.5555555555555556;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.7575757575757576;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="StrengthCard" target="StrengthEffect">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1200" y="650" />
+            <mxPoint as="targetPoint" x="1350" y="650" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge8" value="creates" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=open;dashed=1;exitX=1.0;exitY=0.5555555555555556;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.7575757575757576;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="PoisonCard" target="PoisonEffect">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1200" y="1210" />
+            <mxPoint as="targetPoint" x="1350" y="1210" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Card" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;i&gt;Card&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- name: String {final}&lt;br&gt;- cost: int {final}&lt;br&gt;- targetType: TargetType {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ getName(): String&lt;br&gt;+ getCost(): int&lt;br&gt;+ canTarget(user: Player, target: Combatant): boolean&lt;br&gt;&lt;i&gt;+ applyEffect(user: Player, target: Combatant): void&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="120" width="700" height="252" />
+        </mxCell>
+        <mxCell id="StatusEffect" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;i&gt;StatusEffect&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- remainingTurns: int&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ onTurnStart(owner: Combatant): void&lt;br&gt;+ modifyAttackDamage(base: int): int&lt;br&gt;+ elapseTurn(): void&lt;br&gt;+ isExpired(): boolean&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1170" y="120" width="740" height="204" />
+        </mxCell>
+        <mxCell id="AttackCard" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;AttackCard&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- damage: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ applyEffect(user: Player,&lt;br&gt;    target: Combatant): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="550" width="550" height="156" />
+        </mxCell>
+        <mxCell id="BlockCard" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;BlockCard&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- blockAmount: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ applyEffect(user: Player,&lt;br&gt;    target: Combatant): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="830" width="550" height="156" />
+        </mxCell>
+        <mxCell id="HealCard" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;HealCard&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- healAmount: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ applyEffect(user: Player,&lt;br&gt;    target: Combatant): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="1110" width="550" height="156" />
+        </mxCell>
+        <mxCell id="StrengthCard" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;StrengthCard&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- bonus: int {final}&lt;br&gt;- duration: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ applyEffect(user: Player,&lt;br&gt;    target: Combatant): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="550" width="550" height="180" />
+        </mxCell>
+        <mxCell id="PoisonCard" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;PoisonCard&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- damagePerTurn: int {final}&lt;br&gt;- duration: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ applyEffect(user: Player,&lt;br&gt;    target: Combatant): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="1110" width="550" height="180" />
+        </mxCell>
+        <mxCell id="StrengthEffect" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;StrengthEffect&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- bonus: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ modifyAttackDamage(base: int): int&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1350" y="550" width="560" height="132" />
+        </mxCell>
+        <mxCell id="PoisonEffect" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;PoisonEffect&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- damagePerTurn: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ onTurnStart(owner: Combatant): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1350" y="1110" width="560" height="132" />
+        </mxCell>
+        <mxCell id="note0" value="&lt;b&gt;TargetType enum&lt;/b&gt;&lt;br&gt;SELF&lt;br&gt;ENEMY&lt;br&gt;&lt;br&gt;Card.canTarget checks&lt;br&gt;the category and life state.&lt;br&gt;BattleController also&lt;br&gt;checks battle membership." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="820" y="125" width="1100" height="200" />
+        </mxCell>
+        <mxCell id="note1" value="&lt;b&gt;STATUS HOOK DEFAULTS&lt;/b&gt;&lt;br&gt;onTurnStart(): no operation.&lt;br&gt;modifyAttackDamage(base): return base.&lt;br&gt;Subclasses override only what changes.&lt;br&gt;&lt;br&gt;Each application creates a fresh effect.&lt;br&gt;Repeated effects coexist independently." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1350" y="830" width="620" height="175" />
+        </mxCell>
+        <mxCell id="note2" value="&lt;b&gt;SIX CARD EXAMPLES&lt;/b&gt;&lt;br&gt;Strike: AttackCard(1 MP, 6 damage)&lt;br&gt;Heavy strike: AttackCard(2 MP, 10 damage)&lt;br&gt;Defend: BlockCard(1 MP, 5 block)&lt;br&gt;Heal: HealCard(2 MP, 4 HP)&lt;br&gt;Strength: StrengthCard(1 MP, +2, 2 turns)&lt;br&gt;Poison: PoisonCard(1 MP, 3, 2 turns)" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="830" width="1100" height="175" />
+        </mxCell>
+        <mxCell id="note3" value="&lt;b&gt;CARD CONTRACT&lt;/b&gt;&lt;br&gt;AttackCard targets an enemy; Block/Heal/Strength target the player.&lt;br&gt;PoisonCard targets an enemy and creates a PoisonEffect.&lt;br&gt;applyEffect() changes combat state only; BattleController validates,&lt;br&gt;spends MP, and moves the card from hand to discard." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="1425" width="1100" height="125" />
+        </mxCell>
+        <mxCell id="note4" value="&lt;b&gt;STATUS CONTRACT&lt;/b&gt;&lt;br&gt;Poison uses direct damage and is not increased by Strength.&lt;br&gt;Strength modifies attack damage from cards or enemy attacks.&lt;br&gt;Duration counts owner turn ends, including the current turn.&lt;br&gt;Remove every temporary effect when the battle ends." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1110" y="1425" width="860" height="125" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="03-game-flow-and-interfaces" name="03  Game flow, locations and presentation">
+    <mxGraphModel dx="2200" dy="1910" grid="1" gridSize="10" page="1" pageWidth="2200" pageHeight="1910">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="03  Game flow, locations and presentation" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=30;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="20" width="2100" height="40" />
+        </mxCell>
+        <mxCell id="subtitle" value="Hollow triangle = inheritance/realization | Filled diamond = composition | Dashed open arrow = dependency" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="65" width="2100" height="30" />
+        </mxCell>
+        <mxCell id="edge0" value="current" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=none;exitX=1.0;exitY=0.3968253968253968;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.43859649122807015;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="GameController" target="Location">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="700" y="230" />
+            <mxPoint as="targetPoint" x="800" y="230" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult0_0" value="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="707" y="237" width="50" height="22" />
+        </mxCell>
+        <mxCell id="mult0_1" value="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="757" y="237" width="50" height="22" />
+        </mxCell>
+        <mxCell id="edge1" value="uses" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=none;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="GameController" target="GameView">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="380" y="130" />
+            <mxPoint as="targetPoint" x="1850" y="130" />
+            <Array as="points">
+              <mxPoint x="380" y="95" />
+              <mxPoint x="1850" y="95" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult1_0" value="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="387" y="106" width="50" height="22" />
+        </mxCell>
+        <mxCell id="mult1_1" value="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1857" y="106" width="50" height="22" />
+        </mxCell>
+        <mxCell id="edge2" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.234375;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="CombatRoom" target="Location">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="380" y="680" />
+            <mxPoint as="targetPoint" x="950" y="358" />
+            <Array as="points">
+              <mxPoint x="380" y="570" />
+              <mxPoint x="950" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge3" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="RestRoom" target="Location">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1120" y="680" />
+            <mxPoint as="targetPoint" x="1120" y="358" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge4" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;dashed=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="ConsoleView" target="GameView">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1850" y="680" />
+            <mxPoint as="targetPoint" x="1850" y="406" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge5" value="creates / runs" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=open;dashed=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4444444444444444;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="CombatRoom" target="BattleController">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="380" y="836" />
+            <mxPoint as="targetPoint" x="380" y="1110" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge6" value="" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=block;endFill=0;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="InvalidActionException" target="Exception">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1270" y="1160" />
+            <mxPoint as="targetPoint" x="1270" y="1112" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge7" value="throws" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=open;dashed=1;exitX=1.0;exitY=0.40229885057471265;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.6818181818181818;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="BattleController" target="InvalidActionException">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="780" y="1250" />
+            <mxPoint as="targetPoint" x="930" y="1250" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge8" value="next" style="html=1;rounded=0;strokeColor=#52647a;strokeWidth=2;endArrow=none;exitX=1.0;exitY=0.3508771929824561;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.8771929824561403;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Location" target="Location">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1440" y="210" />
+            <mxPoint as="targetPoint" x="1440" y="330" />
+            <Array as="points">
+              <mxPoint x="1490" y="210" />
+              <mxPoint x="1490" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult8_0" value="0..*" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1447" y="217" width="50" height="22" />
+        </mxCell>
+        <mxCell id="mult8_1" value="0..*" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=14;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1447" y="337" width="50" height="22" />
+        </mxCell>
+        <mxCell id="GameController" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;GameController&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- player: Player {final}&lt;br&gt;- currentLocation: Location&lt;br&gt;- view: GameView {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ start(): void&lt;br&gt;- buildRoute(): Location&lt;br&gt;- offerCardReward(): void&lt;br&gt;- chooseNextLocation(): void&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="130" width="640" height="252" />
+        </mxCell>
+        <mxCell id="Location" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;i&gt;Location&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- name: String {final}&lt;br&gt;- nextLocations: List&amp;lt;Location&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ getName(): String&lt;br&gt;+ getNextLocations(): List&amp;lt;Location&amp;gt;&lt;br&gt;+ addNext(next: Location): void&lt;br&gt;&lt;i&gt;+ enter(player: Player, view: GameView): RoomResult&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="800" y="130" width="640" height="228" />
+        </mxCell>
+        <mxCell id="GameView" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E5F5ED;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;«interface» GameView&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;&lt;i&gt;+ showMessage(text: String): void&lt;/i&gt;&lt;br&gt;&lt;i&gt;+ showBattle(player: Player,&lt;/i&gt;&lt;br&gt;    enemies: List&amp;lt;Enemy&amp;gt;): void&lt;br&gt;&lt;i&gt;+ chooseCard(hand: List&amp;lt;Card&amp;gt;): int&lt;/i&gt;&lt;br&gt;&lt;i&gt;+ chooseTarget(enemies: List&amp;lt;Enemy&amp;gt;): Enemy&lt;/i&gt;&lt;br&gt;&lt;i&gt;+ chooseLocation(options: List&amp;lt;Location&amp;gt;): Location&lt;/i&gt;&lt;br&gt;&lt;i&gt;+ chooseReward(options: List&amp;lt;Card&amp;gt;): Card&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1550" y="130" width="600" height="276" />
+        </mxCell>
+        <mxCell id="CombatRoom" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;CombatRoom&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- enemies: List&amp;lt;Enemy&amp;gt; {final}&lt;br&gt;- finalEncounter: boolean {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ enter(player: Player, view: GameView): RoomResult&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="680" width="640" height="156" />
+        </mxCell>
+        <mxCell id="RestRoom" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;RestRoom&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- healAmount: int {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ enter(player: Player, view: GameView): RoomResult&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="800" y="680" width="640" height="132" />
+        </mxCell>
+        <mxCell id="ConsoleView" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;ConsoleView&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- scanner: Scanner {final}&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ showMessage(text: String): void&lt;br&gt;+ showBattle(player: Player,&lt;br&gt;    enemies: List&amp;lt;Enemy&amp;gt;): void&lt;br&gt;+ chooseCard(hand: List&amp;lt;Card&amp;gt;): int&lt;br&gt;+ chooseTarget(enemies: List&amp;lt;Enemy&amp;gt;): Enemy&lt;br&gt;+ chooseLocation(options: List&amp;lt;Location&amp;gt;): Location&lt;br&gt;+ chooseReward(options: List&amp;lt;Card&amp;gt;): Card&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1550" y="680" width="600" height="276" />
+        </mxCell>
+        <mxCell id="BattleController" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;BattleController&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;- player: Player {final}&lt;br&gt;- enemies: List&amp;lt;Enemy&amp;gt; {final}&lt;br&gt;- view: GameView {final}&lt;br&gt;- phase: BattlePhase&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ run(): BattleResult&lt;br&gt;+ playCard(card: Card, target: Combatant): void&lt;br&gt;    throws InvalidActionException&lt;br&gt;- startPlayerTurn(): void&lt;br&gt;- endPlayerTurn(): void&lt;br&gt;- runEnemyTurns(): void&lt;br&gt;- checkResult(): BattleResult&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1110" width="720" height="348" />
+        </mxCell>
+        <mxCell id="InvalidActionException" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#E8F0FE;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;InvalidActionException&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;+ InvalidActionException(message: String)&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="930" y="1160" width="680" height="132" />
+        </mxCell>
+        <mxCell id="Exception" value="&lt;table style=&quot;width:100%;border-collapse:collapse;font-family:Consolas;font-size:17px;line-height:24px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#ECEFF3;padding:10px 14px;font-size:21px;height:30px&quot;&gt;&lt;b&gt;Exception (java.lang)&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px;border-bottom:1px solid #9eacc0&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px 14px&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="shape=rectangle;html=1;whiteSpace=wrap;overflow=fill;fillColor=#ffffff;strokeColor=#52647a;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1020" y="980" width="500" height="132" />
+        </mxCell>
+        <mxCell id="note0" value="&lt;b&gt;ENUMS&lt;/b&gt;&lt;br&gt;BattlePhase: PLAYER_TURN, ENEMY_TURN, FINISHED&lt;br&gt;BattleResult: ONGOING, PLAYER_WON, PLAYER_LOST&lt;br&gt;RoomResult: CLEARED, RESTED, DEFEAT, VICTORY&lt;br&gt;&lt;br&gt;GameController rewards CLEARED, then offers next locations.&lt;br&gt;RESTED offers next locations. DEFEAT / VICTORY end the run.&lt;br&gt;A final CombatRoom maps PLAYER_WON to VICTORY." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="840" y="1420" width="1100" height="200" />
+        </mxCell>
+        <mxCell id="note1" value="&lt;b&gt;GameView CONTRACT&lt;/b&gt;&lt;br&gt;chooseCard returns a hand index;&lt;br&gt;-1 means End Turn.&lt;br&gt;Other choices return one item&lt;br&gt;from the provided options.&lt;br&gt;A controller validates every choice.&lt;br&gt;&lt;br&gt;Only ConsoleView reads input&lt;br&gt;or prints to the console.&lt;br&gt;A later GUI can implement the&lt;br&gt;same display/input contract,&lt;br&gt;with suitable event-loop adaptation." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1650" y="1160" width="520" height="300" />
+        </mxCell>
+        <mxCell id="note2" value="&lt;b&gt;PLAY-CARD CONTRACT&lt;/b&gt;&lt;br&gt;1. Require player phase, living player, and card in hand.&lt;br&gt;2. Validate target category, living target, and battle membership.&lt;br&gt;3. Check sufficient MP before changing any state.&lt;br&gt;4. Spend MP, apply effect, discard exactly that card, check result.&lt;br&gt;InvalidActionException is caught at the action loop; show a message&lt;br&gt;and let the player retry. Ordinary menu parsing stays in the view." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1640" width="1100" height="175" />
+        </mxCell>
+        <mxCell id="note3" value="&lt;b&gt;OTHER RELATIONSHIPS / NOTATION&lt;/b&gt;&lt;br&gt;GameController owns one Player; CombatRoom owns its enemies.&lt;br&gt;BattleController borrows the Player, enemies and GameView.&lt;br&gt;BattleController uses Card and calls Enemy.takeTurn polymorphically.&lt;br&gt;Location links are associations: branching routes may rejoin.&lt;br&gt;Interface operations are public and abstract; implementations override them.&lt;br&gt;Constructors and routine getters are omitted unless useful to explain a contract." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=17;fontFamily=Consolas;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1130" y="1640" width="1040" height="175" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

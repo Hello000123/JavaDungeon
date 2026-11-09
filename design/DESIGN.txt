@@ -1,0 +1,263 @@
+EE3206 CARD COMBAT GAME - PROPOSED DESIGN V1
+
+Purpose
+This is an implementation proposal for your team to discuss and adapt, not
+implemented Java source or a finished game. It assumes one player, turn-based
+combat, simple cards, Strength and Poison, and a short fixed branching route.
+Block, card rewards, and rest rooms are suggested additions to the original idea.
+The interface starts as a console implementation. Numeric balance is provisional.
+
+Files
+EE3206-card-game.drawio: editable UML with three pages; open with draw.io.
+01-combat-and-deck.png/.svg: combatants, enemies, and deck ownership.
+02-cards-and-status-effects.png/.svg: card and status inheritance.
+03-game-flow-and-interfaces.png/.svg: controllers, locations, UI, exceptions.
+PNG files are convenient previews; SVG files remain sharp when enlarged.
+
+Reading the diagrams
+Each class has a name, attribute compartment, and operation compartment.
+- is private, + is public, # is protected. Italics indicate abstract classes
+or abstract operations. {final} means a Java field is assigned once.
+A hollow triangle points to the superclass; a dashed hollow triangle points
+to an implemented interface. A filled diamond is at the owner of a composed
+object. A plain line is an association; a dashed open arrow is a dependency.
+The three pages describe one model. Some cross-page relationships are written
+as notes rather than drawn across pages. Routine constructors/getters are omitted
+from the pictures; important constructor inputs are listed below.
+
+Suggested packages
+edu.project.cardgame.app       Main, GameController
+edu.project.cardgame.combat    BattleController, BattlePhase, BattleResult
+edu.project.cardgame.character Combatant, Player, Enemy, Goblin, Guard
+edu.project.cardgame.card      Card, TargetType, Deck, five concrete card classes
+edu.project.cardgame.status    StatusEffect, StrengthEffect, PoisonEffect
+edu.project.cardgame.location  Location, CombatRoom, RestRoom, RoomResult
+edu.project.cardgame.ui        GameView, ConsoleView
+edu.project.cardgame.exception InvalidActionException
+Main only constructs the initial objects and calls GameController.start().
+Use your team's chosen package prefix consistently.
+
+1. Combatants and encapsulation
+Combatant is the abstract shared parent of Player and Enemy. It owns name,
+maxHp, current hp, block, and a private List<StatusEffect>. The shared damage,
+healing, block and status logic lives here once. Combatant can be abstract
+without abstract methods: the game never creates a generic Combatant.
+
+takeDamage(n) consumes block first, then reduces HP, clamped at zero.
+takeDirectDamage(n) bypasses block; Poison uses this operation.
+heal(n) cannot increase HP above maxHp. Negative amounts are programming errors
+and should be rejected. maxHp must be positive. A new combatant starts at maxHp.
+calculateAttackDamage(base) applies each active effect's modifier in order.
+With additive Strength modifiers, the result is base plus all strength bonuses.
+Read-only getters for maxHp/effects may be added for display. Never return the
+mutable internal effect list. There is no unrestricted public setHp().
+
+Player adds maxMp, mp, and one Deck. Enemies do not need MP or decks.
+resetMana() sets mp to maxMp. spendMana(n) requires 0 <= n <= mp.
+BattleController checks affordability before calling it; a direct invalid call
+is a programming/precondition error, not a reason to allow negative MP.
+The player and the deck persist throughout the run.
+
+Enemy is abstract and adds baseDamage and abstract takeTurn(Player).
+Its protected attack(Player) uses calculateAttackDamage(baseDamage), then calls
+the player's takeDamage(). Goblin attacks every turn. Guard alternates gaining
+block and attacking, using a turnCount instance field. Keep block gain constant
+initially, or add a constructor field if different guards need different values.
+A tougher Guard can be the boss; a new Boss subclass is only necessary if its
+behavior differs. The controller, not Enemy.takeTurn(), invokes turn hooks.
+
+Constructor inputs (examples)
+Combatant(name, maxHp); Player(name, maxHp, maxMp, deck);
+Enemy(name, maxHp, baseDamage); Goblin(name, maxHp, baseDamage);
+Guard(name, maxHp, baseDamage). Child constructors call super(...).
+
+2. Cards and deck management
+Card is abstract because its effect varies. It owns immutable name, cost,
+and TargetType (SELF or ENEMY). Subclasses override applyEffect(Player, Combatant).
+Keep card objects immutable; temporary durations belong to status instances.
+For this version, a card does not spend mana, discard itself, prompt for input,
+or choose a target. Those are battle/UI responsibilities.
+
+AttackCard(name, cost, damage): ENEMY; damage is modified by the player's Strength.
+BlockCard(name, cost, blockAmount): SELF; adds block to the player.
+HealCard(name, cost, healAmount): SELF; heals the player within maxHp.
+StrengthCard(name, cost, bonus, duration): SELF; creates a fresh StrengthEffect.
+PoisonCard(name, cost, damagePerTurn, duration): ENEMY; creates a fresh PoisonEffect.
+Each subclass passes its fixed TargetType to the Card superclass constructor.
+Card.canTarget checks living targets and SELF identity / ENEMY category.
+BattleController separately checks the enemy belongs to the current battle.
+
+Six example cards use five classes:
+Strike         AttackCard("Strike", 1, 6)
+Heavy Strike   AttackCard("Heavy Strike", 2, 10)
+Defend         BlockCard("Defend", 1, 5)
+Heal           HealCard("Heal", 2, 4)
+Strength       StrengthCard("Strength", 1, 2, 2)
+Poison         PoisonCard("Poison", 1, 3, 2)
+Different damage numbers alone do not justify different subclasses.
+
+Deck owns a persistent ownedCards list and battle lists drawPile, hand,
+discardPile. The battle lists reference the owned card objects. Do not override
+Card.equals() to make identical-looking copies equal in this initial version;
+each physical card is a distinct object, so discarding affects the selected copy.
+Use List<Card>, not Set<Card>, because duplicate card types are allowed.
+
+Deck(initialCards, random) copies the supplied list. Injecting Random makes a
+fixed seed available for reproducible debugging. startBattle() clears all three
+battle piles, copies ownedCards into drawPile, then shuffles. draw(n) moves cards
+from drawPile into hand; when drawPile is empty, shuffle discardPile into it.
+Stop if both are empty. Never duplicate or lose cards during these transitions.
+discard(card) moves exactly one selected object from hand to discardPile.
+discardHand() moves the entire hand. getHand() returns a read-only snapshot.
+addCard(card) adds a reward between battles. Piles are rebuilt at the next battle.
+
+3. Status effects: one abstraction for buffs and debuffs
+StatusEffect is abstract and owns remainingTurns. Its default onTurnStart(owner)
+does nothing and modifyAttackDamage(base) returns base unchanged. Concrete
+classes override only the behavior they need. An abstract class is suitable
+because duration and expiration logic are shared instance state and behavior.
+
+StrengthEffect(bonus, duration) overrides modifyAttackDamage to add its bonus.
+PoisonEffect(damagePerTurn, duration) overrides onTurnStart to deal direct damage.
+elapseTurn() decrements remainingTurns; isExpired() checks remainingTurns <= 0.
+Durations must be positive at construction. Each application is a new object.
+Multiple effects of the same class coexist and expire independently: Strength
+bonuses add together; each Poison instance applies its own damage.
+This avoids a special merge/refresh system in the first version.
+
+Duration counts the affected combatant's turn ends, including the current turn
+if applied during that combatant's turn. Strength with duration 2 applied during
+the player's turn therefore helps later attacks that turn and the next turn.
+Poison with duration 2 applied to an enemy triggers at the start of its next two
+turns. Poison is not an attack, receives no Strength bonus, and bypasses block.
+
+Combatant.onTurnStart(): clear old block, then invoke each status start hook.
+Stop processing combat effects if the owner dies. The controller checks the
+battle result after these hooks and after actions. Dead enemies do not act.
+Combatant.onTurnEnd(): decrement durations, then remove expired effects safely
+after iteration (or with an iterator). Do not mutate a list unsafely in for-each.
+clearBattleState() clears block and effects at battle boundaries, preserving HP.
+Never share one mutable StatusEffect object between different combatants.
+
+4. BattleController and the turn sequence
+BattleController(player, enemies, view) borrows the combatants and view. It owns
+turn coordination, not their underlying HP/card state. run() blocks until the
+fight returns PLAYER_WON or PLAYER_LOST; ONGOING is internal to checkResult().
+
+Suggested sequence:
+1. Clear old temporary battle state; Deck.startBattle(). Check initial result.
+2. PLAYER_TURN: player.onTurnStart(); check result. If alive, reset MP and draw 5.
+3. Show battle and hand. The view returns a card index or -1 for End Turn.
+4. Select an enemy for ENEMY cards; SELF cards automatically use player.
+   The battle coordinator can call card.canTarget(player, player) to recognize
+   these SELF cards. Alternatively expose a read-only getTargetType() getter.
+5. playCard validates phase, ownership, targets and MP before mutation; then
+   spend MP, applyEffect, discard that card, and check the result immediately.
+   If combat continues, return to step 3. At zero MP, End Turn remains available.
+6. End Turn: discard hand, call player.onTurnEnd(), then ENEMY_TURN.
+7. For each living enemy: onTurnStart(); check result; if still alive call
+   takeTurn(player); check result; onTurnEnd(). Stop as soon as combat is over.
+8. Return to step 2 if ONGOING. At completion set FINISHED, clear temporary
+   combat state, and return the result. Player HP and owned cards persist.
+
+checkResult() returns PLAYER_LOST if the player's HP is zero; otherwise
+PLAYER_WON if no enemies are alive; otherwise ONGOING. This defines loss priority
+if a future effect can kill both sides. Reject empty encounters when building
+the route, even though the result check can treat one as an immediate win.
+
+InvalidActionException extends Exception. playCard throws it for a rejected
+action. The action loop catches it, shows its message, and allows another choice.
+Validate everything expected to fail before spending MP or moving cards.
+This is a deliberate small example of propagating a recoverable error to the UI;
+a result object would also be a valid design. Do not throw/catch exceptions to
+implement normal turn advancement. Bad constructor values use an appropriate
+precondition exception such as IllegalArgumentException.
+
+5. Locations and complete game progression
+Location is abstract, with name and a private List<Location> nextLocations.
+enter(Player, GameView) returns RoomResult. Return a read-only list from
+getNextLocations(). addNext() is used only during route construction.
+Connections are associations, not composition: branches may rejoin the same room.
+Build a fixed acyclic route so players cannot revisit a cleared room or repeatedly
+heal in a rest room. Every nonfinal room must have at least one next location.
+
+CombatRoom(name, enemies, finalEncounter) creates and runs a BattleController.
+A normal win returns CLEARED; a final encounter win returns VICTORY; a loss
+returns DEFEAT. RestRoom(name, healAmount) heals the player and returns RESTED.
+GameController uses Location references and calls enter() without testing
+whether the location is a CombatRoom or RestRoom.
+
+GameController(view) builds a starting player/deck and route in initialization.
+start() loops over rooms. On CLEARED, offer three newly constructed card choices,
+add the chosen card to the deck, and choose a next room. On RESTED, choose the
+next room without a card reward. On DEFEAT or VICTORY, display an ending and stop.
+buildRoute() returns the starting Location. offerCardReward() builds the small
+reward list and calls view.chooseReward(). chooseNextLocation() validates that
+the chosen room is in currentLocation.getNextLocations(), then updates the field.
+RoomResult switching is progression state handling; room behavior remains
+polymorphic. Rewards are a suggested feature and can be omitted initially.
+
+6. Interface and UI boundaries
+GameView is an interface defining display and input operations. ConsoleView
+implements it using a Scanner. Controllers depend on GameView, not Scanner.
+chooseCard returns a current hand index or -1; other choose methods return one
+object from the provided options. Do not call them with empty option lists.
+Handle invalid numeric input in ConsoleView by showing an error and prompting
+again. Controllers still validate returned selections before modifying state.
+Keep calls to System.out / Scanner in ConsoleView (apart from startup errors).
+
+An interface is appropriate because presentation is a contract without common
+game state. A later graphical UI can reuse the game model; its event-loop and
+action dispatch need suitable adaptation. This synchronous console contract is
+not a promise that a GUI can simply block its UI thread in chooseCard().
+
+7. Concrete polymorphism examples
+Card selected = hand.get(index);
+selected.applyEffect(player, target);
+The runtime card class determines damage, block, healing, or status application.
+
+for (Enemy enemy : enemies) { enemy.takeTurn(player); }
+Goblin attacks; Guard selects block/attack. Real controller code also applies
+turn hooks and alive/result checks as specified above.
+
+RoomResult result = currentLocation.enter(player, view);
+CombatRoom starts combat; RestRoom heals. The caller uses the Location contract.
+
+for (StatusEffect effect : effects) { amount = effect.modifyAttackDamage(amount); }
+Strength changes the value; Poison inherits the unchanged-value default.
+
+GameView view = new ConsoleView(...);
+The controller only uses operations declared by the GameView interface.
+
+8. Design explanation for your report
+Inheritance captures true is-a relationships: Player is a Combatant;
+AttackCard is a Card. Composition captures has-a relationships: Player has a
+Deck, and Combatant has active StatusEffects. A Deck is not a kind of Player.
+Overridden behavior is actually invoked through parent/interface references.
+Encapsulation keeps HP/MP and collections consistent. Private fields prevent
+arbitrary external mutation; public operations enforce rules.
+Generics provide type safety through List<Card>, List<Enemy>, List<Location>
+and List<StatusEffect>. A custom generic container is unnecessary here.
+final is for fixed configuration/references; it does not make an entire List
+immutable. static belongs to class-wide constants/helpers, not each player's HP.
+The small exception class demonstrates recovery at the controller/UI boundary.
+Do not add save/load or multithreading just to increase the number of concepts.
+
+Suggested integration checks
+- A rejected play does not consume MP, remove a card, or change HP.
+- Two identical-looking physical cards can be discarded independently.
+- Drawing across an empty draw pile preserves the total card count.
+- Block absorbs normal damage, resets on owner turn start, and does not stop Poison.
+- Poison can kill an enemy before it acts; killing the last enemy ends combat.
+- Strength expires at the documented turn end and never increases Poison damage.
+- Each temporary status instance has its own owner and duration.
+- Player HP and acquired cards persist between rooms; battle effects do not.
+- Defeat stops progression; a final encounter victory shows the win ending.
+- A full route can be completed using only the packaged executable and README.
+
+Recommended implementation order
+Combatant/Player/Enemy -> one AttackCard/BlockCard fight -> Deck/turn flow ->
+two statuses -> Location progression -> additional cards/UI polish.
+Assign coding ownership by package, and agree on these method contracts before
+parallel work. All members should also participate in integration and explain
+the inheritance/polymorphism they implemented.

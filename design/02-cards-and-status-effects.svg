@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1610" viewBox="0 0 2000 1610">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="50" y="50" font-family="Segoe UI,monospace" font-size="30" font-weight="bold" font-style="normal" fill="#203047">02  Cards and status effects</text>
+<text x="50" y="82" font-family="Segoe UI,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Inheritance expresses different behavior; constructor values express different strengths of the same behavior.</text>
+<polyline points="70,626 35,626 35,470 260,470 260,372" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="260,372 251.0,390.0 269.0,390.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="70,906 35,906 35,470 260,470 260,372" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="260,372 251.0,390.0 269.0,390.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="70,1186 35,1186 35,470 260,470 260,372" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="260,372 251.0,390.0 269.0,390.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="650,626 635,626 635,470 610,470 610,372" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="610,372 601.0,390.0 619.0,390.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="650,1186 635,1186 635,470 610,470 610,372" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="610,372 601.0,390.0 619.0,390.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1630,550 1630,324" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1630,324 1621.0,342.0 1639.0,342.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1910,1186 1950,1186 1950,470 1840,470 1840,324" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1840,324 1831.0,342.0 1849.0,342.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1200,650 1350,650" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1338.0,644.0 1350,650 1338.0,656.0" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="1225" y="645" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">creates</text>
+<polyline points="1200,1210 1350,1210" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1338.0,1204.0 1350,1210 1338.0,1216.0" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="1225" y="1205" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">creates</text>
+<rect x="80" y="120" width="700" height="252" fill="#ffffff" stroke="#52647a"/>
+<rect x="81" y="121" width="698" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="95" y="153" font-family="Consolas,monospace" font-size="21" font-weight="normal" font-style="italic" fill="#203047">Card</text>
+<text x="95" y="197" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- name: String {final}</text>
+<text x="95" y="221" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- cost: int {final}</text>
+<text x="95" y="245" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- targetType: TargetType {final}</text>
+<polyline points="80,252 780,252" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="95" y="281" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getName(): String</text>
+<text x="95" y="305" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getCost(): int</text>
+<text x="95" y="329" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ canTarget(user: Player, target: Combatant): boolean</text>
+<text x="95" y="353" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ applyEffect(user: Player, target: Combatant): void</text>
+<rect x="1170" y="120" width="740" height="204" fill="#ffffff" stroke="#52647a"/>
+<rect x="1171" y="121" width="738" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="1185" y="153" font-family="Consolas,monospace" font-size="21" font-weight="normal" font-style="italic" fill="#203047">StatusEffect</text>
+<text x="1185" y="197" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- remainingTurns: int</text>
+<polyline points="1170,204 1910,204" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="1185" y="233" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ onTurnStart(owner: Combatant): void</text>
+<text x="1185" y="257" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ modifyAttackDamage(base: int): int</text>
+<text x="1185" y="281" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ elapseTurn(): void</text>
+<text x="1185" y="305" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ isExpired(): boolean</text>
+<rect x="70" y="550" width="550" height="156" fill="#ffffff" stroke="#52647a"/>
+<rect x="71" y="551" width="548" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="85" y="583" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">AttackCard</text>
+<text x="85" y="627" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- damage: int {final}</text>
+<polyline points="70,634 620,634" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="85" y="663" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ applyEffect(user: Player,</text>
+<text x="85" y="687" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    target: Combatant): void</text>
+<rect x="70" y="830" width="550" height="156" fill="#ffffff" stroke="#52647a"/>
+<rect x="71" y="831" width="548" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="85" y="863" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">BlockCard</text>
+<text x="85" y="907" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- blockAmount: int {final}</text>
+<polyline points="70,914 620,914" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="85" y="943" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ applyEffect(user: Player,</text>
+<text x="85" y="967" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    target: Combatant): void</text>
+<rect x="70" y="1110" width="550" height="156" fill="#ffffff" stroke="#52647a"/>
+<rect x="71" y="1111" width="548" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="85" y="1143" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">HealCard</text>
+<text x="85" y="1187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- healAmount: int {final}</text>
+<polyline points="70,1194 620,1194" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="85" y="1223" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ applyEffect(user: Player,</text>
+<text x="85" y="1247" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    target: Combatant): void</text>
+<rect x="650" y="550" width="550" height="180" fill="#ffffff" stroke="#52647a"/>
+<rect x="651" y="551" width="548" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="665" y="583" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">StrengthCard</text>
+<text x="665" y="627" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- bonus: int {final}</text>
+<text x="665" y="651" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- duration: int {final}</text>
+<polyline points="650,658 1200,658" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="665" y="687" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ applyEffect(user: Player,</text>
+<text x="665" y="711" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    target: Combatant): void</text>
+<rect x="650" y="1110" width="550" height="180" fill="#ffffff" stroke="#52647a"/>
+<rect x="651" y="1111" width="548" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="665" y="1143" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">PoisonCard</text>
+<text x="665" y="1187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- damagePerTurn: int {final}</text>
+<text x="665" y="1211" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- duration: int {final}</text>
+<polyline points="650,1218 1200,1218" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="665" y="1247" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ applyEffect(user: Player,</text>
+<text x="665" y="1271" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    target: Combatant): void</text>
+<rect x="1350" y="550" width="560" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="1351" y="551" width="558" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="1365" y="583" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">StrengthEffect</text>
+<text x="1365" y="627" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- bonus: int {final}</text>
+<polyline points="1350,634 1910,634" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="1365" y="663" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ modifyAttackDamage(base: int): int</text>
+<rect x="1350" y="1110" width="560" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="1351" y="1111" width="558" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="1365" y="1143" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">PoisonEffect</text>
+<text x="1365" y="1187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- damagePerTurn: int {final}</text>
+<polyline points="1350,1194 1910,1194" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="1365" y="1223" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ onTurnStart(owner: Combatant): void</text>
+<text x="820" y="142" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">TargetType enum</text>
+<text x="820" y="167" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">SELF</text>
+<text x="820" y="192" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">ENEMY</text>
+<text x="820" y="217" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"></text>
+<text x="820" y="242" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Card.canTarget checks</text>
+<text x="820" y="267" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">the category and life state.</text>
+<text x="820" y="292" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">BattleController also</text>
+<text x="820" y="317" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">checks battle membership.</text>
+<text x="1350" y="847" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">STATUS HOOK DEFAULTS</text>
+<text x="1350" y="872" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">onTurnStart(): no operation.</text>
+<text x="1350" y="897" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">modifyAttackDamage(base): return base.</text>
+<text x="1350" y="922" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Subclasses override only what changes.</text>
+<text x="1350" y="947" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"></text>
+<text x="1350" y="972" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Each application creates a fresh effect.</text>
+<text x="1350" y="997" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Repeated effects coexist independently.</text>
+<text x="650" y="847" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">SIX CARD EXAMPLES</text>
+<text x="650" y="872" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Strike: AttackCard(1 MP, 6 damage)</text>
+<text x="650" y="897" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Heavy strike: AttackCard(2 MP, 10 damage)</text>
+<text x="650" y="922" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Defend: BlockCard(1 MP, 5 block)</text>
+<text x="650" y="947" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Heal: HealCard(2 MP, 4 HP)</text>
+<text x="650" y="972" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Strength: StrengthCard(1 MP, +2, 2 turns)</text>
+<text x="650" y="997" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Poison: PoisonCard(1 MP, 3, 2 turns)</text>
+<text x="70" y="1442" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">CARD CONTRACT</text>
+<text x="70" y="1467" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">AttackCard targets an enemy; Block/Heal/Strength target the player.</text>
+<text x="70" y="1492" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">PoisonCard targets an enemy and creates a PoisonEffect.</text>
+<text x="70" y="1517" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">applyEffect() changes combat state only; BattleController validates,</text>
+<text x="70" y="1542" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">spends MP, and moves the card from hand to discard.</text>
+<text x="1110" y="1442" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">STATUS CONTRACT</text>
+<text x="1110" y="1467" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Poison uses direct damage and is not increased by Strength.</text>
+<text x="1110" y="1492" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Strength modifies attack damage from cards or enemy attacks.</text>
+<text x="1110" y="1517" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Duration counts owner turn ends, including the current turn.</text>
+<text x="1110" y="1542" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Remove every temporary effect when the battle ends.</text>
+<text x="50" y="1590" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#63758a">EE3206 | Proposed design v1 | Constructors/getters omitted where routine | Values are starting balance suggestions</text>
+</svg>

@@ -1,0 +1,43 @@
+# Java compilation and generated distributions
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+build/
+target/
+dist/
+out/
+.gradle/
+
+# Local workspace references and intermediate artifacts
+/Lecture_Notes/
+/tmp/
+
+# IDE and editor files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
+*.swp
+*.swo
+*~
+
+# Local configuration, credentials, and logs
+.env
+.env.*
+!.env.example
+*.log
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini

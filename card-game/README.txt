@@ -1,0 +1,216 @@
+EE3206 - CHOOSE YOUR ROUTE CARD GAME
+
+This version replaces the fixed three-level campaign with an open-ended route.
+Start with a normal enemy fight. After each completed non-boss room, choose a
+card reward (or Not choose), then choose one of two different room types.
+There is no forced boss on room three and no fixed maximum number of rooms.
+Victory requires choosing a boss room and defeating its boss.
+
+RUN
+Requires Java 21 or newer. Open a terminal in this card-game folder:
+    java -jar build/card-game-adventure.jar
+
+For reproducible shuffles, card offers and room offers:
+    java -jar build/card-game-adventure.jar --seed 42
+
+Use the new adventure JAR. Older card-game.jar, card-game-three-levels.jar and
+card-game-rewards.jar files contain previous versions. You can run the new JAR
+from any working directory by supplying its full quoted path. It has no external
+runtime libraries or data files. Double-clicking may not display a console.
+
+BUILD AND TEST
+Requires JDK 21 or newer. In PowerShell from this folder:
+    .\build.ps1
+
+If script policy prevents that command, use a one-process invocation:
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+
+The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
+java on PATH. It clears generated class directories, compiles for Java 21 with
+all compiler warnings treated as errors, runs all 43 behavioral tests, and
+creates build/card-game-adventure.jar. No third-party downloads are required.
+Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
+on Windows. Use -SkipTests only if deliberately skipping validation.
+
+IDE / OPTIONAL MAVEN BUILD
+Open pom.xml as a Maven project in NetBeans, IntelliJ, or another Java IDE.
+Select JDK 21 or newer and run edu.project.cardgame.app.Main.
+Optional Maven commands (build plugins may download on first use):
+    mvn package
+    java -jar target/card-game-adventure.jar
+
+The behavioral tests use a dependency-free Java main, not JUnit. Maven's default
+runner does not execute them automatically. After a Maven build, run on Windows:
+    java -cp "target/classes;target/test-classes" edu.project.cardgame.BattleTests
+On macOS/Linux, replace the classpath semicolon with a colon.
+The PowerShell build executes all suites automatically.
+
+CONTROLS
+During battle, select a card by its current number. Select an enemy when asked.
+SELF and AOE cards need no target selection. Card numbers change after a play.
+0 at the card prompt ends your turn; 0 at the target prompt cancels targeting.
+Other menus use numbers starting at 1. q or end-of-input exits cleanly.
+Invalid text, out-of-range numbers, or unaffordable plays spend nothing.
+
+ROOM ROUTING
+Each route menu offers TWO DISTINCT room types chosen randomly from:
+1. Normal enemy: fight two Goblins and a Guard.
+2. Chest room: choose a stat upgrade or a rare card (details below).
+3. Rest room: restore 10 HP, capped at current maximum HP.
+4. Boss room: fight the Iron Warden. Defeating it wins the run immediately.
+
+All four types are eligible after the starting fight. An offered boss always has
+another room alternative. A boss offer is not guaranteed on a particular room
+number. You may decline any number of boss offers and continue exploring.
+Each room is a fresh instance, with fresh enemies. Normal encounters currently
+use fixed stats rather than increasing difficulty with room number.
+
+The same Player and Deck persist throughout a run. Current HP, maximum HP,
+maximum MP, and acquired cards persist. Block and all temporary status effects
+clear between EVERY room, including chest and rest rooms. There is no opening
+block reward or stored block carried into a later fight. Ordinary in-battle
+block still expires at the start of its owner's next turn, as in earlier versions.
+
+COMPLETED-ROOM CARD REWARD
+After each normal fight, chest room or rest room, display exactly:
+    1. Card 1 (name, MP cost and effect shown)
+    2. Card 2 (name, MP cost and effect shown)
+    3. Not choose
+
+The two cards are different types, randomly selected from this exact pool:
+    Whirlwind  - 1 MP, deal 5 damage to ALL living enemies.
+    Firestorm  - 2 MP, deal 12 damage to ALL living enemies.
+    Shield     - 1 MP, gain 10 block.
+    Fortress   - 2 MP, gain 25 block.
+
+A selected card is permanently added to the run's deck, ready to draw in the
+next fight. Its effect is NOT applied when selected, and selection costs no MP.
+Not choose leaves the deck unchanged and proceeds to the room-choice menu.
+Repeated copies of the same card type are allowed across different rewards;
+each physical card is a distinct object. Quitting a reward menu ends the run.
+There is no old immediate heal-10/block-10 reward. A defeated boss ends the game
+with victory rather than opening further reward or route menus.
+
+CHEST ROOM
+First choose ONE category:
+    1. HP/MP upgrade
+    2. Rare card
+
+For HP/MP, choose ONE:
+    1. +10 maximum HP. Also restore 10 current HP, up to the new maximum.
+    2. +1 maximum MP. Also increase current MP by 1; future turns refill to the
+       new maximum. This upgrade is permanent for the current run.
+
+For a rare card, choose ONE to add to your deck:
+    1. Crushing Blow - 2 MP, deal 20 damage to one enemy.
+    2. Crippling Jab - 0 MP, deal 3 damage to one enemy and apply Weak.
+
+Weak makes the enemy's outgoing attacks deal 75% damage for TWO enemy turns,
+rounded down to an integer (4 becomes 3; 7 becomes 5). It expires at the end of
+the second enemy turn. A defensive enemy turn counts as a turn too. Reapplying
+refreshes the duration to two turns without stacking the reduction. Enemy
+intent displays show the reduced damage, including boss heavy attacks.
+Poison is direct status damage, so Weak does not reduce Poison ticks.
+The Jab damage is an attack and can consume Empower. No Weak is added if the
+Jab's damage kills the target.
+
+A chest grants only the selected category/sub-option, not both categories.
+Quitting either chest menu before the final selection grants nothing. Completing
+the chest then gives the ordinary completed-room reward described above.
+
+STARTING PLAYER, ENEMIES AND CARDS
+Player: 60 maximum/current HP, 3 maximum/current MP.
+Starting deck: 6 Strike, 4 Defend, 1 Empower and 1 Poison (12 cards total).
+    Strike  - 1 MP, 6 damage to one enemy.
+    Defend  - 1 MP, 5 block.
+    Empower - 1 MP, double the next attack in this fight.
+    Poison  - 1 MP, 3 direct damage at enemy turn start for 3 enemy turns.
+
+Empower persists across turns until consumed. It doubles the entire AOE attack,
+not just the first enemy hit. A single-target attack or Crippling Jab consumes
+it once as well. Defending and applying Poison do not consume it. A fully blocked
+attack still consumes it; a rejected or unaffordable action does not.
+Reapplying Empower refreshes it rather than multiplying repeatedly.
+
+Poison bypasses block, is not doubled by Empower, and can kill an enemy before
+it acts. Reapplying refreshes its three-turn duration without stacking damage.
+Each target owns its own effect. Buff/debuff descriptions appear in the display.
+
+Normal fight:
+    Goblin A: 14 HP, attacks for 4 each turn.
+    Goblin B: 16 HP, attacks for 4 each turn.
+    Guard: 24 HP; alternates gaining 6 block and attacking for 7.
+Boss fight:
+    Iron Warden: 60 HP; repeats attack for 6, gain 8 block, heavy attack for 12.
+
+TURN LOOP
+At player turn start, old block clears, status start hooks run, MP refills to its
+current maximum, and up to 5 cards are drawn. Play cards while affordable, then
+choose End Turn. Played cards and unused end-of-turn cards enter the discard
+pile. When draw is empty, shuffle the discard pile back into draw. If both are
+empty, drawing stops. Each new battle rebuilds its piles from the owned deck.
+
+Each living enemy acts once in listed order. Poison resolves before its action.
+Dead enemies cannot act or be targeted. AOE attacks hit all living enemies and
+pay MP/discard once, with each enemy's block absorbing its own damage. Player
+death or defeating the final enemy ends the fight immediately.
+
+DESIGN AND CLASS MAP
+All production sources: src/main/java/edu/project/cardgame/.
+app/Main                  Entry point and optional --seed argument.
+app/GameController        Room loop, persistent player, rewards, route selection.
+location/Location         Abstract enter(Player, GameView) contract.
+location/CombatRoom        Runs a battle; boss flag distinguishes final victory.
+location/ChestRoom         Upgrade/rare-card menus and permanent reward.
+location/RestRoom          Heal 10 HP.
+location/RoomFactory       Fresh rooms and two distinct random route options.
+location/RoomType          Normal enemy, chest, rest, boss categories.
+location/RoomResult        Completed room, final victory, defeat, or quit.
+character/Combatant        Private HP/block/effects; damage, healing, status hooks.
+character/Player          MP, mutable upgradeable maximum MP, owned Deck.
+character/Enemy           Abstract takeTurn/getIntent, shared attack helper.
+character/Goblin/Guard/Boss Concrete enemy behavior and polymorphic intent text.
+card/Card                 Abstract effect with single/multiple-target dispatch.
+card/AttackCard            Single-target attack; also used for Crushing Blow.
+card/AreaAttackCard        Damage every living enemy; one Empower consumption.
+card/BlockCard             Defend, Shield and Fortress share behavior with values.
+card/DoubleAttackCard      Apply a fresh next-attack buff.
+card/PoisonCard            Apply/refresh Poison on one enemy.
+card/WeakAttackCard        Crippling Jab: 3 damage and two-turn Weak.
+card/CardRewards          Exactly two offers from the four-card pool; add or skip.
+card/Deck                 Owned cards, draw/hand/discard, adding rewards.
+status/StatusEffect       Abstract turn/attack hooks and display contract.
+status/DoubleAttackEffect One attack consumption; no turn limit within fight.
+status/PoisonEffect       Direct damage on start; decrement on each tick.
+status/WeakEffect         75% attack damage; decrement on enemy turn end.
+combat/BattleController   Phase/action validation, multi-target resolution, result.
+ui/GameView               Input/output contract for battle and general menus.
+ui/ConsoleView            Scanner input, menu/card/status displays, bad input.
+ui/Menus                  Reusable validated choice and card labels.
+exception/InvalidActionException Rejected action, handled without losing a turn.
+
+This demonstrates inheritance, composition, interfaces, polymorphism, generics,
+encapsulation, and appropriate exception handling. Classes call abstract parent
+contracts rather than selecting effects by card names. Cards hold immutable
+configuration; mutable status instances belong to combatants. All exposed list
+snapshots are read-only. Maximum HP/MP are now mutable through validated upgrade
+methods. The earlier UML in ../design is a reference design, not an updated
+snapshot of every implemented class in this version.
+
+TESTS AND VERIFICATION
+src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
+BattleTests, RewardStatusTests, AdventureTests. There are 43 behavioral tests,
+covering prior combat rules plus area damage/cost/Empower interaction, exact
+reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
+two-turn Weak and actual displayed damage, rest healing, two distinct room
+offers, optional bosses beyond room three, room-state cleanup, and victory only
+from defeating a boss. Defeat and battle quit grant no reward.
+
+Built with installed JDK 27 using --release 21; classes target Java 21. Runtime
+checks used installed Java 27, not a separate Java 21 runtime. All 43 tests passed
+with compiler warnings treated as errors. Windows PowerShell build was verified.
+The packaged JAR was also run from another working directory through real menus:
+- Stat-upgrade route: victory after 11 rooms, 71 HP, 3 chests, 3 rests, 5 declined bosses.
+- Rare-card route: victory after 9 rooms, 18 HP, 2 chests, 2 rests, 5 declined bosses.
+- Defeat in the opening fight: no room/card rewards offered.
+The optional Maven route is provided for IDE import but was not run.

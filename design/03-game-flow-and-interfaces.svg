@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1910" viewBox="0 0 2200 1910">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="50" y="50" font-family="Segoe UI,monospace" font-size="30" font-weight="bold" font-style="normal" fill="#203047">03  Game flow, locations and presentation</text>
+<text x="50" y="82" font-family="Segoe UI,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Hollow triangle = inheritance/realization | Filled diamond = composition | Dashed open arrow = dependency</text>
+<polyline points="700,230 800,230" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="715" y="226" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">current</text>
+<text x="707" y="251" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="757" y="251" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<polyline points="380,130 380,95 1850,95 1850,130" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="1050" y="95" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">uses</text>
+<text x="387" y="120" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="1857" y="120" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<polyline points="380,680 380,570 950,570 950,358" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="950,358 941.0,376.0 959.0,376.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1120,680 1120,358" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1120,358 1111.0,376.0 1129.0,376.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1850,680 1850,406" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="1850,406 1841.0,424.0 1859.0,424.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="380,836 380,1110" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="386.0,1098.0 380,1110 374.0,1098.0" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="400" y="1025" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">creates / runs</text>
+<polyline points="1270,1160 1270,1112" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1270,1112 1261.0,1130.0 1279.0,1130.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="780,1250 930,1250" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="918.0,1244.0 930,1250 918.0,1256.0" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="807" y="1245" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">throws</text>
+<polyline points="1440,210 1490,210 1490,330 1440,330" fill="none" stroke="#52647a" stroke-width="2"/>
+<text x="1450" y="275" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">next</text>
+<text x="1447" y="231" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">0..*</text>
+<text x="1447" y="351" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">0..*</text>
+<rect x="60" y="130" width="640" height="252" fill="#ffffff" stroke="#52647a"/>
+<rect x="61" y="131" width="638" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="75" y="163" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">GameController</text>
+<text x="75" y="207" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- player: Player {final}</text>
+<text x="75" y="231" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- currentLocation: Location</text>
+<text x="75" y="255" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- view: GameView {final}</text>
+<polyline points="60,262 700,262" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="75" y="291" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ start(): void</text>
+<text x="75" y="315" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- buildRoute(): Location</text>
+<text x="75" y="339" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- offerCardReward(): void</text>
+<text x="75" y="363" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- chooseNextLocation(): void</text>
+<rect x="800" y="130" width="640" height="228" fill="#ffffff" stroke="#52647a"/>
+<rect x="801" y="131" width="638" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="815" y="163" font-family="Consolas,monospace" font-size="21" font-weight="normal" font-style="italic" fill="#203047">Location</text>
+<text x="815" y="207" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- name: String {final}</text>
+<text x="815" y="231" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- nextLocations: List&lt;Location&gt;</text>
+<polyline points="800,238 1440,238" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="815" y="267" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getName(): String</text>
+<text x="815" y="291" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getNextLocations(): List&lt;Location&gt;</text>
+<text x="815" y="315" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ addNext(next: Location): void</text>
+<text x="815" y="339" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="1550" y="130" width="600" height="276" fill="#ffffff" stroke="#52647a"/>
+<rect x="1551" y="131" width="598" height="49" fill="#E5F5ED" stroke="none"/>
+<text x="1565" y="163" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">«interface» GameView</text>
+<polyline points="1550,214 2150,214" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="1565" y="243" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ showMessage(text: String): void</text>
+<text x="1565" y="267" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ showBattle(player: Player,</text>
+<text x="1565" y="291" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    enemies: List&lt;Enemy&gt;): void</text>
+<text x="1565" y="315" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ chooseCard(hand: List&lt;Card&gt;): int</text>
+<text x="1565" y="339" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ chooseTarget(enemies: List&lt;Enemy&gt;): Enemy</text>
+<text x="1565" y="363" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ chooseLocation(options: List&lt;Location&gt;): Location</text>
+<text x="1565" y="387" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ chooseReward(options: List&lt;Card&gt;): Card</text>
+<rect x="60" y="680" width="640" height="156" fill="#ffffff" stroke="#52647a"/>
+<rect x="61" y="681" width="638" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="75" y="713" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">CombatRoom</text>
+<text x="75" y="757" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- enemies: List&lt;Enemy&gt; {final}</text>
+<text x="75" y="781" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- finalEncounter: boolean {final}</text>
+<polyline points="60,788 700,788" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="75" y="817" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="800" y="680" width="640" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="801" y="681" width="638" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="815" y="713" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">RestRoom</text>
+<text x="815" y="757" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- healAmount: int {final}</text>
+<polyline points="800,764 1440,764" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="815" y="793" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="1550" y="680" width="600" height="276" fill="#ffffff" stroke="#52647a"/>
+<rect x="1551" y="681" width="598" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="1565" y="713" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">ConsoleView</text>
+<text x="1565" y="757" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- scanner: Scanner {final}</text>
+<polyline points="1550,764 2150,764" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="1565" y="793" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ showMessage(text: String): void</text>
+<text x="1565" y="817" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ showBattle(player: Player,</text>
+<text x="1565" y="841" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    enemies: List&lt;Enemy&gt;): void</text>
+<text x="1565" y="865" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ chooseCard(hand: List&lt;Card&gt;): int</text>
+<text x="1565" y="889" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ chooseTarget(enemies: List&lt;Enemy&gt;): Enemy</text>
+<text x="1565" y="913" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ chooseLocation(options: List&lt;Location&gt;): Location</text>
+<text x="1565" y="937" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ chooseReward(options: List&lt;Card&gt;): Card</text>
+<rect x="60" y="1110" width="720" height="348" fill="#ffffff" stroke="#52647a"/>
+<rect x="61" y="1111" width="718" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="75" y="1143" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">BattleController</text>
+<text x="75" y="1187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- player: Player {final}</text>
+<text x="75" y="1211" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- enemies: List&lt;Enemy&gt; {final}</text>
+<text x="75" y="1235" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- view: GameView {final}</text>
+<text x="75" y="1259" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- phase: BattlePhase</text>
+<polyline points="60,1266 780,1266" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="75" y="1295" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ run(): BattleResult</text>
+<text x="75" y="1319" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ playCard(card: Card, target: Combatant): void</text>
+<text x="75" y="1343" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">    throws InvalidActionException</text>
+<text x="75" y="1367" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- startPlayerTurn(): void</text>
+<text x="75" y="1391" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- endPlayerTurn(): void</text>
+<text x="75" y="1415" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- runEnemyTurns(): void</text>
+<text x="75" y="1439" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- checkResult(): BattleResult</text>
+<rect x="930" y="1160" width="680" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="931" y="1161" width="678" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="945" y="1193" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">InvalidActionException</text>
+<polyline points="930,1244 1610,1244" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="945" y="1273" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ InvalidActionException(message: String)</text>
+<rect x="1020" y="980" width="500" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="1021" y="981" width="498" height="49" fill="#ECEFF3" stroke="none"/>
+<text x="1035" y="1013" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">Exception (java.lang)</text>
+<polyline points="1020,1064 1520,1064" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="840" y="1437" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">ENUMS</text>
+<text x="840" y="1462" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">BattlePhase: PLAYER_TURN, ENEMY_TURN, FINISHED</text>
+<text x="840" y="1487" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">BattleResult: ONGOING, PLAYER_WON, PLAYER_LOST</text>
+<text x="840" y="1512" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">RoomResult: CLEARED, RESTED, DEFEAT, VICTORY</text>
+<text x="840" y="1537" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"></text>
+<text x="840" y="1562" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">GameController rewards CLEARED, then offers next locations.</text>
+<text x="840" y="1587" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">RESTED offers next locations. DEFEAT / VICTORY end the run.</text>
+<text x="840" y="1612" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">A final CombatRoom maps PLAYER_WON to VICTORY.</text>
+<text x="1650" y="1177" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">GameView CONTRACT</text>
+<text x="1650" y="1202" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">chooseCard returns a hand index;</text>
+<text x="1650" y="1227" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">-1 means End Turn.</text>
+<text x="1650" y="1252" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Other choices return one item</text>
+<text x="1650" y="1277" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">from the provided options.</text>
+<text x="1650" y="1302" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">A controller validates every choice.</text>
+<text x="1650" y="1327" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"></text>
+<text x="1650" y="1352" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Only ConsoleView reads input</text>
+<text x="1650" y="1377" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">or prints to the console.</text>
+<text x="1650" y="1402" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">A later GUI can implement the</text>
+<text x="1650" y="1427" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">same display/input contract,</text>
+<text x="1650" y="1452" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">with suitable event-loop adaptation.</text>
+<text x="60" y="1657" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">PLAY-CARD CONTRACT</text>
+<text x="60" y="1682" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">1. Require player phase, living player, and card in hand.</text>
+<text x="60" y="1707" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">2. Validate target category, living target, and battle membership.</text>
+<text x="60" y="1732" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">3. Check sufficient MP before changing any state.</text>
+<text x="60" y="1757" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">4. Spend MP, apply effect, discard exactly that card, check result.</text>
+<text x="60" y="1782" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">InvalidActionException is caught at the action loop; show a message</text>
+<text x="60" y="1807" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">and let the player retry. Ordinary menu parsing stays in the view.</text>
+<text x="1130" y="1657" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">OTHER RELATIONSHIPS / NOTATION</text>
+<text x="1130" y="1682" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">GameController owns one Player; CombatRoom owns its enemies.</text>
+<text x="1130" y="1707" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">BattleController borrows the Player, enemies and GameView.</text>
+<text x="1130" y="1732" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">BattleController uses Card and calls Enemy.takeTurn polymorphically.</text>
+<text x="1130" y="1757" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Location links are associations: branching routes may rejoin.</text>
+<text x="1130" y="1782" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Interface operations are public and abstract; implementations override them.</text>
+<text x="1130" y="1807" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Constructors and routine getters are omitted unless useful to explain a contract.</text>
+<text x="50" y="1890" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#63758a">EE3206 | Proposed design v1 | Constructors/getters omitted where routine | Values are starting balance suggestions</text>
+</svg>

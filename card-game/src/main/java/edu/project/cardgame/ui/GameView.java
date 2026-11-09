@@ -1,0 +1,24 @@
+package edu.project.cardgame.ui;
+
+import edu.project.cardgame.card.Card;
+import edu.project.cardgame.character.Enemy;
+import edu.project.cardgame.character.Player;
+import java.util.List;
+
+/** The battle model does not depend on console input/output. */
+public interface GameView {
+    int END_TURN = -1;
+    int QUIT = -2;
+
+    void showMessage(String text);
+    void showBattle(Player player, List<Enemy> enemies);
+
+    /** Return a zero-based hand index, END_TURN, or QUIT. */
+    int chooseCard(List<Card> hand);
+
+    /** Return a supplied enemy, or null to cancel target selection. */
+    Enemy chooseTarget(List<Enemy> enemies);
+
+    /** Return a zero-based menu choice or QUIT. Display numbers start at one. */
+    int chooseOption(String title, List<String> options);
+}

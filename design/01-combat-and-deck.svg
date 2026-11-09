@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1510" viewBox="0 0 1900 1510">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="50" y="50" font-family="Segoe UI,monospace" font-size="30" font-weight="bold" font-style="normal" fill="#203047">01  Combatants and card ownership</text>
+<text x="50" y="82" font-family="Segoe UI,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Core state and responsibilities | Abstract names/methods are italic | - private  + public  # protected</text>
+<polyline points="335,710 335,660 820,660 820,636" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="820,636 811.0,654.0 829.0,654.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="955,710 955,636" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="955,636 946.0,654.0 964.0,654.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="700,1110 700,1050 820,1050 820,866" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="820,866 811.0,884.0 829.0,884.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1190,1110 1190,1050 1080,1050 1080,866" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1080,866 1071.0,884.0 1089.0,884.0" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="335,962 335,1030 1255,1030 1255,780 1300,780" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="335,962 329.0,972.0 335.0,982.0 341.0,972.0" fill="#52647a" stroke="#52647a" stroke-width="2"/>
+<text x="600" y="1028" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">owns</text>
+<text x="342" y="983" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="1257" y="801" font-family="Segoe UI,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<rect x="680" y="120" width="560" height="516" fill="#ffffff" stroke="#52647a"/>
+<rect x="681" y="121" width="558" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="695" y="153" font-family="Consolas,monospace" font-size="21" font-weight="normal" font-style="italic" fill="#203047">Combatant</text>
+<text x="695" y="197" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- name: String {final}</text>
+<text x="695" y="221" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- maxHp: int {final}</text>
+<text x="695" y="245" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- hp: int</text>
+<text x="695" y="269" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- block: int</text>
+<text x="695" y="293" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- effects: List&lt;StatusEffect&gt;</text>
+<polyline points="680,300 1240,300" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="695" y="329" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getName(): String</text>
+<text x="695" y="353" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getHp(): int</text>
+<text x="695" y="377" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getBlock(): int</text>
+<text x="695" y="401" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ takeDamage(amount: int): void</text>
+<text x="695" y="425" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ takeDirectDamage(amount: int): void</text>
+<text x="695" y="449" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ heal(amount: int): void</text>
+<text x="695" y="473" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ addBlock(amount: int): void</text>
+<text x="695" y="497" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ addStatus(effect: StatusEffect): void</text>
+<text x="695" y="521" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ calculateAttackDamage(base: int): int</text>
+<text x="695" y="545" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ onTurnStart(): void</text>
+<text x="695" y="569" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ onTurnEnd(): void</text>
+<text x="695" y="593" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ clearBattleState(): void</text>
+<text x="695" y="617" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ isAlive(): boolean</text>
+<rect x="70" y="710" width="530" height="252" fill="#ffffff" stroke="#52647a"/>
+<rect x="71" y="711" width="528" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="85" y="743" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">Player</text>
+<text x="85" y="787" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- maxMp: int {final}</text>
+<text x="85" y="811" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- mp: int</text>
+<text x="85" y="835" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- deck: Deck {final}</text>
+<polyline points="70,842 600,842" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="85" y="871" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getMp(): int</text>
+<text x="85" y="895" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getDeck(): Deck</text>
+<text x="85" y="919" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ resetMana(): void</text>
+<text x="85" y="943" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ spendMana(amount: int): void</text>
+<rect x="690" y="710" width="530" height="156" fill="#ffffff" stroke="#52647a"/>
+<rect x="691" y="711" width="528" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="705" y="743" font-family="Consolas,monospace" font-size="21" font-weight="normal" font-style="italic" fill="#203047">Enemy</text>
+<text x="705" y="787" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- baseDamage: int {final}</text>
+<polyline points="690,794 1220,794" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="705" y="823" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"># attack(target: Player): void</text>
+<text x="705" y="847" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="italic" fill="#203047">+ takeTurn(target: Player): void</text>
+<rect x="1300" y="710" width="530" height="396" fill="#ffffff" stroke="#52647a"/>
+<rect x="1301" y="711" width="528" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="1315" y="743" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">Deck</text>
+<text x="1315" y="787" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- ownedCards: List&lt;Card&gt;</text>
+<text x="1315" y="811" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- drawPile: List&lt;Card&gt;</text>
+<text x="1315" y="835" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- hand: List&lt;Card&gt;</text>
+<text x="1315" y="859" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- discardPile: List&lt;Card&gt;</text>
+<text x="1315" y="883" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- random: Random {final}</text>
+<polyline points="1300,890 1830,890" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="1315" y="919" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ startBattle(): void</text>
+<text x="1315" y="943" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ draw(count: int): void</text>
+<text x="1315" y="967" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ getHand(): List&lt;Card&gt;</text>
+<text x="1315" y="991" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ containsInHand(card: Card): boolean</text>
+<text x="1315" y="1015" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ discard(card: Card): void</text>
+<text x="1315" y="1039" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ discardHand(): void</text>
+<text x="1315" y="1063" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ addCard(card: Card): void</text>
+<text x="1315" y="1087" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- reshuffleDiscard(): void</text>
+<rect x="480" y="1110" width="440" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="481" y="1111" width="438" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="495" y="1143" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">Goblin</text>
+<polyline points="480,1194 920,1194" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="495" y="1223" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<rect x="970" y="1110" width="440" height="132" fill="#ffffff" stroke="#52647a"/>
+<rect x="971" y="1111" width="438" height="49" fill="#E8F0FE" stroke="none"/>
+<text x="985" y="1143" font-family="Consolas,monospace" font-size="21" font-weight="bold" font-style="normal" fill="#203047">Guard</text>
+<text x="985" y="1187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">- turnCount: int</text>
+<polyline points="970,1194 1410,1194" fill="none" stroke="#9eacc0" stroke-width="1"/>
+<text x="985" y="1223" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<text x="70" y="137" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">MODEL RULES</text>
+<text x="70" y="162" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">HP, block and effects belong to Combatant.</text>
+<text x="70" y="187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Only Player owns MP and a Deck.</text>
+<text x="70" y="212" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Goblin attacks every turn.</text>
+<text x="70" y="237" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Guard alternates block and attack.</text>
+<text x="70" y="262" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">A boss may reuse Guard with higher stats.</text>
+<text x="70" y="287" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"></text>
+<text x="70" y="312" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Combatant is abstract because the game</text>
+<text x="70" y="337" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">creates players/enemies, never a generic</text>
+<text x="70" y="362" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">combatant. It need not have abstract methods.</text>
+<text x="1310" y="137" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">CROSS-PAGE TYPES</text>
+<text x="1310" y="162" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Card and StatusEffect: page 02.</text>
+<text x="1310" y="187" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Deck owns 0..* Card objects.</text>
+<text x="1310" y="212" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Combatant owns 0..* active effects.</text>
+<text x="1310" y="237" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047"></text>
+<text x="1310" y="262" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">All collection fields are private.</text>
+<text x="1310" y="287" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">getHand() returns a read-only snapshot.</text>
+<text x="1310" y="312" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Each physical card is a distinct object.</text>
+<text x="1310" y="337" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Piles reference the same owned cards;</text>
+<text x="1310" y="362" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">they do not make duplicate game cards.</text>
+<text x="70" y="1342" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">TURN CONTRACT</text>
+<text x="70" y="1367" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">onTurnStart(): clear old block, then trigger status start hooks.</text>
+<text x="70" y="1392" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">onTurnEnd(): decrement effect durations, then remove expired effects.</text>
+<text x="70" y="1417" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Normal damage consumes block first; direct damage bypasses block.</text>
+<text x="70" y="1442" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">clearBattleState(): clear block and effects, preserving current HP.</text>
+<text x="1050" y="1342" font-family="Consolas,monospace" font-size="17" font-weight="bold" font-style="normal" fill="#203047">DECK CONTRACT</text>
+<text x="1050" y="1367" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">startBattle(): shuffle owned cards into a fresh draw pile.</text>
+<text x="1050" y="1392" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">draw(n): reshuffle the discard pile when needed.</text>
+<text x="1050" y="1417" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Stop drawing if both available piles are empty.</text>
+<text x="1050" y="1442" font-family="Consolas,monospace" font-size="17" font-weight="normal" font-style="normal" fill="#203047">Owned cards persist between battles; piles are reset.</text>
+<text x="50" y="1490" font-family="Segoe UI,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#63758a">EE3206 | Proposed design v1 | Constructors/getters omitted where routine | Values are starting balance suggestions</text>
+</svg>
