@@ -43,8 +43,7 @@ public final class GameController {
         view.showMessage("During combat: card number to play, 0 to end turn, q to quit.");
         while (true) {
             player.clearBattleState();
-            view.showMessage("\n=== Room " + roomNumber + ": " + current.getType().getLabel()
-                    + " - " + current.getName() + " ===");
+            view.beginRoom(player, roomNumber, current.getType().getLabel() + " - " + current.getName());
             RoomResult result;
             try {
                 result = current.enter(player, view); // Polymorphic room behavior.

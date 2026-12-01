@@ -10,8 +10,6 @@ public final class RestRoom extends Location {
     public RoomResult enter(Player player, GameView view) {
         int oldHp = player.getHp();
         player.heal(10);
-        view.showMessage("Rest restored " + (player.getHp() - oldHp) + " HP. HP: "
-                + player.getHp() + "/" + player.getMaxHp());
-        return RoomResult.COMPLETED;
+        return view.showRest(player, player.getHp() - oldHp) ? RoomResult.COMPLETED : RoomResult.QUIT;
     }
 }

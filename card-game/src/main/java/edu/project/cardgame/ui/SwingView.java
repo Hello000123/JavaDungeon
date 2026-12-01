@@ -1,0 +1,304 @@
+package edu.project.cardgame.ui;
+
+import edu.project.cardgame.card.*;
+import edu.project.cardgame.character.*;
+import edu.project.cardgame.combat.BattleResult;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+/** The controller waits on its game thread. Swing listeners complete only their own prompt. */
+public final class SwingView implements GameView {
+    private static final Color NIGHT = new Color(0x121925);
+    private static final Color PANEL = new Color(0x263344);
+    private static final Color LIGHT = new Color(0xf3edd9);
+    private static final Color GOLD = new Color(0xe8ba75);
+    private static final Color MINT = new Color(0xa9d3b5);
+
+    // This mouse-driven game has no text entry and does not need a native IME context.
+    private final JFrame frame = new JFrame("JavaDungeon") {
+        private static final long serialVersionUID = 1L;
+        @Override public java.awt.im.InputContext getInputContext() { return null; }
+    };
+    private final JPanel root = new JPanel(new BorderLayout(0, 12));
+    private CompletableFuture<Integer> pending;
+    private boolean closed;
+
+    // Game-thread state. The EDT reads it only while the controller waits for input.
+    private Player player;
+    private List<Enemy> enemies = List.of();
+    private List<Card> hand = List.of();
+    private int selectedCard;
+    private String room = "";
+    private final ArrayDeque<String> messages = new ArrayDeque<>();
+
+    public SwingView() {
+        frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override public void windowClosed(WindowEvent event) {
+                closed = true;
+                if (pending != null) { pending.complete(QUIT); }
+            }
+        });
+        root.setBackground(NIGHT);
+        root.setBorder(new EmptyBorder(16, 20, 16, 20));
+        frame.setContentPane(root);
+        frame.setMinimumSize(new Dimension(840, 600));
+        frame.setSize(1080, 750);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+
+    private int prompt(Consumer<IntConsumer> draw) {
+        CompletableFuture<Integer> answer = new CompletableFuture<>();
+        SwingUtilities.invokeLater(() -> {
+            if (closed) { answer.complete(QUIT); return; }
+            pending = answer;
+            try {
+                draw.accept(answer::complete);
+                root.revalidate();
+                root.repaint();
+            } catch (RuntimeException ex) {
+                answer.completeExceptionally(ex);
+            }
+        });
+        return answer.join();
+    }
+
+    @Override public void beginRoom(Player current, int number, String name) {
+        player = current;
+        room = "Room " + number + "   /   " + name;
+        messages.clear();
+    }
+
+    @Override public void showMessage(String text) {
+        if (messages.size() == 3) { messages.removeFirst(); }
+        messages.addLast(text.strip().replace("===", "").strip());
+    }
+
+    @Override public void showBattle(Player current, List<Enemy> encounter) {
+        player = current;
+        enemies = List.copyOf(encounter);
+    }
+
+    @Override public int chooseCard(List<Card> cards) {
+        hand = List.copyOf(cards);
+        selectedCard = prompt(done -> battle(List.of(), done));
+        return selectedCard;
+    }
+
+    @Override public Enemy chooseTarget(List<Enemy> targets) {
+        int index = prompt(done -> battle(targets, done));
+        return index < 0 ? null : targets.get(index);
+    }
+
+    private void battle(List<Enemy> targets, IntConsumer done) {
+        boolean aiming = !targets.isEmpty();
+        JPanel stage = scene(aiming ? "Choose a target for " + hand.get(selectedCard).getName() : "Your turn");
+        JPanel row = transparent(new GridLayout(1, 0, 10, 0));
+        for (Enemy enemy : enemies) {
+            if (!enemy.isAlive()) { continue; }
+            JPanel tile = transparent(new BorderLayout(0, 6));
+            JLabel intent = label("<html><center>" + escape(enemy.getIntent()) + "</center></html>", 14, GOLD);
+            tile.add(intent, BorderLayout.NORTH);
+            int target = targets.indexOf(enemy);
+            PixelArt sprite = enemy instanceof Hydra ? PixelArt.HYDRA : enemy instanceof Slime ? PixelArt.SLIME
+                    : enemy instanceof Guard ? PixelArt.GUARD : PixelArt.GOBLIN;
+            int scale = enemy instanceof Slime && enemy.getMaxHp() == 10 ? 4 : 6;
+            JComponent portrait;
+            if (target >= 0) {
+                JButton pick = button(enemy.getName(), sprite, scale, () -> done.accept(target));
+                pick.setName("target-" + target);
+                portrait = pick;
+            } else {
+                JLabel idle = label(enemy.getName(), 16, LIGHT);
+                attachIcon(idle, sprite, scale);
+                portrait = idle;
+            }
+            tile.add(portrait, BorderLayout.CENTER);
+            String effects = String.join(" / ", enemy.getStatusDescriptions());
+            JPanel vitals = transparent(new BorderLayout(0, 4));
+            JProgressBar hp = new JProgressBar(0, enemy.getMaxHp());
+            hp.setValue(enemy.getHp());
+            hp.setStringPainted(true);
+            hp.setString("HP " + enemy.getHp() + "/" + enemy.getMaxHp());
+            hp.setForeground(new Color(0x83b493));
+            hp.setBackground(PANEL);
+            vitals.add(hp, BorderLayout.CENTER);
+            vitals.add(label("Block " + enemy.getBlock(), 13, MINT), BorderLayout.EAST);
+            if (!effects.isEmpty()) {
+                vitals.add(label("<html><center>" + escape(effects) + "</center></html>", 12, GOLD), BorderLayout.SOUTH);
+            }
+            tile.add(vitals, BorderLayout.SOUTH);
+            row.add(tile);
+        }
+        stage.add(row, BorderLayout.CENTER);
+
+        JPanel cards = transparent(new GridLayout(1, 0, 6, 0));
+        for (int i = 0; i < hand.size(); i++) {
+            int index = i;
+            Card card = hand.get(i);
+            PixelArt art = card instanceof BlockCard ? PixelArt.SHIELD
+                    : card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard
+                    ? PixelArt.SWORD : PixelArt.MAGIC;
+            JButton play = button("<html><center>" + escape(card.getName()) + "<br>" + card.getCost() + " MP</center></html>",
+                    art, 2, () -> done.accept(index));
+            play.setName("card-" + i);
+            play.setToolTipText(card.getDescription());
+            play.getAccessibleContext().setAccessibleDescription(card.getDescription());
+            play.setEnabled(!aiming && card.getCost() <= player.getMp());
+            if (aiming && i == selectedCard) { play.setBorder(BorderFactory.createLineBorder(GOLD, 3)); }
+            cards.add(play);
+        }
+        JButton action = button(aiming ? "Cancel" : "End turn", null, 1, () -> done.accept(END_TURN));
+        action.setName(aiming ? "cancel" : "end-turn");
+        footer(cards, action);
+    }
+
+    @Override public int chooseOption(String title, List<String> options) {
+        return prompt(done -> {
+            boolean route = title.startsWith("NEXT ROOM");
+            JPanel stage = scene(route ? "Choose your route" : title);
+            JPanel choices = transparent(new GridLayout(1, 0, 18, 0));
+            for (int i = 0; i < options.size(); i++) {
+                int index = i;
+                String option = options.get(i);
+                PixelArt icon = switch (option) {
+                    case "Normal enemy" -> PixelArt.GOBLIN;
+                    case "Chest room" -> PixelArt.CHEST;
+                    case "Rest room" -> PixelArt.FIRE;
+                    case "Boss room" -> PixelArt.HYDRA;
+                    default -> title.startsWith("CHEST") ? PixelArt.CHEST : PixelArt.MAGIC;
+                };
+                JButton pick = button("<html><center>" + escape(option) + "</center></html>", icon, route ? 6 : 4,
+                        () -> done.accept(index));
+                pick.setName("option-" + i);
+                choices.add(pick);
+            }
+            stage.add(choices, BorderLayout.CENTER);
+            footer(null, null);
+        });
+    }
+
+    @Override public boolean showRest(Player current, int healed) {
+        return prompt(done -> {
+            JPanel stage = scene("Rest room");
+            JLabel fire = label("Recovered " + healed + " HP", 18, GOLD);
+            attachIcon(fire, PixelArt.FIRE, 8);
+            stage.add(fire, BorderLayout.CENTER);
+            footer(null, button("Continue", null, 1, () -> done.accept(0)));
+        }) != QUIT;
+    }
+
+    public void finish(BattleResult result) {
+        if (result == BattleResult.PLAYER_QUIT) {
+            SwingUtilities.invokeLater(frame::dispose);
+            return;
+        }
+        prompt(done -> {
+            JPanel stage = scene(result == BattleResult.PLAYER_WON ? "Victory" : "Defeat");
+            stage.add(label(result == BattleResult.PLAYER_WON ? "The Hydra has fallen." : "Your adventure has ended.",
+                    24, GOLD), BorderLayout.CENTER);
+            footer(null, button("Close", null, 1, () -> done.accept(0)));
+        });
+        SwingUtilities.invokeLater(frame::dispose);
+    }
+
+    private JPanel scene(String title) {
+        root.removeAll();
+        JPanel header = transparent(new BorderLayout());
+        header.add(label(title, 21, LIGHT), BorderLayout.WEST);
+        header.add(label(room, 14, GOLD), BorderLayout.EAST);
+        root.add(header, BorderLayout.NORTH);
+        JPanel stage = new DungeonBackdrop();
+        stage.setBorder(new EmptyBorder(18, 24, 8, 24));
+        JLabel hero = label("Adventurer", 14, LIGHT);
+        attachIcon(hero, PixelArt.HERO, 5);
+        stage.add(hero, BorderLayout.SOUTH);
+        root.add(stage, BorderLayout.CENTER);
+        return stage;
+    }
+
+    private void footer(JPanel cards, JButton action) {
+        JPanel footer = transparent(new BorderLayout(12, 8));
+        JLabel stats = label("<html>HP " + player.getHp() + "/" + player.getMaxHp()
+                + "<br>MP " + player.getMp() + "/" + player.getMaxMp() + "<br>Block " + player.getBlock() + "</html>", 15, MINT);
+        footer.add(stats, BorderLayout.WEST);
+        if (cards != null) { footer.add(cards, BorderLayout.CENTER); }
+        if (action != null) { footer.add(action, BorderLayout.EAST); }
+        String status = String.join(" / ", player.getStatusDescriptions());
+        String recent = String.join("   •   ", messages);
+        JLabel log = label("<html>" + (status.isEmpty() ? "" : escape(status) + "<br>")
+                + escape(recent) + "</html>", 12, LIGHT);
+        log.setHorizontalAlignment(SwingConstants.LEFT);
+        footer.add(log, BorderLayout.SOUTH);
+        root.add(footer, BorderLayout.SOUTH);
+    }
+
+    private static String escape(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    private static JPanel transparent(LayoutManager layout) {
+        JPanel panel = new JPanel(layout);
+        panel.setOpaque(false);
+        return panel;
+    }
+
+    private static JLabel label(String text, int size, Color colour) {
+        JLabel label = new JLabel(text, SwingConstants.CENTER);
+        label.setFont(new Font(Font.MONOSPACED, Font.BOLD, size));
+        label.setForeground(colour);
+        return label;
+    }
+
+    private static void attachIcon(JLabel label, PixelArt art, int scale) {
+        label.setIcon(art.icon(scale));
+        label.setHorizontalTextPosition(SwingConstants.CENTER);
+        label.setVerticalTextPosition(SwingConstants.BOTTOM);
+    }
+
+    private static JButton button(String title, PixelArt art, int scale, Runnable action) {
+        JButton button = new JButton(title);
+        button.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
+        button.setBackground(PANEL);
+        button.setForeground(LIGHT);
+        button.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(0x586675), 2),
+                new EmptyBorder(8, 8, 8, 8)));
+        if (art != null) {
+            button.setIcon(art.icon(scale));
+            button.setHorizontalTextPosition(SwingConstants.CENTER);
+            button.setVerticalTextPosition(SwingConstants.BOTTOM);
+        }
+        button.addActionListener(event -> action.run());
+        return button;
+    }
+
+    private static final class DungeonBackdrop extends JPanel {
+        private static final long serialVersionUID = 1L;
+        DungeonBackdrop() { super(new BorderLayout(0, 12)); }
+        @Override protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            int floor = getHeight() * 3 / 4;
+            g.setColor(new Color(0x1c2938));
+            g.fillRect(0, 0, getWidth(), floor);
+            g.setColor(new Color(0x243140));
+            for (int y = 0; y < floor; y += 26) {
+                for (int x = -((y / 26) % 2) * 38; x < getWidth(); x += 76) {
+                    g.drawRect(x, y, 74, 24);
+                }
+            }
+            g.setColor(new Color(0x34404a));
+            g.fillRect(0, floor, getWidth(), getHeight() - floor);
+            g.setColor(new Color(0x536068));
+            g.fillRect(0, floor, getWidth(), 3);
+        }
+    }
+}

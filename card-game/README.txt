@@ -19,7 +19,8 @@ For reproducible shuffles, card offers and room offers:
 Use the new adventure JAR. Older card-game.jar, card-game-three-levels.jar and
 card-game-rewards.jar files contain previous versions. You can run the new JAR
 from any working directory by supplying its full quoted path. It has no external
-runtime libraries or data files. Double-clicking may not display a console.
+runtime libraries or data files. Double-click the JAR to launch Swing if Java
+21+ handles JAR files on your system. Add --console for the terminal version.
 
 BUILD AND TEST
 Requires JDK 21 or newer. In PowerShell from this folder:
@@ -48,7 +49,16 @@ runner does not execute them automatically. After a Maven build, run on Windows:
 On macOS/Linux, replace the classpath semicolon with a colon.
 The PowerShell build executes all suites automatically.
 
-CONTROLS
+With a Windows desktop available, run the additional Swing interaction test
+after building. It opens the game and clicks cards, targets and route controls:
+    java -cp "build/card-game-adventure.jar;build/test-classes" edu.project.cardgame.SwingSmoke
+
+SWING CONTROLS
+Click a hand card. For a single-target card, click the intended enemy or Cancel.
+Self and area cards take effect immediately. Hover over a card to read its rules.
+Click End turn to finish your turn. Click a route card to enter that room.
+
+CONSOLE CONTROLS (--console)
 During battle, select a card by its current number. Select an enemy when asked.
 SELF and AOE cards need no target selection. Card numbers change after a play.
 0 at the card prompt ends your turn; 0 at the target prompt cancels targeting.
