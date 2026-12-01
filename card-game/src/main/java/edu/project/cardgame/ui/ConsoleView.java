@@ -60,7 +60,7 @@ public final class ConsoleView implements GameView {
         for (Enemy enemy : enemies) {
             output.printf("  %-12s HP %2d/%2d | Block %d | %s%n", enemy.getName(),
                     enemy.getHp(), enemy.getMaxHp(), enemy.getBlock(),
-                    enemy.isAlive() ? "Intent: " + enemy.getIntent() : "DEFEATED");
+                    enemy.isAlive() ? "Intent (after status effects): " + enemy.getIntent() : "DEFEATED");
             if (enemy.isAlive() && !enemy.getStatusDescriptions().isEmpty()) {
                 output.println("    Status: " + statusText(enemy.getStatusDescriptions()));
             }

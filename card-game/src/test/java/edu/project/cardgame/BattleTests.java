@@ -32,7 +32,7 @@ public final class BattleTests {
         test("Lethal last hit ends battle before enemies act", BattleTests::immediateVictory);
         test("Defeated enemies are skipped", BattleTests::skipDeadEnemy);
         test("Player death stops remaining enemy actions", BattleTests::immediateDefeat);
-        test("Next turn restores MP, draws cards and expires block", BattleTests::nextTurn);
+        test("Next turn restores MP, draws cards and retains unused block", BattleTests::nextTurn);
         test("Already finished initial states need no input", BattleTests::initialResults);
         test("Cancelling a target spends no card or MP", BattleTests::cancelTarget);
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
@@ -247,13 +247,14 @@ public final class BattleTests {
                 check(player.getMp() == 2 && player.getBlock() == 5 && hand.isEmpty(), "Block card applied");
                 return GameView.END_TURN;
             }
-            check(player.getHp() == 30 && player.getBlock() == 0 && player.getMp() == 3
-                    && hand.size() == 1, "Block absorbed attack, expired, MP and hand restored");
+            check(player.getHp() == 30 && player.getBlock() == 3 && player.getMp() == 3
+                    && hand.size() == 1, "Unused block carries into the next turn");
             return GameView.QUIT;
         };
         BattleController battle = new BattleController(player, List.of(enemy), view);
         battle.run();
         check(battle.getRound() == 2 && enemy.actions == 1, "Round advanced exactly once");
+        check(player.getBlock() == 0, "Remaining block clears when combat ends");
     }
 
     private static void initialResults() {

@@ -2,10 +2,21 @@
 
 A Java console deck-building dungeon game for the EE3206 group project.
 
-Fight enemies with attack, block, Empower, and Poison cards. After completing a room,
-choose a card reward or skip, then select one of two randomly offered rooms:
-normal combat, chest, rest, or boss. Chest rooms provide permanent stat upgrades
-or rare cards. Defeat a chosen boss to win; there is no forced final room number.
+## How to win
+
+**Defeat the boss, the 450 HP Hydra, to win.** Each surviving head attacks once,
+and its bites grow stronger every other turn. You can pass up any boss offer.
+Choose normal fights to build your deck, visit chests to increase maximum HP or
+MP or take a rare card, and use rest rooms to recover. When you have enough HP
+to survive its bites and enough damage to knock off heads, choose the boss room.
+
+A normal combat victory lets you take or skip a card. Rest rooms heal up to 10 HP
+and return you directly to route selection. Each chest offers one reward of your
+choice, either a stat upgrade or a rare card. Defeating the boss ends the run.
+
+**Temporary playtest setting:** Each starting Strike costs 1 MP and deals **999**
+base damage. Its normal damage is **6**. Restore `STARTING_STRIKE_DAMAGE` in
+`GameController.java` to 6 after testing. The route advice above describes normal balance.
 
 ## Build and play
 
@@ -17,7 +28,7 @@ cd card-game
 java -jar build/card-game-adventure.jar
 ```
 
-The build compiles for Java 21 and runs 50 dependency-free behavioral tests.
+The build compiles for Java 21 and runs 53 dependency-free behavioral tests.
 It requires no external libraries or downloads.
 
 To reproduce the same random choices:

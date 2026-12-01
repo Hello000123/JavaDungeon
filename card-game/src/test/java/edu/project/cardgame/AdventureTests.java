@@ -29,16 +29,19 @@ public final class AdventureTests {
         test("Not choose, invalid choices and quitting have distinct behavior", AdventureTests::rewardSkip);
         test("Chest max HP upgrade raises cap and current HP", AdventureTests::chestHp);
         test("Chest max MP upgrade persists into future turns", AdventureTests::chestMp);
+        test("Chest rewards lead directly to route selection", AdventureTests::chestRoute);
         test("Chest offers both exact rare cards", AdventureTests::chestCards);
         test("Quitting either chest menu grants nothing", AdventureTests::chestQuit);
         test("Rest restores ten HP without exceeding maximum", AdventureTests::rest);
+        test("Rest leads directly to route selection", AdventureTests::restRoute);
+        test("Goblin B's weakened intent matches actual damage to block", AdventureTests::goblinWeakBlock);
         test("Weak reduces attacks for exactly two enemy turns", AdventureTests::weakDuration);
-        test("Weak refreshes without stacking; defensive turns count", AdventureTests::weakRefresh);
+        test("Weak duration stacks and defensive turns count", AdventureTests::weakRefresh);
         test("Boss intents and heavy attack follow Weak duration", AdventureTests::weakBoss);
         test("Hydra alternates multi-hit attacks and stacking fortification", AdventureTests::hydraPattern);
         test("Hydra loses one head per 50 HP of damage after block", AdventureTests::hydraHeads);
         test("Hydra rejects Poison and Weak while taking attack damage", AdventureTests::hydraImmunity);
-        test("Both slime sizes attack and refresh two player turns of Weak", AdventureTests::slimeWeak);
+        test("Slimes alternate heavy attacks and stack Weak duration", AdventureTests::slimeWeak);
         test("Lethal area damage spawns two fresh, targetable slimes", AdventureTests::slimeAreaSplit);
         test("Poison death splits before victory and children wait to act", AdventureTests::slimePoisonSplit);
         test("Room offers are two distinct types and never force boss", AdventureTests::roomOffers);
@@ -184,6 +187,23 @@ public final class AdventureTests {
         check(p.getHp() == 30 && p.getMaxHp() == 30, "Rest respects cap and does not raise it");
     }
 
+    private static void goblinWeakBlock() {
+        RoomFactory rooms = new RoomFactory(new Random(42));
+        Enemy goblin = java.util.stream.Stream.generate(() -> (CombatRoom) rooms.create(RoomType.NORMAL_ENEMY))
+                .limit(20).flatMap(room -> room.getEnemies().stream())
+                .filter(e -> e.getName().equals("Goblin B")).findFirst().orElseThrow();
+        Player p = new Player("Player", 60, 3, new Deck(List.of(), new Random(1)));
+        p.addBlock(6);
+        check(goblin.getIntent().equals("Attack for 4"), "Goblin B starts at four damage");
+        new WeakAttackCard().applyEffect(p, goblin);
+        check(goblin.getIntent().equals("Attack for 3"), "Intent includes Weak before the attack");
+        goblin.onTurnStart();
+        goblin.takeTurn(p);
+        goblin.onTurnEnd();
+        check(p.getHp() == 60 && p.getBlock() == 3, "Three damage is absorbed by block");
+        check(goblin.getStatusDescriptions().getFirst().contains("1 turn"), "Weak lasts one more turn");
+    }
+
     private static void weakDuration() {
         Player p = new Player("Player", 100, 3, new Deck(List.of(), new Random(1)));
         Enemy e = new Goblin("E", 30, 7); e.addStatus(new WeakEffect(2));
@@ -201,7 +221,7 @@ public final class AdventureTests {
         check(e.getStatusDescriptions().get(0).contains("1 turn"), "Defending counts as an enemy turn");
         jab.applyEffect(p, e);
         check(e.getStatusDescriptions().size() == 1 && e.getIntent().equals("Attack for 6")
-                && e.getStatusDescriptions().get(0).contains("2 turn"), "Reapply refreshes two turns, not multiplicative stacking");
+                && e.getStatusDescriptions().get(0).contains("3 turn"), "One turn remaining plus two more");
     }
 
     private static void weakBoss() {
@@ -265,19 +285,29 @@ public final class AdventureTests {
     private static void slimeWeak() {
         Slime big = Slime.big();
         Player p = player(List.of());
+        check(big.getIntent().contains("Attack for 4"), "Big slime opens with Weak");
         big.takeTurn(p);
-        check(big.getHp() == 25 && p.getHp() == 23 && p.previewAttackDamage(7) == 5, "Big slime deals 7 and Weak");
+        check(p.getHp() == 26 && big.getIntent().equals("Heavy attack for 7"), "Big slime signals heavy next");
         p.onTurnEnd();
+        big.takeTurn(p);
+        check(p.getHp() == 19 && p.getStatusDescriptions().getFirst().contains("1 turn")
+                && big.getIntent().contains("Attack for 4"), "Heavy deals seven without adding Weak");
         big.takeDamage(25);
-        Enemy small = big.spawnOnDeath().get(0);
-        small.takeTurn(p);
-        check(p.getHp() == 20 && p.getStatusDescriptions().size() == 1, "Small slime deals 3 and refreshes Weak");
-        for (int i = 0; i < 2; i++) {
-            p.onTurnStart();
-            check(p.previewAttackDamage(7) == 5, "Weak affects both player turns");
+        List<Enemy> children = big.spawnOnDeath();
+        for (Enemy small : children) {
+            check(small.getIntent().contains("Attack for 2"), "Each child starts with Weak");
+            small.takeTurn(p);
+            check(small.getIntent().equals("Heavy attack for 4"), "Small heavy intent");
+        }
+        check(p.getHp() == 15 && p.getStatusDescriptions().size() == 1
+                && p.getStatusDescriptions().getFirst().contains("3 turn"), "One remaining turn plus two small hits");
+        children.getFirst().takeTurn(p);
+        check(p.getHp() == 11 && children.getFirst().getIntent().contains("Attack for 2"), "Small heavy cycles back");
+        for (int i = 0; i < 3; i++) {
+            check(p.previewAttackDamage(8) == 6, "Weak applies a single reduction");
             p.onTurnEnd();
         }
-        check(p.previewAttackDamage(7) == 7, "Weak expires after two player turns");
+        check(p.previewAttackDamage(8) == 8, "Weak expires after three player turns");
     }
 
     private static void slimeAreaSplit() {
@@ -297,7 +327,7 @@ public final class AdventureTests {
             return enemies.get(0);
         };
         BattleController battle = new BattleController(p, List.of(big), v);
-        check(battle.run() == BattleResult.PLAYER_WON && p.getHp() == 27, "One surviving child attacks");
+        check(battle.run() == BattleResult.PLAYER_WON && p.getHp() == 28, "One surviving child attacks");
         check(battle.getEnemies().size() == 3 && battle.getEnemies().stream().noneMatch(Enemy::isAlive),
                 "Small slimes never split again");
     }
@@ -313,7 +343,7 @@ public final class AdventureTests {
         };
         BattleController battle = new BattleController(p, List.of(Slime.big()), v);
         check(battle.run() == BattleResult.PLAYER_QUIT && battle.getRound() == 3, "Split prevents premature victory");
-        check(p.getHp() == 24 && battle.getEnemies().size() == 3, "Two children act only in the next enemy phase");
+        check(p.getHp() == 26 && battle.getEnemies().size() == 3, "Two children act only in the next enemy phase");
     }
 
     private static void roomOffers() {
@@ -383,6 +413,51 @@ public final class AdventureTests {
         check(v.roomCount > 3 && declinedBoss[0] > 0, "Player explicitly declined a boss and continued past room three");
         check(v.messages.stream().filter(s -> s.contains("VICTORY!")).count() == 1, "Only final boss produces victory");
         check(v.player.getDeck().getOwnedCardCount() > 12, "Selected cards persist through the route");
+    }
+
+    private static void restRoute() {
+        View v = autoView();
+        boolean[] choseRest = {false};
+        v.menu = (title, options) -> {
+            if (choseRest[0]) {
+                check(title.startsWith("NEXT ROOM"), "First menu after resting must be route selection");
+                return GameView.QUIT;
+            }
+            if (title.startsWith("LEVEL REWARD")) { return 2; }
+            if (title.startsWith("NEXT ROOM")) {
+                int rest = options.indexOf("Rest room");
+                if (rest >= 0) { choseRest[0] = true; return rest; }
+                return options.get(0).equals("Boss room") ? 1 : 0;
+            }
+            return 0;
+        };
+        check(new GameController(v, new Random(42)).start() == BattleResult.PLAYER_QUIT && choseRest[0],
+                "Played through a rest room and quit at route selection");
+    }
+
+    private static void chestRoute() {
+        for (int category : List.of(0, 1)) {
+            View v = autoView();
+            boolean[] claimed = {false};
+            v.menu = (title, options) -> {
+                if (claimed[0]) {
+                    check(title.startsWith("NEXT ROOM"), "Chest claim must lead directly to route selection");
+                    return GameView.QUIT;
+                }
+                if (title.startsWith("NEXT ROOM")) {
+                    for (String wanted : List.of("Chest room", "Rest room", "Normal enemy")) {
+                        if (options.contains(wanted)) { return options.indexOf(wanted); }
+                    }
+                }
+                if (title.startsWith("CHEST -")) { return category; }
+                if (title.startsWith("CHEST ")) { claimed[0] = true; return 1; }
+                return 2; // Skip ordinary room rewards.
+            };
+            check(new GameController(v, new Random(42)).start() == BattleResult.PLAYER_QUIT && claimed[0],
+                    "Reached and claimed the chest reward");
+            check(v.player.getDeck().getOwnedCardCount() == 12 + category
+                    && v.player.getMaxMp() == (category == 0 ? 4 : 3), "Exactly the chosen reward was granted");
+        }
     }
 
     private static void routeQuit() {

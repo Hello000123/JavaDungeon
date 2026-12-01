@@ -1,10 +1,13 @@
 EE3206 - CHOOSE YOUR ROUTE CARD GAME
 
 This version replaces the fixed three-level campaign with an open-ended route.
-Start with a normal enemy fight. After each completed non-boss room, choose a
-card reward (or Not choose), then choose one of two different room types.
+Start with a normal enemy fight. Only a normal combat victory offers an optional
+card. Rest rooms heal you and chests grant one chosen reward (upgrade or rare
+card). Both lead directly to the next choice of rooms.
 There is no forced boss on room three and no fixed maximum number of rooms.
-Victory requires choosing a boss room and defeating its boss.
+Defeat the Hydra to win. Delay the boss while you visit chests for permanent
+HP/MP upgrades or rare cards, build your deck in normal fights, and heal at rest rooms.
+Its attacks grow stronger every other turn, so taking off heads early matters.
 
 RUN
 Requires Java 21 or newer. Open a terminal in this card-game folder:
@@ -27,7 +30,7 @@ If script policy prevents that command, use a one-process invocation:
 
 The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
 java on PATH. It clears generated class directories, compiles for Java 21 with
-all compiler warnings treated as errors, runs all 50 behavioral tests, and
+all compiler warnings treated as errors, runs all 53 behavioral tests, and
 creates build/card-game-adventure.jar. No third-party downloads are required.
 Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
 on Windows. Use -SkipTests only if deliberately skipping validation.
@@ -68,11 +71,11 @@ use fixed stats rather than increasing difficulty with room number.
 The same Player and Deck persist throughout a run. Current HP, maximum HP,
 maximum MP, and acquired cards persist. Block and all temporary status effects
 clear between EVERY room, including chest and rest rooms. There is no opening
-block reward or stored block carried into a later fight. Ordinary in-battle
-block still expires at the start of its owner's next turn, as in earlier versions.
+block reward or stored block carried into a later fight. Unused player block carries from turn to turn until damage consumes it or the
+fight ends. Enemy block expires at the start of that enemy's next turn.
 
 COMPLETED-ROOM CARD REWARD
-After each normal fight, chest room or rest room, display exactly:
+After winning a normal fight, choose from:
     1. Card 1 (name, MP cost and effect shown)
     2. Card 2 (name, MP cost and effect shown)
     3. Not choose
@@ -106,22 +109,23 @@ For a rare card, choose ONE to add to your deck:
     2. Crippling Jab - 0 MP, deal 3 damage to one enemy and apply Weak.
 
 Weak makes the enemy's outgoing attacks deal 75% damage for TWO enemy turns,
-rounded down to an integer (4 becomes 3; 7 becomes 5). It expires at the end of
-the second enemy turn. A defensive enemy turn counts as a turn too. Reapplying
-refreshes the duration to two turns without stacking the reduction. Enemy
+rounded down to an integer (4 becomes 3; 7 becomes 5). Each application adds its full duration to any remaining Weak turns.
+The damage multiplier stays at 75%. Each turn the affected character takes,
+including a defensive turn, consumes one turn of Weak. Enemy
 intent displays show the reduced damage. The Hydra is immune to debuffs.
 Poison is direct status damage, so Weak does not reduce Poison ticks.
 The Jab damage is an attack and can consume Empower. No Weak is added if the
 Jab's damage kills the target.
 
 A chest grants only the selected category/sub-option, not both categories.
-Quitting either chest menu before the final selection grants nothing. Completing
-the chest then gives the ordinary completed-room reward described above.
+Quitting either chest menu before the final selection grants nothing. After either
+choice the next menu is route selection.
 
 STARTING PLAYER, ENEMIES AND CARDS
 Player: 60 maximum/current HP, 3 maximum/current MP.
 Starting deck: 6 Strike, 4 Defend, 1 Empower and 1 Poison (12 cards total).
-    Strike  - 1 MP, 6 damage to one enemy.
+    Strike  - 1 MP, 999 damage to one enemy (temporary playtest value; restore
+              STARTING_STRIKE_DAMAGE in GameController.java to 6 after testing).
     Defend  - 1 MP, 5 block.
     Empower - 1 MP, double the next attack in this fight.
     Poison  - 1 MP, 3 direct damage at enemy turn start for 3 enemy turns.
@@ -141,9 +145,10 @@ Normal fight:
     Goblin B: 16 HP, attacks for 4 each turn.
     Guard: 24 HP; alternates gaining 6 block and attacking for 7.
 Alternative normal fight:
-    Slime (big): 25 HP. Hits for 7 and applies Weak for two player turns.
-    On death it splits into two small Slimes with 10 HP each. Each hits for 3
-    and applies the same Weak. Reapplication refreshes its duration.
+    Slime (big): 25 HP. Alternates a 4-damage attack adding two turns of Weak
+    and a 7-damage heavy attack. On death it splits into two 10 HP small Slimes.
+    Each small Slime alternates a 2-damage attack adding one turn of Weak and
+    a 4-damage heavy attack. Both sizes open with the Weak attack.
     Children are targetable immediately. An area attack hits only its original
     targets; children spawned by poison act starting with the next enemy phase.
 Boss fight:
@@ -154,7 +159,7 @@ Boss fight:
     not count. At 400 HP it has eight heads; at 50 HP it has one.
 
 TURN LOOP
-At player turn start, old block clears, status start hooks run, MP refills to its
+At player turn start, unused block remains, status start hooks run, MP refills to its
 current maximum, and up to 5 cards are drawn. Play cards while affordable, then
 choose End Turn. Played cards and unused end-of-turn cards enter the discard
 pile. When draw is empty, shuffle the discard pile back into draw. If both are
@@ -192,7 +197,7 @@ card/Deck                 Owned cards, draw/hand/discard, adding rewards.
 status/StatusEffect       Abstract turn/attack hooks and display contract.
 status/DoubleAttackEffect One attack consumption; no turn limit within fight.
 status/PoisonEffect       Direct damage on start; decrement on each tick.
-status/WeakEffect         75% attack damage; decrement on enemy turn end.
+status/WeakEffect         75% attack damage; duration stacks and ticks at owner turn end.
 combat/BattleController   Phase/action validation, multi-target resolution, result.
 ui/GameView               Input/output contract for battle and general menus.
 ui/ConsoleView            Scanner input, menu/card/status displays, bad input.
@@ -209,7 +214,7 @@ snapshot of every implemented class in this version.
 
 TESTS AND VERIFICATION
 src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
-BattleTests, RewardStatusTests, AdventureTests. There are 50 behavioral tests,
+BattleTests, RewardStatusTests, AdventureTests. There are 53 behavioral tests,
 covering prior combat rules plus area damage/cost/Empower interaction, exact
 reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
 two-turn Weak and actual displayed damage, rest healing, two distinct room
