@@ -1,0 +1,41 @@
+name: Java CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: java-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Java build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile, run behavioral tests, and package
+        working-directory: card-game
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/classes build/test-classes
+          find src/main/java -name '*.java' | sort > build/main-sources.txt
+          find src/test/java -name '*.java' | sort > build/test-sources.txt
+          javac --release 21 -encoding UTF-8 -Xlint:all -Werror -d build/classes @build/main-sources.txt
+          javac --release 21 -encoding UTF-8 -Xlint:all -Werror -cp build/classes -d build/test-classes @build/test-sources.txt
+          java -ea -cp build/classes:build/test-classes edu.project.cardgame.BattleTests
+          jar --create --file build/card-game-adventure.jar --main-class edu.project.cardgame.app.Main -C build/classes .
