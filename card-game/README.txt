@@ -27,7 +27,7 @@ If script policy prevents that command, use a one-process invocation:
 
 The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
 java on PATH. It clears generated class directories, compiles for Java 21 with
-all compiler warnings treated as errors, runs all 43 behavioral tests, and
+all compiler warnings treated as errors, runs all 49 behavioral tests, and
 creates build/card-game-adventure.jar. No third-party downloads are required.
 Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
 on Windows. Use -SkipTests only if deliberately skipping validation.
@@ -54,10 +54,10 @@ Invalid text, out-of-range numbers, or unaffordable plays spend nothing.
 
 ROOM ROUTING
 Each route menu offers TWO DISTINCT room types chosen randomly from:
-1. Normal enemy: fight two Goblins and a Guard.
+1. Normal enemy: fight either two Goblins and a Guard or one big Slime (equal chances).
 2. Chest room: choose a stat upgrade or a rare card (details below).
 3. Rest room: restore 10 HP, capped at current maximum HP.
-4. Boss room: fight the Iron Warden. Defeating it wins the run immediately.
+4. Boss room: fight the Hydra. Defeating it wins the run immediately.
 
 All four types are eligible after the starting fight. An offered boss always has
 another room alternative. A boss offer is not guaranteed on a particular room
@@ -109,7 +109,7 @@ Weak makes the enemy's outgoing attacks deal 75% damage for TWO enemy turns,
 rounded down to an integer (4 becomes 3; 7 becomes 5). It expires at the end of
 the second enemy turn. A defensive enemy turn counts as a turn too. Reapplying
 refreshes the duration to two turns without stacking the reduction. Enemy
-intent displays show the reduced damage, including boss heavy attacks.
+intent displays show the reduced damage. The Hydra is immune to debuffs.
 Poison is direct status damage, so Weak does not reduce Poison ticks.
 The Jab damage is an attack and can consume Empower. No Weak is added if the
 Jab's damage kills the target.
@@ -140,8 +140,18 @@ Normal fight:
     Goblin A: 14 HP, attacks for 4 each turn.
     Goblin B: 16 HP, attacks for 4 each turn.
     Guard: 24 HP; alternates gaining 6 block and attacking for 7.
+Alternative normal fight:
+    Slime (big): 25 HP. Hits for 7 and applies Weak for two player turns.
+    On death it splits into two small Slimes with 10 HP each. Each hits for 3
+    and applies the same Weak. Reapplication refreshes its duration.
+    Children are targetable immediately. An area attack hits only its original
+    targets; children spawned by poison act starting with the next enemy phase.
 Boss fight:
-    Iron Warden: 60 HP; repeats attack for 6, gain 8 block, heavy attack for 12.
+    Hydra: 450 HP, nine heads, immune to all debuffs including Weak and Poison.
+    On odd turns each remaining head bites once, starting at 3 damage per hit.
+    On even turns it gains 20 block and increases future bite damage by 5.
+    Each 50 HP of damage permanently removes one head. Blocked damage does
+    not count. At 400 HP it has eight heads; at 50 HP it has one.
 
 TURN LOOP
 At player turn start, old block clears, status start hooks run, MP refills to its
@@ -169,7 +179,7 @@ location/RoomResult        Completed room, final victory, defeat, or quit.
 character/Combatant        Private HP/block/effects; damage, healing, status hooks.
 character/Player          MP, mutable upgradeable maximum MP, owned Deck.
 character/Enemy           Abstract takeTurn/getIntent, shared attack helper.
-character/Goblin/Guard/Boss Concrete enemy behavior and polymorphic intent text.
+character/Goblin/Guard/Hydra/Slime  Encounter enemies and their combat intents.
 card/Card                 Abstract effect with single/multiple-target dispatch.
 card/AttackCard            Single-target attack; also used for Crushing Blow.
 card/AreaAttackCard        Damage every living enemy; one Empower consumption.
@@ -199,18 +209,12 @@ snapshot of every implemented class in this version.
 
 TESTS AND VERIFICATION
 src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
-BattleTests, RewardStatusTests, AdventureTests. There are 43 behavioral tests,
+BattleTests, RewardStatusTests, AdventureTests. There are 49 behavioral tests,
 covering prior combat rules plus area damage/cost/Empower interaction, exact
 reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
 two-turn Weak and actual displayed damage, rest healing, two distinct room
 offers, optional bosses beyond room three, room-state cleanup, and victory only
-from defeating a boss. Defeat and battle quit grant no reward.
+from defeating a boss. Hydra thresholds, debuff immunity, escalating bites,
+slime Weak, and splits on area damage or poison are also tested.
 
-Built with installed JDK 27 using --release 21; classes target Java 21. Runtime
-checks used installed Java 27, not a separate Java 21 runtime. All 43 tests passed
-with compiler warnings treated as errors. Windows PowerShell build was verified.
-The packaged JAR was also run from another working directory through real menus:
-- Stat-upgrade route: victory after 11 rooms, 71 HP, 3 chests, 3 rests, 5 declined bosses.
-- Rare-card route: victory after 9 rooms, 18 HP, 2 chests, 2 rests, 5 declined bosses.
-- Defeat in the opening fight: no room/card rewards offered.
-The optional Maven route is provided for IDE import but was not run.
+Verified with the PowerShell build on JDK 21, with compiler warnings treated as errors.

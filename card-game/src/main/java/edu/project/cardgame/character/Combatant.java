@@ -39,7 +39,7 @@ public abstract class Combatant {
         requireNonNegative(amount);
         int absorbed = Math.min(block, amount);
         block -= absorbed;
-        hp = Math.max(0, hp - (amount - absorbed));
+        takeDirectDamage(amount - absorbed);
     }
 
     public final void heal(int amount) {
@@ -49,8 +49,14 @@ public abstract class Combatant {
 
     public final void takeDirectDamage(int amount) {
         requireNonNegative(amount);
-        hp = Math.max(0, hp - amount);
+        int lost = Math.min(hp, amount);
+        hp -= lost;
+        if (lost > 0) { onHpLost(lost); }
     }
+
+    protected void onHpLost(int amount) { }
+
+    protected boolean acceptsStatus(StatusEffect effect) { return true; }
 
     /** Reapplying the same kind of effect refreshes it instead of stacking. */
     public final void addStatus(StatusEffect effect) {
@@ -58,6 +64,7 @@ public abstract class Combatant {
         if (effect.isExpired()) {
             throw new IllegalArgumentException("Cannot apply an expired effect.");
         }
+        if (!acceptsStatus(effect)) { return; }
         effects.removeIf(existing -> existing.getClass() == effect.getClass());
         effects.add(effect);
     }

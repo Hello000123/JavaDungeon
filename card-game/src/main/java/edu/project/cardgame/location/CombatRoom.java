@@ -29,8 +29,9 @@ public final class CombatRoom extends Location {
 
     @Override
     public RoomResult enter(Player player, GameView view) {
-        BattleResult result = new BattleController(player, enemies, view).run();
-        view.showBattle(player, enemies);
+        BattleController battle = new BattleController(player, enemies, view);
+        BattleResult result = battle.run();
+        view.showBattle(player, battle.getEnemies());
         return switch (result) {
             case PLAYER_WON -> getType() == RoomType.BOSS ? RoomResult.VICTORY : RoomResult.COMPLETED;
             case PLAYER_LOST -> RoomResult.DEFEAT;

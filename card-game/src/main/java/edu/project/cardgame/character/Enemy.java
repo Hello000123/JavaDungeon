@@ -1,5 +1,7 @@
 package edu.project.cardgame.character;
 
+import java.util.List;
+
 public abstract class Enemy extends Combatant {
     private final int baseDamage;
 
@@ -21,4 +23,5 @@ public abstract class Enemy extends Combatant {
 
     public abstract void takeTurn(Player target);
     public abstract String getIntent();
+    public List<Enemy> spawnOnDeath() { return List.of(); }
 }

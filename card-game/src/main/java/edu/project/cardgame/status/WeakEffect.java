@@ -4,6 +4,8 @@ import edu.project.cardgame.character.Combatant;
 
 /** Reduces outgoing attacks to 75%, rounded down, for two owner turns. */
 public final class WeakEffect extends StatusEffect {
+    @Override public boolean isDebuff() { return true; }
+
     private int remainingTurns;
 
     public WeakEffect(int duration) {
