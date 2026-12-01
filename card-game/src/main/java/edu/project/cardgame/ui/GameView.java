@@ -11,6 +11,13 @@ public interface GameView {
     int QUIT = -2;
 
     void showMessage(String text);
+    default void beginRoom(Player player, int number, String name) {
+        showMessage("\n=== Room " + number + ": " + name + " ===");
+    }
+    default boolean showRest(Player player, int healed) {
+        showMessage("Rest restored " + healed + " HP. HP: " + player.getHp() + "/" + player.getMaxHp());
+        return true;
+    }
     void showBattle(Player player, List<Enemy> enemies);
 
     /** Return a zero-based hand index, END_TURN, or QUIT. */

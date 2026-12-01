@@ -1,6 +1,6 @@
 # JavaDungeon
 
-A Java console deck-building dungeon game for the EE3206 group project.
+A Java Swing deck-building dungeon game for the EE3206 group project.
 
 ## How to win
 
@@ -37,8 +37,14 @@ To reproduce the same random choices:
 java -jar build/card-game-adventure.jar --seed 42
 ```
 
-Choose cards and menu options by number. In combat, `0` ends the turn; at a target
-prompt it cancels targeting. Enter `q` to quit.
+The executable JAR opens the English Swing game. With Java 21+ associated with
+JAR files, you can also double-click it. Click a card, then click an enemy to
+target it, or click **Cancel** to keep the card and MP. Defence, self effects
+and area attacks resolve immediately. Hover over a card for its full rules.
+Enemy intents appear overhead and include active status modifiers. Click
+**End turn** to let enemies act and click a room card to choose your route.
+
+For the original terminal controls, run `java -jar build/card-game-adventure.jar --console`.
 
 ## Project files
 
