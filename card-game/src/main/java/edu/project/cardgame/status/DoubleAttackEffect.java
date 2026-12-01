@@ -1,6 +1,8 @@
 package edu.project.cardgame.status;
 
 public final class DoubleAttackEffect extends StatusEffect {
+    @Override public boolean isDebuff() { return false; }
+
     private boolean consumed;
 
     @Override

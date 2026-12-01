@@ -8,6 +8,7 @@ public abstract class StatusEffect {
     public void onTurnEnd(Combatant owner) { }
     public int modifyAttackDamage(int damage) { return damage; }
     public void onAttackUsed() { }
+    public abstract boolean isDebuff();
     public abstract boolean isExpired();
     public abstract String getDescription();
 }

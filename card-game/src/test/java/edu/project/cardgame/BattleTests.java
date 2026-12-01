@@ -36,6 +36,7 @@ public final class BattleTests {
         test("Already finished initial states need no input", BattleTests::initialResults);
         test("Cancelling a target spends no card or MP", BattleTests::cancelTarget);
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
+        test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
         passed += RewardStatusTests.runAll();
         passed += AdventureTests.runAll();
         System.out.println("PASS: " + passed + " behavioral tests.");
@@ -298,6 +299,36 @@ public final class BattleTests {
         check(menu.chooseOption("Rooms", List.of("Chest", "Rest")) == 1, "Menu validates and selects option");
         check(menu.chooseOption("Rooms", List.of("Chest", "Rest")) == GameView.QUIT, "Menu quit");
         check(new ConsoleView(new Scanner(""), output).chooseOption("Rooms", List.of("Chest")) == GameView.QUIT, "Menu EOF");
+    }
+
+    private static void consoleRefresh() {
+        ByteArrayOutputStream screen = new ByteArrayOutputStream();
+        PrintStream output = new PrintStream(screen, true, StandardCharsets.UTF_8);
+        List<String> frames = new ArrayList<>();
+        ConsoleView view = new ConsoleView(new Scanner("1\n0\n0\n1\n1\nq\n"), output, () -> {
+            frames.add(screen.toString(StandardCharsets.UTF_8));
+            screen.reset();
+        });
+        Player p = player(List.of(new AttackCard("Strike", 1, 6)));
+        new BattleController(p, List.of(new Goblin("Target", 20, 1)), view).run();
+        check(frames.size() == 6, "Each accepted input clears once");
+        check(frames.get(1).contains("Choose an enemy") && !frames.get(1).contains("Your hand"),
+                "Target prompt replaces the hand");
+        check(frames.get(2).contains("cancelled") && frames.get(2).contains("Choose a card"),
+                "Cancellation and the next choice are visible together");
+        check(frames.get(3).contains("Round 2") && frames.get(3).contains("HP 29/30"),
+                "Ending the turn shows the new round and updated HP");
+        check(frames.get(5).contains("Played Strike") && frames.get(5).contains("HP 20 -> 14")
+                && frames.get(5).contains("Choose a card"), "Attack result survives until the next choice");
+
+        frames.clear();
+        ConsoleView menu = new ConsoleView(new Scanner("0\nbad\n1\n"), output, () -> {
+            frames.add(screen.toString(StandardCharsets.UTF_8));
+            screen.reset();
+        });
+        check(menu.chooseOption("Rooms", List.of("Chest")) == 0 && frames.size() == 1
+                && frames.get(0).contains("Rooms") && frames.get(0).contains("Enter a whole number from 1"),
+                "Invalid menu input preserves choices and feedback until a valid selection");
     }
 
     private static Player player(List<Card> cards) {

@@ -35,6 +35,12 @@ public final class AdventureTests {
         test("Weak reduces attacks for exactly two enemy turns", AdventureTests::weakDuration);
         test("Weak refreshes without stacking; defensive turns count", AdventureTests::weakRefresh);
         test("Boss intents and heavy attack follow Weak duration", AdventureTests::weakBoss);
+        test("Hydra alternates multi-hit attacks and stacking fortification", AdventureTests::hydraPattern);
+        test("Hydra loses one head per 50 HP of damage after block", AdventureTests::hydraHeads);
+        test("Hydra rejects Poison and Weak while taking attack damage", AdventureTests::hydraImmunity);
+        test("Both slime sizes attack and refresh two player turns of Weak", AdventureTests::slimeWeak);
+        test("Lethal area damage spawns two fresh, targetable slimes", AdventureTests::slimeAreaSplit);
+        test("Poison death splits before victory and children wait to act", AdventureTests::slimePoisonSplit);
         test("Room offers are two distinct types and never force boss", AdventureTests::roomOffers);
         test("Normal win completes a room; boss win completes the run", AdventureTests::roomOutcomes);
         test("No block or status carries to another room", AdventureTests::clearRoomState);
@@ -210,6 +216,106 @@ public final class AdventureTests {
         check(p.getHp() == 17, "Heavy attack deals nine");
     }
 
+    private static void hydraPattern() {
+        CombatRoom room = (CombatRoom) new RoomFactory(new Random(0)).create(RoomType.BOSS);
+        Enemy hydra = room.getEnemies().get(0);
+        Player p = new Player("Tester", 300, 3, new Deck(List.of(), new Random(1)));
+        check(hydra instanceof Hydra && hydra.getHp() == 450, "Boss room contains the full-health Hydra");
+        for (int bite : List.of(3, 8, 13)) {
+            hydra.onTurnStart();
+            p.addBlock(4);
+            int hp = p.getHp();
+            check(hydra.getIntent().contains(bite + " x 9"), "Intent shows per-head damage and hit count");
+            hydra.takeTurn(p);
+            check(p.getHp() == hp - bite * 9 + 4 && p.getBlock() == 0, "Nine bites consume block");
+            hydra.onTurnStart();
+            hp = p.getHp();
+            hydra.takeTurn(p);
+            check(hydra.getBlock() == 20 && p.getHp() == hp, "Fortification grants block without attacking");
+        }
+    }
+
+    private static void hydraHeads() {
+        Hydra hydra = new Hydra();
+        Player p = player(List.of());
+        hydra.addBlock(20);
+        hydra.takeDamage(69);
+        check(hydra.getHp() == 401 && hydra.getIntent().contains("3 x 9"), "Block absorbs 20");
+        hydra.takeDamage(1);
+        check(hydra.getIntent().contains("3 x 8"), "First head drops at exactly 400 HP");
+        hydra.takeDamage(1);
+        hydra.takeTurn(p);
+        check(p.getHp() == 6, "At 399 HP the Hydra hits eight times for three");
+        hydra.takeDamage(398);
+        hydra.takeTurn(p);
+        check(hydra.getIntent().contains("8 x 1"), "Crossing multiple thresholds leaves one head at 1 HP");
+    }
+
+    private static void hydraImmunity() {
+        Player p = player(List.of());
+        Hydra hydra = new Hydra();
+        new PoisonCard("Poison", 1, 3, 3).applyEffect(p, hydra);
+        new WeakAttackCard().applyEffect(p, hydra);
+        hydra.onTurnStart();
+        check(hydra.getHp() == 447 && hydra.getStatusDescriptions().isEmpty(), "Jab hits, both debuffs rejected");
+        hydra.takeTurn(p);
+        check(p.getHp() == 3, "Immune bites deal full damage");
+    }
+
+    private static void slimeWeak() {
+        Slime big = Slime.big();
+        Player p = player(List.of());
+        big.takeTurn(p);
+        check(big.getHp() == 25 && p.getHp() == 23 && p.previewAttackDamage(7) == 5, "Big slime deals 7 and Weak");
+        p.onTurnEnd();
+        big.takeDamage(25);
+        Enemy small = big.spawnOnDeath().get(0);
+        small.takeTurn(p);
+        check(p.getHp() == 20 && p.getStatusDescriptions().size() == 1, "Small slime deals 3 and refreshes Weak");
+        for (int i = 0; i < 2; i++) {
+            p.onTurnStart();
+            check(p.previewAttackDamage(7) == 5, "Weak affects both player turns");
+            p.onTurnEnd();
+        }
+        check(p.previewAttackDamage(7) == 7, "Weak expires after two player turns");
+    }
+
+    private static void slimeAreaSplit() {
+        Slime big = Slime.big();
+        Player p = player(List.of(new AreaAttackCard("Sweep", 0, 25), new AttackCard("Strike", 0, 10)));
+        View v = new View();
+        v.card = hand -> {
+            if (hand.isEmpty()) { return GameView.END_TURN; }
+            for (int i = 0; i < hand.size(); i++) {
+                if (hand.get(i) instanceof AreaAttackCard) { return i; }
+            }
+            return 0;
+        };
+        v.target = enemies -> {
+            check(enemies.size() == 2 && enemies.stream().allMatch(e -> e.getHp() == 10),
+                    "Only the two undamaged children are targetable after the sweep");
+            return enemies.get(0);
+        };
+        BattleController battle = new BattleController(p, List.of(big), v);
+        check(battle.run() == BattleResult.PLAYER_WON && p.getHp() == 27, "One surviving child attacks");
+        check(battle.getEnemies().size() == 3 && battle.getEnemies().stream().noneMatch(Enemy::isAlive),
+                "Small slimes never split again");
+    }
+
+    private static void slimePoisonSplit() {
+        Player p = player(List.of(new PoisonCard("Poison", 0, 25, 1)));
+        View v = new View();
+        int[] decisions = {0};
+        v.card = hand -> switch (decisions[0]++) {
+            case 0 -> 0;
+            case 1, 2 -> GameView.END_TURN;
+            default -> GameView.QUIT;
+        };
+        BattleController battle = new BattleController(p, List.of(Slime.big()), v);
+        check(battle.run() == BattleResult.PLAYER_QUIT && battle.getRound() == 3, "Split prevents premature victory");
+        check(p.getHp() == 24 && battle.getEnemies().size() == 3, "Two children act only in the next enemy phase");
+    }
+
     private static void roomOffers() {
         RoomFactory factory = new RoomFactory(new Random(2)); Set<RoomType> seen = new HashSet<>();
         for (int i = 0; i < 100; i++) {
@@ -252,20 +358,26 @@ public final class AdventureTests {
             check(v.player.getBlock() == 0, "Block cleared at all between-room menus");
             if (title.startsWith("LEVEL REWARD")) {
                 check(options.size() == 3 && options.get(2).equals("Not choose"), "Reward has exactly three choices");
-                for (int i = 0; i < 2; i++) { if (options.get(i).startsWith("Firestorm")) { return i; } }
-                return 0;
+                if (v.player.getDeck().getOwnedCardCount() < 16) {
+                    for (int i = 0; i < 2; i++) { if (options.get(i).startsWith("Firestorm")) { return i; } }
+                }
+                return 2;
             }
             if (title.startsWith("NEXT ROOM")) {
                 check(options.size() == 2 && !options.get(0).equals(options.get(1)), "Two room options");
                 int boss = options.indexOf("Boss room");
-                if (v.roomCount >= 6 && boss >= 0) { return boss; }
+                if (v.player.getMaxHp() >= 200 && boss >= 0) { return boss; }
                 if (boss >= 0) { declinedBoss[0]++; }
                 for (String wanted : List.of("Chest room", "Rest room", "Normal enemy")) {
                     if (options.contains(wanted)) { return options.indexOf(wanted); }
                 }
                 throw new AssertionError("No non-boss room offered");
             }
-            return 0; // HP chest upgrade.
+            if (title.equals("CHEST UPGRADE") && v.player.getMaxMp() < 8) { return 1; }
+            if (title.startsWith("CHEST -") && v.player.getMaxMp() >= 8 && v.roomCount % 2 == 0) {
+                return 1; // Take Crushing Blow to improve damage before facing the Hydra.
+            }
+            return 0;
         };
         check(new GameController(v, new Random(42)).start() == BattleResult.PLAYER_WON, "Chosen route can reach victory");
         check(v.roomCount > 3 && declinedBoss[0] > 0, "Player explicitly declined a boss and continued past room three");

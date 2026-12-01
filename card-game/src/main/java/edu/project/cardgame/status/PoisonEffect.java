@@ -3,6 +3,8 @@ package edu.project.cardgame.status;
 import edu.project.cardgame.character.Combatant;
 
 public final class PoisonEffect extends StatusEffect {
+    @Override public boolean isDebuff() { return true; }
+
     private final int damagePerTurn;
     private int remainingTurns;
 

@@ -7,6 +7,7 @@ import edu.project.cardgame.character.Enemy;
 import edu.project.cardgame.character.Player;
 import edu.project.cardgame.exception.InvalidActionException;
 import edu.project.cardgame.ui.GameView;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -21,7 +22,7 @@ public final class BattleController {
 
     public BattleController(Player player, List<Enemy> enemies, GameView view) {
         this.player = Objects.requireNonNull(player, "player");
-        this.enemies = List.copyOf(enemies);
+        this.enemies = new ArrayList<>(List.copyOf(enemies));
         this.view = Objects.requireNonNull(view, "view");
         if (enemies.isEmpty() || new HashSet<>(enemies).size() != enemies.size()) {
             throw new IllegalArgumentException("An encounter needs distinct enemy objects.");
@@ -30,6 +31,7 @@ public final class BattleController {
 
     public BattlePhase getPhase() { return phase; }
     public int getRound() { return round; }
+    public List<Enemy> getEnemies() { return List.copyOf(enemies); }
 
     /** A controller runs one battle; create another controller for a later encounter. */
     public BattleResult run() {
@@ -47,7 +49,7 @@ public final class BattleController {
                 startPlayerTurn();
                 result = checkResult();
                 while (phase == BattlePhase.PLAYER_TURN && result == BattleResult.ONGOING) {
-                    view.showBattle(player, enemies);
+                    view.showBattle(player, getEnemies());
                     List<Card> hand = player.getDeck().getHand();
                     int choice = view.chooseCard(hand);
                     if (choice == GameView.QUIT) {
@@ -136,7 +138,10 @@ public final class BattleController {
             if (!victim.getStatusDescriptions().isEmpty()) {
                 view.showMessage(victim.getName() + " status: " + String.join("; ", victim.getStatusDescriptions()));
             }
-            if (!victim.isAlive()) { view.showMessage(victim.getName() + " was defeated!"); }
+            if (!victim.isAlive() && victim instanceof Enemy defeated) {
+                view.showMessage(defeated.getName() + " was defeated!");
+                spawnReplacements(defeated);
+            }
         }
         if (checkResult() != BattleResult.ONGOING) {
             phase = BattlePhase.FINISHED;
@@ -163,7 +168,8 @@ public final class BattleController {
 
     private void runEnemyTurns() {
         view.showMessage("\n--- Enemy turn ---");
-        for (Enemy enemy : enemies) {
+        // Enemies born during this phase act from the next enemy phase onward.
+        for (Enemy enemy : getEnemies()) {
             if (checkResult() != BattleResult.ONGOING) {
                 break;
             }
@@ -179,6 +185,7 @@ public final class BattleController {
             }
             if (!enemy.isAlive()) {
                 view.showMessage(enemy.getName() + " was defeated before it could act!");
+                spawnReplacements(enemy);
             }
             if (checkResult() != BattleResult.ONGOING) {
                 break;
@@ -193,6 +200,15 @@ public final class BattleController {
             view.showMessage(enemy.getName() + ": " + intent + ". Player HP " + oldHp
                     + " -> " + player.getHp() + ", block " + oldBlock + " -> " + player.getBlock() + ".");
             enemy.onTurnEnd();
+        }
+    }
+
+    private void spawnReplacements(Enemy defeated) {
+        List<Enemy> spawned = defeated.spawnOnDeath();
+        if (!spawned.isEmpty()) {
+            enemies.addAll(spawned);
+            view.showMessage(defeated.getName() + " split into " + String.join(" and ",
+                    spawned.stream().map(Enemy::getName).toList()) + ".");
         }
     }
 

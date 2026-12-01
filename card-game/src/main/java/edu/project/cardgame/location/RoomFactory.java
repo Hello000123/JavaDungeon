@@ -1,6 +1,7 @@
 package edu.project.cardgame.location;
 
-import edu.project.cardgame.character.Boss;
+import edu.project.cardgame.character.Hydra;
+import edu.project.cardgame.character.Slime;
 import edu.project.cardgame.character.Goblin;
 import edu.project.cardgame.character.Guard;
 import java.util.ArrayList;
@@ -22,11 +23,13 @@ public final class RoomFactory {
 
     public Location create(RoomType type) {
         return switch (type) {
-            case NORMAL_ENEMY -> new CombatRoom("Forest encounter", List.of(
+            case NORMAL_ENEMY -> random.nextBoolean()
+                    ? new CombatRoom("Slime encounter", List.of(Slime.big()))
+                    : new CombatRoom("Forest encounter", List.of(
                     new Goblin("Goblin A", 14, 4), new Goblin("Goblin B", 16, 4), new Guard("Guard", 24, 7)));
             case CHEST -> new ChestRoom();
             case REST -> new RestRoom();
-            case BOSS -> new CombatRoom("Iron Warden", List.of(new Boss("Iron Warden", 60, 6)), true);
+            case BOSS -> new CombatRoom("Hydra", List.of(new Hydra()), true);
         };
     }
 }
