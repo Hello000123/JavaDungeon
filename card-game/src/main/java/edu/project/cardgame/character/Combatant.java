@@ -58,14 +58,20 @@ public abstract class Combatant {
 
     protected boolean acceptsStatus(StatusEffect effect) { return true; }
 
-    /** Reapplying the same kind of effect refreshes it instead of stacking. */
+    /** Each effect controls how repeated applications combine. */
     public final void addStatus(StatusEffect effect) {
         Objects.requireNonNull(effect, "effect");
         if (effect.isExpired()) {
             throw new IllegalArgumentException("Cannot apply an expired effect.");
         }
         if (!acceptsStatus(effect)) { return; }
-        effects.removeIf(existing -> existing.getClass() == effect.getClass());
+        for (int i = 0; i < effects.size(); i++) {
+            StatusEffect existing = effects.get(i);
+            if (existing.getClass() == effect.getClass()) {
+                effects.set(i, existing.reapplied(effect));
+                return;
+            }
+        }
         effects.add(effect);
     }
 
@@ -98,9 +104,9 @@ public abstract class Combatant {
         block = Math.addExact(block, amount);
     }
 
-    /** Block survives the opponents' turns and expires on the owner's next turn. */
+    protected final void clearBlock() { block = 0; }
+
     public void onTurnStart() {
-        block = 0;
         for (StatusEffect effect : effects) {
             if (!isAlive()) { break; }
             effect.onTurnStart(this);

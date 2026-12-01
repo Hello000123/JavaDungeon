@@ -21,5 +21,5 @@ public final class BlockCard extends Card {
     }
 
     @Override
-    public String getDescription() { return "Gain " + blockAmount + " block until your next turn."; }
+    public String getDescription() { return "Gain " + blockAmount + " block for this fight."; }
 }

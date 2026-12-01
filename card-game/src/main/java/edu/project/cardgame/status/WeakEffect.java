@@ -2,7 +2,7 @@ package edu.project.cardgame.status;
 
 import edu.project.cardgame.character.Combatant;
 
-/** Reduces outgoing attacks to 75%, rounded down, for two owner turns. */
+/** Reapplications extend duration while the damage multiplier stays at 75%. */
 public final class WeakEffect extends StatusEffect {
     @Override public boolean isDebuff() { return true; }
 
@@ -11,6 +11,11 @@ public final class WeakEffect extends StatusEffect {
     public WeakEffect(int duration) {
         if (duration <= 0) { throw new IllegalArgumentException("Weak duration must be positive."); }
         remainingTurns = duration;
+    }
+
+    @Override
+    public StatusEffect reapplied(StatusEffect incoming) {
+        return new WeakEffect(Math.addExact(remainingTurns, ((WeakEffect) incoming).remainingTurns));
     }
 
     @Override public int modifyAttackDamage(int damage) { return (int) ((long) damage * 3 / 4); }

@@ -13,6 +13,8 @@ import java.util.Random;
 
 /** An open-ended route: the player wins only by choosing and defeating a boss. */
 public final class GameController {
+    // Temporary playtest override. Restore to 6 after testing.
+    private static final int STARTING_STRIKE_DAMAGE = 999;
     private final GameView view;
     private final Random random;
 
@@ -23,7 +25,7 @@ public final class GameController {
 
     public BattleResult start() {
         List<Card> cards = new ArrayList<>();
-        for (int i = 0; i < 6; i++) { cards.add(new AttackCard("Strike", 1, 6)); }
+        for (int i = 0; i < 6; i++) { cards.add(new AttackCard("Strike", 1, STARTING_STRIKE_DAMAGE)); }
         for (int i = 0; i < 4; i++) { cards.add(new BlockCard("Defend", 1, 5)); }
         cards.add(new DoubleAttackCard("Empower", 1));
         cards.add(new PoisonCard("Poison", 1, 3, 3));
@@ -34,7 +36,7 @@ public final class GameController {
 
         view.showMessage("EE3206 - Choose Your Route");
         view.showMessage("Start with 60 HP, 3 MP per turn, and a 12-card deck.");
-        view.showMessage("After each completed room, choose a card reward or Not choose, then one of two rooms.");
+        view.showMessage("Normal fights and rest rooms offer a card reward. Each chest grants one reward.");
         view.showMessage("Chest rooms give upgrades or rare cards. Rest rooms heal 10 HP.");
         view.showMessage("Choose a boss room when ready. Defeating the boss is the only victory condition.");
         view.showMessage("Block and temporary effects clear between rooms. HP, max stats and owned cards persist.");
@@ -62,7 +64,7 @@ public final class GameController {
             view.showMessage("\nROOM CLEARED! HP: " + player.getHp() + "/" + player.getMaxHp()
                     + ", max MP: " + player.getMaxMp() + ", deck: " + player.getDeck().getOwnedCardCount()
                     + " cards. Block: " + player.getBlock());
-            if (!CardRewards.offer(player, view, random)) { return quit(); }
+            if (current.getType() != RoomType.CHEST && !CardRewards.offer(player, view, random)) { return quit(); }
             List<Location> choices = rooms.nextOptions();
             int choice = Menus.choose(view, "NEXT ROOM - choose your path",
                     choices.stream().map(room -> room.getType().getLabel()).toList());

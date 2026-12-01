@@ -5,9 +5,10 @@ import java.util.List;
 
 public final class Slime extends Enemy {
     private final boolean big;
+    private boolean heavyAttack;
 
     private Slime(String name, boolean big) {
-        super(name, big ? 25 : 10, big ? 7 : 3);
+        super(name, big ? 25 : 10, big ? 4 : 2);
         this.big = big;
     }
 
@@ -17,14 +18,25 @@ public final class Slime extends Enemy {
 
     @Override
     public String getIntent() {
-        return "Attack for " + previewAttackDamage(getBaseDamage()) + " and apply Weak for 2 turns";
+        if (heavyAttack) { return "Heavy attack for " + previewAttackDamage(heavyDamage()); }
+        return "Attack for " + previewAttackDamage(getBaseDamage())
+                + (big ? " and apply Weak for 2 turns" : " and apply Weak for 1 turn");
     }
 
     @Override
     public void takeTurn(Player target) {
         if (!isAlive() || !target.isAlive()) { return; }
-        attack(target);
-        if (target.isAlive()) { target.addStatus(new WeakEffect(2)); }
+        if (heavyAttack) {
+            target.takeDamage(consumeAttackDamage(heavyDamage()));
+        } else {
+            attack(target);
+            if (target.isAlive()) { target.addStatus(new WeakEffect(big ? 2 : 1)); }
+        }
+        heavyAttack = !heavyAttack;
+    }
+
+    private int heavyDamage() {
+        return big ? 7 : 4;
     }
 
     @Override

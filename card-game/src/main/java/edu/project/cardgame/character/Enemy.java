@@ -21,6 +21,12 @@ public abstract class Enemy extends Combatant {
         }
     }
 
+    @Override
+    public void onTurnStart() {
+        clearBlock();
+        super.onTurnStart();
+    }
+
     public abstract void takeTurn(Player target);
     public abstract String getIntent();
     public List<Enemy> spawnOnDeath() { return List.of(); }
