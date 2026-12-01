@@ -1,8 +1,9 @@
 EE3206 - CHOOSE YOUR ROUTE CARD GAME
 
 This version replaces the fixed three-level campaign with an open-ended route.
-Start with a normal enemy fight. After normal fights and rest rooms, take or skip a
-card reward. After a chest reward, go directly to the next choice of rooms.
+Start with a normal enemy fight. Only a normal combat victory offers an optional
+card. Rest rooms heal you and chests grant one chosen reward (upgrade or rare
+card). Both lead directly to the next choice of rooms.
 There is no forced boss on room three and no fixed maximum number of rooms.
 Defeat the Hydra to win. Delay the boss while you visit chests for permanent
 HP/MP upgrades or rare cards, build your deck in normal fights, and heal at rest rooms.
@@ -29,7 +30,7 @@ If script policy prevents that command, use a one-process invocation:
 
 The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
 java on PATH. It clears generated class directories, compiles for Java 21 with
-all compiler warnings treated as errors, runs all 51 behavioral tests, and
+all compiler warnings treated as errors, runs all 53 behavioral tests, and
 creates build/card-game-adventure.jar. No third-party downloads are required.
 Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
 on Windows. Use -SkipTests only if deliberately skipping validation.
@@ -74,7 +75,7 @@ block reward or stored block carried into a later fight. Unused player block car
 fight ends. Enemy block expires at the start of that enemy's next turn.
 
 COMPLETED-ROOM CARD REWARD
-After each normal fight or rest room, display exactly:
+After winning a normal fight, choose from:
     1. Card 1 (name, MP cost and effect shown)
     2. Card 2 (name, MP cost and effect shown)
     3. Not choose
@@ -213,7 +214,7 @@ snapshot of every implemented class in this version.
 
 TESTS AND VERIFICATION
 src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
-BattleTests, RewardStatusTests, AdventureTests. There are 51 behavioral tests,
+BattleTests, RewardStatusTests, AdventureTests. There are 53 behavioral tests,
 covering prior combat rules plus area damage/cost/Empower interaction, exact
 reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
 two-turn Weak and actual displayed damage, rest healing, two distinct room

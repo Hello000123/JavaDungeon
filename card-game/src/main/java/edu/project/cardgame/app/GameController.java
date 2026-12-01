@@ -36,7 +36,7 @@ public final class GameController {
 
         view.showMessage("EE3206 - Choose Your Route");
         view.showMessage("Start with 60 HP, 3 MP per turn, and a 12-card deck.");
-        view.showMessage("Normal fights and rest rooms offer a card reward. Each chest grants one reward.");
+        view.showMessage("Only a normal combat victory offers an optional card. Each chest grants one reward.");
         view.showMessage("Chest rooms give upgrades or rare cards. Rest rooms heal 10 HP.");
         view.showMessage("Choose a boss room when ready. Defeating the boss is the only victory condition.");
         view.showMessage("Block and temporary effects clear between rooms. HP, max stats and owned cards persist.");
@@ -64,7 +64,7 @@ public final class GameController {
             view.showMessage("\nROOM CLEARED! HP: " + player.getHp() + "/" + player.getMaxHp()
                     + ", max MP: " + player.getMaxMp() + ", deck: " + player.getDeck().getOwnedCardCount()
                     + " cards. Block: " + player.getBlock());
-            if (current.getType() != RoomType.CHEST && !CardRewards.offer(player, view, random)) { return quit(); }
+            if (current.getType() == RoomType.NORMAL_ENEMY && !CardRewards.offer(player, view, random)) { return quit(); }
             List<Location> choices = rooms.nextOptions();
             int choice = Menus.choose(view, "NEXT ROOM - choose your path",
                     choices.stream().map(room -> room.getType().getLabel()).toList());

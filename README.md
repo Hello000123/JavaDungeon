@@ -10,8 +10,9 @@ Choose normal fights to build your deck, visit chests to increase maximum HP or
 MP or take a rare card, and use rest rooms to recover. When you have enough HP
 to survive its bites and enough damage to knock off heads, choose the boss room.
 
-Normal fights and rest rooms offer an optional card. A chest grants exactly one
-reward and then takes you straight to the next route choice.
+A normal combat victory lets you take or skip a card. Rest rooms heal up to 10 HP
+and return you directly to route selection. Each chest offers one reward of your
+choice, either a stat upgrade or a rare card. Defeating the boss ends the run.
 
 **Temporary playtest setting:** Each starting Strike costs 1 MP and deals **999**
 base damage. Its normal damage is **6**. Restore `STARTING_STRIKE_DAMAGE` in
@@ -27,7 +28,7 @@ cd card-game
 java -jar build/card-game-adventure.jar
 ```
 
-The build compiles for Java 21 and runs 51 dependency-free behavioral tests.
+The build compiles for Java 21 and runs 53 dependency-free behavioral tests.
 It requires no external libraries or downloads.
 
 To reproduce the same random choices:

@@ -33,6 +33,8 @@ public final class AdventureTests {
         test("Chest offers both exact rare cards", AdventureTests::chestCards);
         test("Quitting either chest menu grants nothing", AdventureTests::chestQuit);
         test("Rest restores ten HP without exceeding maximum", AdventureTests::rest);
+        test("Rest leads directly to route selection", AdventureTests::restRoute);
+        test("Goblin B's weakened intent matches actual damage to block", AdventureTests::goblinWeakBlock);
         test("Weak reduces attacks for exactly two enemy turns", AdventureTests::weakDuration);
         test("Weak duration stacks and defensive turns count", AdventureTests::weakRefresh);
         test("Boss intents and heavy attack follow Weak duration", AdventureTests::weakBoss);
@@ -183,6 +185,23 @@ public final class AdventureTests {
         check(new RestRoom().enter(p, new View()) == RoomResult.COMPLETED && p.getHp() == 25, "Rest heals ten");
         new RestRoom().enter(p, new View());
         check(p.getHp() == 30 && p.getMaxHp() == 30, "Rest respects cap and does not raise it");
+    }
+
+    private static void goblinWeakBlock() {
+        RoomFactory rooms = new RoomFactory(new Random(42));
+        Enemy goblin = java.util.stream.Stream.generate(() -> (CombatRoom) rooms.create(RoomType.NORMAL_ENEMY))
+                .limit(20).flatMap(room -> room.getEnemies().stream())
+                .filter(e -> e.getName().equals("Goblin B")).findFirst().orElseThrow();
+        Player p = new Player("Player", 60, 3, new Deck(List.of(), new Random(1)));
+        p.addBlock(6);
+        check(goblin.getIntent().equals("Attack for 4"), "Goblin B starts at four damage");
+        new WeakAttackCard().applyEffect(p, goblin);
+        check(goblin.getIntent().equals("Attack for 3"), "Intent includes Weak before the attack");
+        goblin.onTurnStart();
+        goblin.takeTurn(p);
+        goblin.onTurnEnd();
+        check(p.getHp() == 60 && p.getBlock() == 3, "Three damage is absorbed by block");
+        check(goblin.getStatusDescriptions().getFirst().contains("1 turn"), "Weak lasts one more turn");
     }
 
     private static void weakDuration() {
@@ -394,6 +413,26 @@ public final class AdventureTests {
         check(v.roomCount > 3 && declinedBoss[0] > 0, "Player explicitly declined a boss and continued past room three");
         check(v.messages.stream().filter(s -> s.contains("VICTORY!")).count() == 1, "Only final boss produces victory");
         check(v.player.getDeck().getOwnedCardCount() > 12, "Selected cards persist through the route");
+    }
+
+    private static void restRoute() {
+        View v = autoView();
+        boolean[] choseRest = {false};
+        v.menu = (title, options) -> {
+            if (choseRest[0]) {
+                check(title.startsWith("NEXT ROOM"), "First menu after resting must be route selection");
+                return GameView.QUIT;
+            }
+            if (title.startsWith("LEVEL REWARD")) { return 2; }
+            if (title.startsWith("NEXT ROOM")) {
+                int rest = options.indexOf("Rest room");
+                if (rest >= 0) { choseRest[0] = true; return rest; }
+                return options.get(0).equals("Boss room") ? 1 : 0;
+            }
+            return 0;
+        };
+        check(new GameController(v, new Random(42)).start() == BattleResult.PLAYER_QUIT && choseRest[0],
+                "Played through a rest room and quit at route selection");
     }
 
     private static void chestRoute() {
