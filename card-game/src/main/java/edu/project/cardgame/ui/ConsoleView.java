@@ -4,6 +4,7 @@ import edu.project.cardgame.card.Card;
 import edu.project.cardgame.card.Deck;
 import edu.project.cardgame.character.Enemy;
 import edu.project.cardgame.character.Player;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.util.List;
 import java.util.Objects;
@@ -12,11 +13,35 @@ import java.util.Scanner;
 public final class ConsoleView implements GameView {
     private final Scanner scanner;
     private final PrintStream output;
+    private final Runnable clearScreen;
     private boolean quitRequested;
 
     public ConsoleView(Scanner scanner, PrintStream output) {
+        this(scanner, output, output == System.out && System.console() != null
+                ? ConsoleView::clearTerminal : () -> { });
+    }
+
+    public ConsoleView(Scanner scanner, PrintStream output, Runnable clearScreen) {
         this.scanner = Objects.requireNonNull(scanner, "scanner");
         this.output = Objects.requireNonNull(output, "output");
+        this.clearScreen = Objects.requireNonNull(clearScreen, "clearScreen");
+    }
+
+    private static void clearTerminal() {
+        if (System.getProperty("os.name").startsWith("Windows")) {
+            try {
+                if (new ProcessBuilder("cmd.exe", "/d", "/c", "cls").inheritIO().start().waitFor() == 0) {
+                    return;
+                }
+            } catch (IOException ignored) {
+                // Try the terminal escape sequence if cmd.exe is unavailable.
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        System.out.print("\033[2J\033[H");
+        System.out.flush();
     }
 
     @Override
@@ -54,7 +79,7 @@ public final class ConsoleView implements GameView {
                     card.getCost(), card.getDescription());
         }
         output.println("  [0] End turn    [q] Quit");
-        Integer selected = readNumber("Choose a card: ", hand.size());
+        Integer selected = readNumber("Choose a card: ", 0, hand.size());
         return selected == null ? QUIT : selected - 1;
     }
 
@@ -69,7 +94,7 @@ public final class ConsoleView implements GameView {
                     enemy.getName(), enemy.getHp(), enemy.getBlock());
         }
         output.println("  [0] Cancel    [q] Quit");
-        Integer selected = readNumber("Choose an enemy: ", enemies.size());
+        Integer selected = readNumber("Choose an enemy: ", 0, enemies.size());
         return selected == null || selected == 0 ? null : enemies.get(selected - 1);
     }
 
@@ -82,19 +107,15 @@ public final class ConsoleView implements GameView {
             output.printf("  [%d] %s%n", i + 1, options.get(i));
         }
         output.println("  [q] Quit");
-        while (true) {
-            Integer selected = readNumber("Choose an option: ", options.size());
-            if (selected == null) { return QUIT; }
-            if (selected > 0) { return selected - 1; }
-            output.println("Choose one of the displayed numbers, or q to quit.");
-        }
+        Integer selected = readNumber("Choose an option: ", 1, options.size());
+        return selected == null ? QUIT : selected - 1;
     }
 
     private static String statusText(List<String> descriptions) {
         return descriptions.isEmpty() ? "None" : String.join("; ", descriptions);
     }
 
-    private Integer readNumber(String prompt, int maximum) {
+    private Integer readNumber(String prompt, int minimum, int maximum) {
         while (!quitRequested) {
             output.print(prompt);
             output.flush();
@@ -106,17 +127,19 @@ public final class ConsoleView implements GameView {
             String input = scanner.nextLine().trim();
             if (input.equalsIgnoreCase("q")) {
                 quitRequested = true;
+                clearScreen.run();
                 return null;
             }
             try {
                 int number = Integer.parseInt(input);
-                if (number >= 0 && number <= maximum) {
+                if (number >= minimum && number <= maximum) {
+                    clearScreen.run();
                     return number;
                 }
             } catch (NumberFormatException ignored) {
                 // Show the same helpful message for letters, decimals and oversized numbers.
             }
-            output.printf("Enter a whole number from 0 to %d, or q to quit.%n", maximum);
+            output.printf("Enter a whole number from %d to %d, or q to quit.%n", minimum, maximum);
         }
         return null;
     }

@@ -27,7 +27,7 @@ If script policy prevents that command, use a one-process invocation:
 
 The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
 java on PATH. It clears generated class directories, compiles for Java 21 with
-all compiler warnings treated as errors, runs all 49 behavioral tests, and
+all compiler warnings treated as errors, runs all 50 behavioral tests, and
 creates build/card-game-adventure.jar. No third-party downloads are required.
 Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
 on Windows. Use -SkipTests only if deliberately skipping validation.
@@ -209,7 +209,7 @@ snapshot of every implemented class in this version.
 
 TESTS AND VERIFICATION
 src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
-BattleTests, RewardStatusTests, AdventureTests. There are 49 behavioral tests,
+BattleTests, RewardStatusTests, AdventureTests. There are 50 behavioral tests,
 covering prior combat rules plus area damage/cost/Empower interaction, exact
 reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
 two-turn Weak and actual displayed damage, rest healing, two distinct room

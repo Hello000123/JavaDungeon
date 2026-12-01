@@ -17,7 +17,7 @@ cd card-game
 java -jar build/card-game-adventure.jar
 ```
 
-The build compiles for Java 21 and runs 49 dependency-free behavioral tests.
+The build compiles for Java 21 and runs 50 dependency-free behavioral tests.
 It requires no external libraries or downloads.
 
 To reproduce the same random choices:
