@@ -28,7 +28,7 @@ cd card-game
 java -jar build/card-game-adventure.jar
 ```
 
-The build compiles for Java 21 and runs 53 dependency-free behavioral tests.
+The build compiles for Java 21 and runs the dependency-free behavioral test suites.
 It requires no external libraries or downloads.
 
 To reproduce the same random choices:
@@ -44,7 +44,17 @@ and area attacks resolve immediately. Card effects appear below each card's name
 Enemy intents appear overhead and include active status modifiers. Click
 **End turn** to let enemies act and click a room card to choose your route.
 
+Click **View deck** during combat (including target selection), rewards, or route
+selection to inspect every owned card. Equivalent copies share a row with a count.
+Use **Type** to filter and **Sort** for name-then-MP or MP-then-name ordering;
+**Reset** restores all types and name ordering. Whole-deck totals, average MP,
+and category percentages always include every physical copy, while **Shown**
+counts only the filtered rows. Closing the dialog preserves the pending choice
+and spends no MP or turn. Newly accepted rewards appear when you reopen it.
+
 For the original terminal controls, run `java -jar build/card-game-adventure.jar --console`.
+Enter `d` at a card, target, reward, or route prompt to inspect the deck; `b`
+returns to that same prompt. The deck menu supports the same sorting/filtering.
 
 ## Project files
 

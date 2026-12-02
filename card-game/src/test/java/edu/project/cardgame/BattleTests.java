@@ -39,6 +39,7 @@ public final class BattleTests {
         test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
         passed += RewardStatusTests.runAll();
         passed += AdventureTests.runAll();
+        passed += DeckOverviewTests.runAll();
         System.out.println("PASS: " + passed + " behavioral tests.");
     }
 

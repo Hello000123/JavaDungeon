@@ -22,4 +22,6 @@ public final class AttackCard extends Card {
 
     @Override
     public String getDescription() { return "Deal " + damage + " damage to one enemy."; }
+    @Override public CardCategory getCategory() { return CardCategory.ATTACK; }
+    @Override protected java.util.List<Integer> effectParameters() { return java.util.List.of(damage); }
 }
