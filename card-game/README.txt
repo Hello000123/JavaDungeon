@@ -22,6 +22,35 @@ from any working directory by supplying its full quoted path. It has no external
 runtime libraries or data files. Double-click the JAR to launch Swing if Java
 21+ handles JAR files on your system. Add --console for the terminal version.
 
+RUN HISTORY
+Click History (Alt+H) during play or on the result screen. Back to game, Escape,
+or closing the history dialog returns to the same prompt, including targeting.
+The read-only table shows newest runs first: local completion time, victory or
+defeat, rooms cleared, remaining HP, and total owned deck size (not hand size).
+Console mode prints history after the run; --history prints it without playing:
+    java -jar build/card-game-adventure.jar --history
+Console timestamps are UTC.
+
+Only victory or defeat creates a record. Cleared rooms include completed normal
+fights, chest rewards, rests, and the defeated boss. A failed room is excluded;
+death in the first room therefore records zero. Quit/EOF/window close/abandonment
+creates no record, even after earlier rooms were cleared. This is not save/resume.
+
+Storage is <user.home>/.javadungeon/run-history.tsv, normally
+C:\Users\<you>\.javadungeon\run-history.tsv on Windows. The directory is created
+on first save; launching from another folder uses the same history. Missing
+history is empty. Malformed/unsupported rows are skipped with a notice; valid
+records and existing file bytes are preserved. Read/write/lock failures produce
+a warning rather than ending gameplay. A failed save remains visible only for
+the current application session. Fix file/folder permissions before the next
+run; there is no automatic retry or save/resume recovery. Back up the file if
+manually repairing it. No user history is included in the source distribution.
+
+All file I/O uses a single background worker. Swing shows Loading/Saving while
+it works and remains responsive. Closing the application gives queued writes
+up to two seconds to finish; forced termination or stalled storage may lose the
+latest run. Further design and format details: ../design/RUN_HISTORY.txt.
+
 BUILD AND TEST
 Requires JDK 21 or newer. In PowerShell from this folder:
     .\build.ps1
@@ -31,7 +60,7 @@ If script policy prevents that command, use a one-process invocation:
 
 The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
 java on PATH. It clears generated class directories, compiles for Java 21 with
-all compiler warnings treated as errors, runs all 53 behavioral tests, and
+all compiler warnings treated as errors, runs all 65 behavioral tests, and
 creates build/card-game-adventure.jar. No third-party downloads are required.
 Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
 on Windows. Use -SkipTests only if deliberately skipping validation.
@@ -184,6 +213,11 @@ DESIGN AND CLASS MAP
 All production sources: src/main/java/edu/project/cardgame/.
 app/Main                  Entry point and optional --seed argument.
 app/GameController        Room loop, persistent player, rewards, route selection.
+history/RunSummary        Immutable validated completed run and victory/defeat enum.
+history/HistorySnapshot   Immutable list plus user-visible storage notice.
+history/RunHistoryStore   Polymorphic blocking load/append contract.
+history/FileRunHistoryStore UTF-8 versioned rows, validation and append locking.
+history/RunHistory        Serial background I/O and session-only failed saves.
 location/Location         Abstract enter(Player, GameView) contract.
 location/CombatRoom        Runs a battle; boss flag distinguishes final victory.
 location/ChestRoom         Upgrade/rare-card menus and permanent reward.
@@ -211,6 +245,7 @@ status/WeakEffect         75% attack damage; duration stacks and ticks at owner 
 combat/BattleController   Phase/action validation, multi-target resolution, result.
 ui/GameView               Input/output contract for battle and general menus.
 ui/ConsoleView            Scanner input, menu/card/status displays, bad input.
+ui/SwingView              EDT prompts and asynchronous read-only history dialog.
 ui/Menus                  Reusable validated choice and card labels.
 exception/InvalidActionException Rejected action, handled without losing a turn.
 
@@ -223,8 +258,8 @@ methods. The earlier UML in ../design is a reference design, not an updated
 snapshot of every implemented class in this version.
 
 TESTS AND VERIFICATION
-src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
-BattleTests, RewardStatusTests, AdventureTests. There are 53 behavioral tests,
+src/test/java/edu/project/cardgame/BattleTests.java invokes all four suites:
+BattleTests, RewardStatusTests, AdventureTests, RunHistoryTests. There are 65 behavioral tests,
 covering prior combat rules plus area damage/cost/Empower interaction, exact
 reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
 two-turn Weak and actual displayed damage, rest healing, two distinct room
@@ -232,4 +267,14 @@ offers, optional bosses beyond room three, room-state cleanup, and victory only
 from defeating a boss. Hydra thresholds, debuff immunity, escalating bites,
 slime Weak, and splits on area damage or poison are also tested.
 
-Verified with the PowerShell build on JDK 21, with compiler warnings treated as errors.
+History tests cover round trips, multiple runs, duplicate IDs, missing files,
+malformed/truncated/invalid UTF-8 rows, lock/write/read failures, recovery,
+background I/O, terminal statistics and abandoned runs. Tests use temporary
+files and do not write personal history. Optional desktop checks:
+    java -cp "build/classes;build/test-classes" edu.project.cardgame.SwingSmoke
+These exercise the real Swing buttons, history while I/O is blocked, returning
+to card/target prompts, persisted rows and history on the final result screen.
+Linux CI runs the same desktop checks under Xvfb.
+
+Verified locally with JDK 27 targeting Java 21, with compiler warnings treated
+as errors. CI compiles and runs on JDK 21.

@@ -3,6 +3,8 @@ package edu.project.cardgame.ui;
 import edu.project.cardgame.card.*;
 import edu.project.cardgame.character.*;
 import edu.project.cardgame.combat.BattleResult;
+import edu.project.cardgame.history.RunHistory;
+import edu.project.cardgame.history.RunSummary;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -13,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
 
 /** The controller waits on its game thread. Swing listeners complete only their own prompt. */
 public final class SwingView implements GameView {
@@ -30,6 +33,7 @@ public final class SwingView implements GameView {
     private final JPanel root = new JPanel(new BorderLayout(0, 12));
     private CompletableFuture<Integer> pending;
     private boolean closed;
+    private final RunHistory history;
 
     // Game-thread state. The EDT reads it only while the controller waits for input.
     private Player player;
@@ -40,6 +44,11 @@ public final class SwingView implements GameView {
     private final ArrayDeque<String> messages = new ArrayDeque<>();
 
     public SwingView() {
+        this(null);
+    }
+
+    public SwingView(RunHistory history) {
+        this.history = history;
         frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
@@ -214,6 +223,14 @@ public final class SwingView implements GameView {
             JPanel stage = scene(result == BattleResult.PLAYER_WON ? "Victory" : "Defeat");
             stage.add(label(result == BattleResult.PLAYER_WON ? "The Hydra has fallen." : "Your adventure has ended.",
                     24, GOLD), BorderLayout.CENTER);
+            if (history != null) {
+                JLabel saveStatus = label("Saving run history...", 12, LIGHT);
+                stage.add(saveStatus, BorderLayout.NORTH);
+                history.snapshot().thenAccept(snapshot -> SwingUtilities.invokeLater(() -> {
+                    saveStatus.setText("<html>" + escape(snapshot.status().isEmpty()
+                            ? "Run saved. Open History to view completed runs." : snapshot.status()) + "</html>");
+                }));
+            }
             footer(null, button("Close", null, 1, () -> done.accept(0)));
         });
         SwingUtilities.invokeLater(frame::dispose);
@@ -223,7 +240,16 @@ public final class SwingView implements GameView {
         root.removeAll();
         JPanel header = transparent(new BorderLayout());
         header.add(label(title, 21, LIGHT), BorderLayout.WEST);
-        header.add(label(room, 14, GOLD), BorderLayout.EAST);
+        JPanel tools = transparent(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        tools.add(label(room, 14, GOLD));
+        if (history != null) {
+            JButton historyButton = button("History", null, 1, this::showHistory);
+            historyButton.setName("history");
+            historyButton.setMnemonic('H');
+            historyButton.getAccessibleContext().setAccessibleDescription("View completed runs; return to the same game prompt.");
+            tools.add(historyButton);
+        }
+        header.add(tools, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
         JPanel stage = new DungeonBackdrop();
         stage.setBorder(new EmptyBorder(18, 24, 8, 24));
@@ -232,6 +258,55 @@ public final class SwingView implements GameView {
         stage.add(hero, BorderLayout.SOUTH);
         root.add(stage, BorderLayout.CENTER);
         return stage;
+    }
+
+    /** Modal navigation leaves the controller's pending game prompt untouched. */
+    private void showHistory() {
+        JDialog dialog = new JDialog(frame, "Run history", true);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        JPanel content = new JPanel(new BorderLayout(8, 12));
+        content.setBorder(new EmptyBorder(12, 12, 12, 12));
+        JLabel status = new JLabel("Loading history...");
+        status.setName("history-status");
+        content.add(status, BorderLayout.NORTH);
+        DefaultTableModel model = new DefaultTableModel(new Object[] {
+                "Completed (local time)", "Outcome", "Rooms cleared", "HP remaining", "Owned cards"}, 0) {
+            private static final long serialVersionUID = 1L;
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        };
+        JTable table = new JTable(model);
+        table.setName("history-table");
+        table.getAccessibleContext().setAccessibleName("Completed runs, newest first");
+        table.setRowHeight(26);
+        table.getColumnModel().getColumn(0).setPreferredWidth(240);
+        content.add(new JScrollPane(table), BorderLayout.CENTER);
+        JButton back = new JButton("Back to game");
+        back.setName("history-back");
+        back.addActionListener(event -> dialog.dispose());
+        content.add(back, BorderLayout.SOUTH);
+        dialog.setContentPane(content);
+        dialog.getRootPane().setDefaultButton(back);
+        dialog.getRootPane().registerKeyboardAction(event -> dialog.dispose(),
+                KeyStroke.getKeyStroke("ESCAPE"), JComponent.WHEN_IN_FOCUSED_WINDOW);
+        dialog.setSize(820, 440);
+        dialog.setLocationRelativeTo(frame);
+        history.snapshot().thenAccept(snapshot -> SwingUtilities.invokeLater(() -> {
+            if (!dialog.isDisplayable()) { return; }
+            var format = java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss z")
+                    .withZone(java.time.ZoneId.systemDefault());
+            for (RunSummary run : snapshot.runs()) {
+                String completed;
+                try { completed = format.format(run.completedAt()); }
+                catch (java.time.DateTimeException outsideLocalRange) { completed = run.completedAt().toString(); }
+                model.addRow(new Object[] {completed, run.outcome(),
+                        run.roomsCleared(), run.remainingHp(), run.deckSize()});
+            }
+            String text = snapshot.status().isEmpty()
+                    ? (snapshot.runs().isEmpty() ? "No completed runs yet." : "Completed runs, newest first.")
+                    : snapshot.status();
+            status.setText("<html>" + escape(text) + "</html>");
+        }));
+        dialog.setVisible(true);
     }
 
     private void footer(JPanel cards, JButton action) {

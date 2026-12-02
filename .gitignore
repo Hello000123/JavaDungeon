@@ -27,6 +27,8 @@ nbproject/private/
 *~
 
 # Local configuration, credentials, and logs
+.javadungeon/
+run-history.tsv
 .env
 .env.*
 !.env.example

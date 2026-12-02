@@ -1,0 +1,84 @@
+IMPLEMENTED RUN HISTORY DESIGN
+
+Scope and accounting
+GameController creates a UUID for each start() call. It emits one RunSummary
+only when a room returns DEFEAT or VICTORY, using Instant.now(), final HP and
+Deck.getOwnedCardCount(). The callback is absent from all quit paths. Since the
+controller returns immediately afterward, each run emits at most one summary.
+On defeat roomsCleared is roomNumber - 1; on victory it is roomNumber, including
+the boss. Successfully finished chests and rests count just like normal fights.
+No deck contents, RNG state, or live player objects are serialized.
+
+Class relationships (implemented addition to the original proposed UML)
+Main owns RunHistory and supplies history::record to GameController.
+GameController -> Consumer<RunSummary> (completion notification).
+RunHistory -> RunHistoryStore (composition through an interface).
+FileRunHistoryStore implements RunHistoryStore.
+RunHistory -> ExecutorService (one serial worker).
+RunHistory returns CompletableFuture<HistorySnapshot> to SwingView/Main.
+HistorySnapshot owns a read-only List<RunSummary>.
+RunSummary owns a UUID, Instant, Outcome enum and three integer statistics.
+SwingView/ConsoleView display summaries without knowing the file format.
+
+Why these choices
+The storage interface lets tests substitute denied or slow storage without
+changing the game. This is useful polymorphism without an unnecessary class
+hierarchy or external database dependency. Records enforce immutable data and
+validate numeric/outcome invariants. Private fields encapsulate mutable session
+maps, used only on the worker. Generics describe lists, maps, callbacks and
+future results. File I/O exceptions and security failures are handled at the
+history boundary, yielding a readable status and retaining session results.
+GameView remains the common console/Swing gameplay contract; history formatting
+belongs to each concrete view rather than adding unrelated battle methods.
+
+File contract
+Default: Path.of(System.getProperty("user.home"), ".javadungeon", "run-history.tsv").
+The home directory is independent of the current working directory. File stores
+also accept a Path so tests use disposable directories, including Unicode names.
+Version 1 row, tab-separated, seven fields:
+    1  UUID  ISO-8601-Instant  VICTORY|DEFEAT  roomsCleared  remainingHp  deckSize
+The actual delimiter is a tab; times are UTC in storage. Empty rows are ignored.
+Missing files read as empty without creating anything. Bad field counts, unknown
+versions, invalid values/times and broken UTF-8 rows are skipped with a count.
+Duplicate valid UUIDs display once (first valid stored row wins).
+
+Writes create directories lazily, open a read/write FileChannel, acquire a
+nonblocking exclusive lock and check existing IDs before appending. Reads under
+the lock use that same handle because Windows locks prohibit a second handle
+from reading the locked range. Resources close with try-with-resources; the
+lock closes before its reader/channel. Appends use explicit UTF-8, finish all
+bytes and force them to storage. A leading newline separates a truncated last
+row from the new row. The file is never rewritten/truncated during recovery.
+Two writers cannot interleave rows; a busy writer reports a failed save instead
+of waiting for a lock. A concurrent read may temporarily report unavailable
+history on Windows, or skip a partial row on platforms with advisory locks.
+Reopening History rereads the file. There is no compaction, retention limit,
+automatic retry, migration of unknown versions, or guarantee of the latest row
+after forced termination or hardware failure. This intentionally small text
+format is suitable for a course game, not a high-volume database.
+
+Thread and failure lifecycle
+record() only queues work; gameplay and EDT listeners never wait for disk I/O.
+snapshot() queues a read after earlier saves. The single worker merges disk
+records with completed runs from this session, sorts newest first, and returns
+an immutable snapshot. Failed writes are flagged as session-only. A successful
+explicit re-submission of the same ID clears its failure without duplicating it.
+The UI does not offer automatic re-submission. Read failures do not erase files.
+
+Swing constructs and updates the modal history dialog only on the EDT; future
+callbacks schedule updates with invokeLater. The dialog does not complete the
+game prompt, so Back/Escape/window close preserves card/target/route selection.
+The window can close even while history is loading; late callbacks ignore a
+disposed history dialog. End screens show saving status and failure notices.
+Main closes the worker on the game thread after the result window closes. It
+waits at most two seconds, then interrupts pending I/O; a daemon worker cannot
+keep the application alive indefinitely. Console output waits for history on
+its main thread after gameplay or for the explicit --history command.
+
+Validation
+RunHistoryTests is included in the standard behavioral runner. It covers file
+round trips/restarts, multiple runs, deduplication, corruption and truncated
+tails, invalid UTF-8, missing/unwritable/locked storage, recoverable failures,
+off-EDT work, victory/defeat statistics and all quit locations. SwingSmoke tests
+real dialogs/buttons while storage is blocked and after completion. Temporary
+stores isolate all new tests from the player's personal history.

@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.UUID;
+import java.time.Instant;
+import java.util.function.Consumer;
+import edu.project.cardgame.history.RunSummary;
 
 /** An open-ended route: the player wins only by choosing and defeating a boss. */
 public final class GameController {
@@ -17,13 +21,20 @@ public final class GameController {
     private static final int STARTING_STRIKE_DAMAGE = 50;
     private final GameView view;
     private final Random random;
+    private final Consumer<RunSummary> completedRun;
 
     public GameController(GameView view, Random random) {
+        this(view, random, run -> { });
+    }
+
+    public GameController(GameView view, Random random, Consumer<RunSummary> completedRun) {
         this.view = Objects.requireNonNull(view, "view");
         this.random = Objects.requireNonNull(random, "random");
+        this.completedRun = Objects.requireNonNull(completedRun, "completedRun");
     }
 
     public BattleResult start() {
+        UUID runId = UUID.randomUUID();
         List<Card> cards = new ArrayList<>();
         for (int i = 0; i < 6; i++) { cards.add(new AttackCard("Strike", 1, STARTING_STRIKE_DAMAGE)); }
         for (int i = 0; i < 4; i++) { cards.add(new BlockCard("Defend", 1, 5)); }
@@ -51,11 +62,15 @@ public final class GameController {
                 player.clearBattleState(); // No block reward or status survives any room.
             }
             if (result == RoomResult.DEFEAT) {
+                completedRun.accept(new RunSummary(runId, Instant.now(), RunSummary.Outcome.DEFEAT,
+                        roomNumber - 1, player.getHp(), player.getDeck().getOwnedCardCount()));
                 view.showMessage("\nDEFEAT in room " + roomNumber + ". Your HP reached zero.");
                 return BattleResult.PLAYER_LOST;
             }
             if (result == RoomResult.QUIT) { return quit(); }
             if (result == RoomResult.VICTORY) {
+                completedRun.accept(new RunSummary(runId, Instant.now(), RunSummary.Outcome.VICTORY,
+                        roomNumber, player.getHp(), player.getDeck().getOwnedCardCount()));
                 view.showMessage("\nVICTORY! You defeated the boss after " + roomNumber
                         + " rooms. HP remaining: " + player.getHp());
                 return BattleResult.PLAYER_WON;
