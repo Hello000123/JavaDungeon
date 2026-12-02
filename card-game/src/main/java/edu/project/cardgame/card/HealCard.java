@@ -20,4 +20,6 @@ public final class HealCard extends Card {
 
     @Override
     public String getDescription() { return "Restore " + healAmount + " HP, up to maximum HP."; }
+    @Override public CardCategory getCategory() { return CardCategory.HEALING; }
+    @Override protected java.util.List<Integer> effectParameters() { return java.util.List.of(healAmount); }
 }

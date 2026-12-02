@@ -24,4 +24,6 @@ public final class AreaAttackCard extends Card {
     }
 
     @Override public String getDescription() { return "Deal " + damage + " damage to ALL living enemies."; }
+    @Override public CardCategory getCategory() { return CardCategory.AREA_ATTACK; }
+    @Override protected java.util.List<Integer> effectParameters() { return java.util.List.of(damage); }
 }

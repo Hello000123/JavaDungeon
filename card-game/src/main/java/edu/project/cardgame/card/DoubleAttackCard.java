@@ -15,4 +15,6 @@ public final class DoubleAttackCard extends Card {
 
     @Override
     public String getDescription() { return "Double your next attack. Lasts until used this fight; does not stack."; }
+    @Override public CardCategory getCategory() { return CardCategory.STATUS; }
+    @Override protected java.util.List<Integer> effectParameters() { return java.util.List.of(); }
 }

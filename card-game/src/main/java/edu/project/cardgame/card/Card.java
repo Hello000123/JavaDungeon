@@ -45,4 +45,20 @@ public abstract class Card {
         applyEffect(user, targets.get(0));
     }
     public abstract String getDescription();
+
+    public abstract CardCategory getCategory();
+
+    /** All effect parameters, in a fixed order; new card implementations must supply these. */
+    protected abstract List<Integer> effectParameters();
+
+    /** Value equality for display grouping only; physical Card identity remains unchanged. */
+    public final Definition definition() {
+        return new Definition(getClass().getName(), name, cost, targetType, getCategory(),
+                getDescription(), effectParameters());
+    }
+
+    public record Definition(String implementation, String name, int cost, TargetType target,
+                             CardCategory category, String description, List<Integer> parameters) {
+        public Definition { parameters = List.copyOf(parameters); }
+    }
 }

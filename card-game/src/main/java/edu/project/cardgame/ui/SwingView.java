@@ -223,7 +223,17 @@ public final class SwingView implements GameView {
         root.removeAll();
         JPanel header = transparent(new BorderLayout());
         header.add(label(title, 21, LIGHT), BorderLayout.WEST);
-        header.add(label(room, 14, GOLD), BorderLayout.EAST);
+        JPanel tools = transparent(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        tools.add(label(room, 14, GOLD));
+        JButton deck = button("View deck", null, 1, () -> {
+            if (pending != null && !pending.isDone()) {
+                DeckDialog.show(frame, () -> new DeckOverview(player.getDeck().getOwnedCards()));
+            }
+        });
+        deck.setName("view-deck");
+        deck.setEnabled(player != null);
+        tools.add(deck);
+        header.add(tools, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
         JPanel stage = new DungeonBackdrop();
         stage.setBorder(new EmptyBorder(18, 24, 8, 24));

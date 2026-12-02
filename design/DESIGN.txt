@@ -261,3 +261,54 @@ two statuses -> Location progression -> additional cards/UI polish.
 Assign coding ownership by package, and agree on these method contracts before
 parallel work. All members should also participate in integration and explain
 the inheritance/polymorphism they implemented.
+
+
+IMPLEMENTED ADDENDUM: WHOLE-DECK OVERVIEW
+The original diagrams above remain the initial proposal. This addendum describes
+implemented relationships for the whole-deck inspection feature:
+
+Card <|-- AttackCard, AreaAttackCard, WeakAttackCard, BlockCard, HealCard,
+          PoisonCard, DoubleAttackCard
+Card --> CardCategory                  abstract polymorphic category contract
+Card --> Card.Definition               immutable grouping metadata
+Deck o-- List<Card>                    separate physical objects, unchanged
+DeckOverview --> List<Entry>           immutable definition/count pairs
+DeckOverview --> List<Composition>     immutable category/count/percent values
+SwingView --> DeckDialog --> DeckOverview
+ConsoleView --> DeckOverview
+
+Encapsulation and identity: Card's private final fields and subclass effect
+parameters define immutable cards. Each subclass supplies its category and all
+effect parameters through abstract methods; extending Card therefore requires
+explicit metadata. Card.Definition includes implementation, exact name, MP,
+target, category, description and effect parameters. Value equality is used only
+for grouping. Card itself retains object identity, so equivalent copies stay
+separate in draw, hand and discard piles. New card effects must include every
+configurable parameter in effectParameters(), in a stable order.
+
+Generics and streams: DeckOverview accepts List<? extends Card>, converts it to
+immutable definitions, and uses groupingBy/counting collectors for copies and
+composition. Comparator<Card.Definition> chains name and cost in the selected
+order, then category, implementation, target, description and parameters for
+stable ties. Filter and sort operate on the same immutable entries and return
+read-only lists. Average MP is calculated over physical definitions before
+any grouping/filtering; percentages use total owned copies. Empty collections
+produce zero statistics. Category counts are exclusive, not overlapping tags.
+
+Separation of concerns: neither DeckOverview nor DeckDialog can play cards.
+The snapshot has no Player, Deck, random generator or pile references. Both
+views share the same calculation rather than duplicating rules. The console
+handles d inside its number-reading loop and returns to the original prompt.
+The Swing dialog is application-modal and is created/updated on the EDT. It
+never completes or replaces SwingView's pending future. The game thread stays
+blocked on the original choice while the nested Swing event loop handles deck
+controls. A stale button checks that the pending future is still unanswered
+before reading the deck. Thus reads occur only while gameplay is paused. Every
+open/refresh creates a fresh snapshot, so rewards appear in the next inspection.
+Closing the main window disposes owned dialogs and retains the existing QUIT
+completion behavior. Runtime preconditions reject off-EDT dialog creation.
+
+Validation: nine automated model/console tests run with the behavioral suite.
+DeckSwingSmoke exercises actual EDT controls and prompt futures, verifies no
+HP/MP/pile changes, and can render a PNG for layout inspection. SwingSmoke
+continues to cover existing combat, reward, route, rest and victory workflows.

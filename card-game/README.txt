@@ -223,9 +223,9 @@ methods. The earlier UML in ../design is a reference design, not an updated
 snapshot of every implemented class in this version.
 
 TESTS AND VERIFICATION
-src/test/java/edu/project/cardgame/BattleTests.java invokes all three suites:
-BattleTests, RewardStatusTests, AdventureTests. There are 53 behavioral tests,
-covering prior combat rules plus area damage/cost/Empower interaction, exact
+src/test/java/edu/project/cardgame/BattleTests.java invokes the behavioral suites:
+BattleTests, RewardStatusTests, AdventureTests and DeckOverviewTests. These cover
+prior combat rules plus area damage/cost/Empower interaction, exact
 reward pool, adding/skipping cards, chest categories/upgrades/rare cards,
 two-turn Weak and actual displayed damage, rest healing, two distinct room
 offers, optional bosses beyond room three, room-state cleanup, and victory only
@@ -233,3 +233,47 @@ from defeating a boss. Hydra thresholds, debuff immunity, escalating bites,
 slime Weak, and splits on area damage or poison are also tested.
 
 Verified with the PowerShell build on JDK 21, with compiler warnings treated as errors.
+
+
+WHOLE-DECK OVERVIEW
+Click View deck in the Swing header during a card/target choice, reward, route,
+rest or end screen. The modal window shows every owned card across all piles;
+inspection does not play a card, spend MP, advance a turn or resolve a choice.
+Close deck, Escape, or the window close button returns to the pending screen.
+Refresh rereads the owned deck. Reopening after accepting a reward includes it.
+
+Each row is an equivalent definition with its physical copy count. Same-name
+cards with different MP, effects or implementations remain separate. The type
+filter and sort work together: Name, then MP or MP, then name (ascending).
+Effect/implementation keys break remaining ties deterministically. All types
+removes the filter; Reset also restores name sorting. The Shown line gives
+filtered copies and definitions. Whole-deck totals/average/composition never
+change with the filter. Average MP weights every physical copy, including
+zero-cost cards. Empty decks display zero average and zero percentages.
+
+Categories are exclusive primary types: Attack (ordinary single-target), Area
+attack (AOE), Weak attack (direct damage plus Weak), Defence (block), Healing,
+and Status (Poison and Empower). Each card counts once, so category counts sum
+to the whole deck; displayed percentages may have small rounding differences.
+
+Console: d at any card, target or room-menu prompt opens the same overview.
+n sorts name then MP; m sorts MP then name; numbered categories filter;
+a shows all types; r resets; b returns to the original prompt; q quits.
+
+Additional classes: card/CardCategory, card/DeckOverview (immutable snapshot,
+Entry and Composition records), Card.Definition (grouping value, distinct from
+physical Card identity), and ui/DeckDialog (EDT-only inspection).
+See ../design/DESIGN.txt for grouping, threading and course-concept rationale.
+
+DeckOverviewTests adds nine behavioral cases: equivalent/different definitions,
+combined deterministic sort/filter, copy-weighted statistics, empty results,
+immutable/reward-refreshed snapshots, unchanged piles/MP/HP/random sequence,
+console pending choices, accepted rewards and EOF/quit. It runs with build.ps1
+and Java CI. Optional desktop checks against the packaged executable classes:
+
+  java -cp "build/card-game-adventure.jar;build/test-classes" edu.project.cardgame.SwingSmoke
+  java -cp "build/card-game-adventure.jar;build/test-classes" edu.project.cardgame.DeckSwingSmoke
+
+DeckSwingSmoke checks the real Swing controls, sorting/filtering/reset/refresh,
+window close, pending card/target/reward/route futures, new rewards, and closing
+the owner window. An optional PNG path captures the rendered deck dialog.
