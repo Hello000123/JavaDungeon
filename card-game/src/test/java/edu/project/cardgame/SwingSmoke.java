@@ -44,15 +44,17 @@ public final class SwingSmoke {
             waitForText("Slime (small) A");
             clickNamedCard("Strike");
             clickNamed("target-0");
-            clickNamed("end-turn");
-            for (int turn = 0; !hasButton("option-0") && turn < 12; turn++) {
+            clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName()));
+            for (int turn = 0; turn < 12; turn++) {
                 JButton choice = waitForButton(b -> "option-0".equals(b.getName()) || isCard(b, "Strike")
                         || "end-turn".equals(b.getName()));
                 if ("option-0".equals(choice.getName())) { break; }
                 if (hasPlayableStrike()) {
-                    clickNamedCard("Strike");
-                    clickNamed("target-0");
-                } else { clickNamed("end-turn"); }
+                    clickAndWaitForSceneChange(b -> isCard(b, "Strike"));
+                    clickAndWaitForSceneChange(b -> "target-0".equals(b.getName()));
+                } else {
+                    clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName()));
+                }
             }
             waitForText("LEVEL REWARD");
             clickNamed("option-2");
@@ -184,8 +186,15 @@ public final class SwingSmoke {
         return onEdt(() -> elements().stream().anyMatch(c -> c instanceof JButton b && b.isEnabled() && isCard(b, "Strike")));
     }
 
-    private static boolean hasButton(String name) throws Exception {
-        return onEdt(() -> elements().stream().anyMatch(c -> name.equals(c.getName())));
+    // The controller redraws asynchronously after a choice. The old buttons can
+    // remain enabled briefly, even though their prompt is already complete.
+    private static void clickAndWaitForSceneChange(Predicate<JButton> match) throws Exception {
+        JButton clicked = click(match);
+        for (int i = 0; i < 250; i++) {
+            if (!onEdt(clicked::isShowing)) { return; }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("Scene did not change after clicking " + clicked.getName());
     }
 
     private static JButton clickNamedCard(String name) throws Exception { return click(b -> isCard(b, name)); }
