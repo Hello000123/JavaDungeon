@@ -14,7 +14,7 @@ import java.util.Random;
 /** An open-ended route: the player wins only by choosing and defeating a boss. */
 public final class GameController {
     // Temporary playtest override. Restore to 6 after testing.
-    private static final int STARTING_STRIKE_DAMAGE = 999;
+    private static final int STARTING_STRIKE_DAMAGE = 50;
     private final GameView view;
     private final Random random;
 

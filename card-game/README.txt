@@ -55,7 +55,7 @@ after building. It opens the game and clicks cards, targets and route controls:
 
 SWING CONTROLS
 Click a hand card. For a single-target card, click the intended enemy or Cancel.
-Self and area cards take effect immediately. Hover over a card to read its rules.
+Self and area cards take effect immediately. Each card displays its effect below its MP cost.
 Click End turn to finish your turn. Click a route card to enter that room.
 
 CONSOLE CONTROLS (--console)
@@ -134,7 +134,7 @@ choice the next menu is route selection.
 STARTING PLAYER, ENEMIES AND CARDS
 Player: 60 maximum/current HP, 3 maximum/current MP.
 Starting deck: 6 Strike, 4 Defend, 1 Empower and 1 Poison (12 cards total).
-    Strike  - 1 MP, 999 damage to one enemy (temporary playtest value; restore
+    Strike  - 1 MP, 50 damage to one enemy (temporary playtest value; restore
               STARTING_STRIKE_DAMAGE in GameController.java to 6 after testing).
     Defend  - 1 MP, 5 block.
     Empower - 1 MP, double the next attack in this fight.
