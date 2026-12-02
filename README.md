@@ -14,7 +14,7 @@ A normal combat victory lets you take or skip a card. Rest rooms heal up to 10 H
 and return you directly to route selection. Each chest offers one reward of your
 choice, either a stat upgrade or a rare card. Defeating the boss ends the run.
 
-**Temporary playtest setting:** Each starting Strike costs 1 MP and deals **999**
+**Temporary playtest setting:** Each starting Strike costs 1 MP and deals **50**
 base damage. Its normal damage is **6**. Restore `STARTING_STRIKE_DAMAGE` in
 `GameController.java` to 6 after testing. The route advice above describes normal balance.
 
@@ -40,7 +40,7 @@ java -jar build/card-game-adventure.jar --seed 42
 The executable JAR opens the English Swing game. With Java 21+ associated with
 JAR files, you can also double-click it. Click a card, then click an enemy to
 target it, or click **Cancel** to keep the card and MP. Defence, self effects
-and area attacks resolve immediately. Hover over a card for its full rules.
+and area attacks resolve immediately. Card effects appear below each card's name and MP cost.
 Enemy intents appear overhead and include active status modifiers. Click
 **End turn** to let enemies act and click a room card to choose your route.
 

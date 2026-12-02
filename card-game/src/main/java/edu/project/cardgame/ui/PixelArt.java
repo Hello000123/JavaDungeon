@@ -16,30 +16,19 @@ enum PixelArt {
     SWORD(".........cc.","........cwc.",".......cwc..","......cwc...",".....cwc....","....cwc.....","..gccc......","...gg.......","...dgg......","..dd..g.....",".dd.........","............"),
     SHIELD("............","..gggggggg..","..gaccaaag..","..gaccaaag..","..gacccaag..","..gaaccaag..","...gaccag...","...gaaaag...","....gaag....",".....gg....."),
     MAGIC(".....c......","....cac.....","...caaac....","..caaawac...","...caaac....","....cac.....",".....c......",".....d......",".....d......",".....d......"),
+    HEART("............",".rrr..rrr...","rrwrrrwwrr..","rrrrrrrrrr..",".rrrrrrrr...","..rrrrrr....","...rrrr.....","....rr......"),
+    GEM("............","...cccccc...","..cwwwccac..",".cwwcccaaac.",".caaaaaaaaa.","..caaaaaac..","...caaaac...","....caac....",".....cc....."),
     HYDRA();
 
     private final String[] rows;
     PixelArt(String... rows) { this.rows = rows; }
 
     Icon icon(int scale) {
+        if (this == HYDRA) { return HydraSprite.icon(9, 1); }
         return new Icon() {
-            public int getIconWidth() { return (PixelArt.this == HYDRA ? 38 : 12) * scale; }
+            public int getIconWidth() { return 12 * scale; }
             public int getIconHeight() { return 12 * scale; }
             public void paintIcon(Component c, Graphics g, int x, int y) {
-                if (PixelArt.this == HYDRA) {
-                    for (int n = 0; n < 9; n++) {
-                        int head = x + (n * 4 + 1) * scale;
-                        int top = y + (n % 3) * scale;
-                        g.setColor(colour('h'));
-                        g.fillRect(head, top, 3 * scale, 3 * scale);
-                        g.fillRect(head + scale, top, scale, y + 9 * scale - top);
-                        g.setColor(colour('g'));
-                        g.fillRect(head + 2 * scale, top + scale, scale, scale);
-                    }
-                    g.setColor(colour('h'));
-                    g.fillRect(x + 2 * scale, y + 8 * scale, 33 * scale, 3 * scale);
-                    return;
-                }
                 for (int r = 0; r < rows.length; r++) {
                     for (int col = 0; col < rows[r].length(); col++) {
                         char ink = rows[r].charAt(col);

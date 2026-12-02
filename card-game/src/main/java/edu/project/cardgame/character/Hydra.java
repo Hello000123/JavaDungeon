@@ -13,6 +13,8 @@ public final class Hydra extends Enemy {
         super("Hydra", 450, 3);
     }
 
+    public int getHeadCount() { return heads; }
+
     @Override
     protected void onHpLost(int amount) {
         damageTowardNextHead += amount;

@@ -105,7 +105,7 @@ public final class SwingView implements GameView {
         JPanel row = transparent(new GridLayout(1, 0, 10, 0));
         for (Enemy enemy : enemies) {
             if (!enemy.isAlive()) { continue; }
-            JPanel tile = transparent(new BorderLayout(0, 6));
+            JPanel tile = transparent(new BorderLayout(0, 3));
             JLabel intent = label("<html><center>" + escape(enemy.getIntent()) + "</center></html>", 14, GOLD);
             tile.add(intent, BorderLayout.NORTH);
             int target = targets.indexOf(enemy);
@@ -122,6 +122,11 @@ public final class SwingView implements GameView {
                 attachIcon(idle, sprite, scale);
                 portrait = idle;
             }
+            if (enemy instanceof Hydra hydra) {
+                Icon boss = HydraSprite.icon(hydra.getHeadCount(), 1);
+                if (portrait instanceof JButton pick) { pick.setIcon(boss); }
+                else { ((JLabel) portrait).setIcon(boss); }
+            }
             tile.add(portrait, BorderLayout.CENTER);
             String effects = String.join(" / ", enemy.getStatusDescriptions());
             JPanel vitals = transparent(new BorderLayout(0, 4));
@@ -137,7 +142,9 @@ public final class SwingView implements GameView {
                 vitals.add(label("<html><center>" + escape(effects) + "</center></html>", 12, GOLD), BorderLayout.SOUTH);
             }
             tile.add(vitals, BorderLayout.SOUTH);
-            row.add(tile);
+            JPanel slot = transparent(new GridBagLayout());
+            slot.add(tile);
+            row.add(slot);
         }
         stage.add(row, BorderLayout.CENTER);
 
@@ -148,7 +155,8 @@ public final class SwingView implements GameView {
             PixelArt art = card instanceof BlockCard ? PixelArt.SHIELD
                     : card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard
                     ? PixelArt.SWORD : PixelArt.MAGIC;
-            JButton play = button("<html><center>" + escape(card.getName()) + "<br>" + card.getCost() + " MP</center></html>",
+            JButton play = button("<html><center>" + escape(card.getName()) + "<br>" + card.getCost() + " MP<br><div style='width:72pt; text-align:center; font-size:9pt; font-weight:normal'>"
+                    + escape(card.getDescription()) + "</div></center></html>",
                     art, 2, () -> done.accept(index));
             play.setName("card-" + i);
             play.setToolTipText(card.getDescription());
@@ -228,8 +236,10 @@ public final class SwingView implements GameView {
 
     private void footer(JPanel cards, JButton action) {
         JPanel footer = transparent(new BorderLayout(12, 8));
-        JLabel stats = label("<html>HP " + player.getHp() + "/" + player.getMaxHp()
-                + "<br>MP " + player.getMp() + "/" + player.getMaxMp() + "<br>Block " + player.getBlock() + "</html>", 15, MINT);
+        JPanel stats = transparent(new GridLayout(3, 1, 0, 2));
+        stats.add(stat(PixelArt.HEART, "HP " + player.getHp() + "/" + player.getMaxHp()));
+        stats.add(stat(PixelArt.GEM, "MP " + player.getMp() + "/" + player.getMaxMp()));
+        stats.add(stat(PixelArt.SHIELD, "Block " + player.getBlock()));
         footer.add(stats, BorderLayout.WEST);
         if (cards != null) { footer.add(cards, BorderLayout.CENTER); }
         if (action != null) { footer.add(action, BorderLayout.EAST); }
@@ -240,6 +250,13 @@ public final class SwingView implements GameView {
         log.setHorizontalAlignment(SwingConstants.LEFT);
         footer.add(log, BorderLayout.SOUTH);
         root.add(footer, BorderLayout.SOUTH);
+    }
+
+    private static JLabel stat(PixelArt icon, String text) {
+        JLabel label = label(text, 15, MINT);
+        label.setIcon(icon.icon(2));
+        label.setHorizontalAlignment(SwingConstants.LEFT);
+        return label;
     }
 
     private static String escape(String s) {

@@ -29,6 +29,7 @@ public final class SwingSmoke {
         try {
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
             JButton strike = clickNamedCard("Strike");
+            if (!strike.getText().contains("Deal 50 damage")) { throw new AssertionError("Missing visible Strike rules"); }
             clickNamed("cancel");
             waitForButton(b -> "card-0".equals(b.getName()) && b != strike);
             waitForText("MP 3/3");
@@ -66,10 +67,27 @@ public final class SwingSmoke {
             clickNamedCard("Sweep");
             if (fight.get(5, TimeUnit.SECONDS) != BattleResult.PLAYER_WON || a.isAlive() || b.isAlive()
                     || p.getMp() != 2) { throw new AssertionError("Area attack did not resolve once"); }
-            FutureTask<Boolean> rest = background(() -> view.showRest(p, 0));
+            var hydra = new edu.project.cardgame.character.Hydra();
+            Player tester = new Player("Adventurer", 60, 3, new Deck(List.of(
+                    new edu.project.cardgame.card.AttackCard("Strike", 0, 50)), new Random(2)));
+            view.beginRoom(tester, 2, "Hydra");
+            FutureTask<BattleResult> bossFight = background(() -> new BattleController(tester, List.of(hydra), view).run());
+            clickNamedCard("Strike");
+            JButton boss = waitForButton(bn -> "target-0".equals(bn.getName()));
+            if (!boss.getIcon().toString().equals("9-headed Hydra")) { throw new AssertionError("Full Hydra portrait"); }
+            clickNamed("target-0");
+            waitForText("Attack for 3 x 8");
+            boolean eightHeads = onEdt(() -> elements().stream().anyMatch(c -> c instanceof JLabel l
+                    && l.getIcon() != null && l.getIcon().toString().equals("8-headed Hydra")));
+            if (!eightHeads) { throw new AssertionError("Damaged Hydra portrait"); }
+            closeWindow();
+            if (bossFight.get(5, TimeUnit.SECONDS) != BattleResult.PLAYER_QUIT) { throw new AssertionError("Quit boss fight"); }
+            SwingView restView = onEdt(SwingView::new);
+            restView.beginRoom(p, 3, "Rest room");
+            FutureTask<Boolean> rest = background(() -> restView.showRest(p, 0));
             click(button -> button.getText().equals("Continue"));
             if (!rest.get(5, TimeUnit.SECONDS)) { throw new AssertionError("Rest cancelled"); }
-            FutureTask<Void> finish = background(() -> { view.finish(BattleResult.PLAYER_WON); return null; });
+            FutureTask<Void> finish = background(() -> { restView.finish(BattleResult.PLAYER_WON); return null; });
             waitForText("The Hydra has fallen.");
             click(button -> button.getText().equals("Close"));
             finish.get(5, TimeUnit.SECONDS);
