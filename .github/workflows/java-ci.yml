@@ -39,3 +39,6 @@ jobs:
           javac --release 21 -encoding UTF-8 -Xlint:all -Werror -cp build/classes -d build/test-classes @build/test-sources.txt
           java -ea -cp build/classes:build/test-classes edu.project.cardgame.BattleTests
           jar --create --file build/card-game-adventure.jar --main-class edu.project.cardgame.app.Main -C build/classes .
+      - name: Swing navigation smoke tests
+        working-directory: card-game
+        run: xvfb-run -a java -ea -cp build/classes:build/test-classes edu.project.cardgame.SwingSmoke

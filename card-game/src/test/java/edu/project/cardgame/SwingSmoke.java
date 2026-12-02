@@ -8,9 +8,11 @@ import edu.project.cardgame.character.Player;
 import edu.project.cardgame.combat.BattleController;
 import edu.project.cardgame.combat.BattleResult;
 import edu.project.cardgame.ui.SwingView;
+import edu.project.cardgame.history.*;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Frame;
+import java.awt.Window;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +20,7 @@ import java.util.Random;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CountDownLatch;
 import java.util.function.Predicate;
 import javax.swing.*;
 
@@ -27,6 +30,7 @@ public final class SwingSmoke {
 
     public static void main(String[] args) throws Exception {
         try {
+            historyNavigation();
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
             JButton strike = clickNamedCard("Strike");
             if (!strike.getText().contains("Deal 50 damage")) { throw new AssertionError("Missing visible Strike rules"); }
@@ -40,15 +44,17 @@ public final class SwingSmoke {
             waitForText("Slime (small) A");
             clickNamedCard("Strike");
             clickNamed("target-0");
-            clickNamed("end-turn");
-            for (int turn = 0; !hasButton("option-0") && turn < 12; turn++) {
+            clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName()));
+            for (int turn = 0; turn < 12; turn++) {
                 JButton choice = waitForButton(b -> "option-0".equals(b.getName()) || isCard(b, "Strike")
                         || "end-turn".equals(b.getName()));
                 if ("option-0".equals(choice.getName())) { break; }
                 if (hasPlayableStrike()) {
-                    clickNamedCard("Strike");
-                    clickNamed("target-0");
-                } else { clickNamed("end-turn"); }
+                    clickAndWaitForSceneChange(b -> isCard(b, "Strike"));
+                    clickAndWaitForSceneChange(b -> "target-0".equals(b.getName()));
+                } else {
+                    clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName()));
+                }
             }
             waitForText("LEVEL REWARD");
             clickNamed("option-2");
@@ -95,6 +101,83 @@ public final class SwingSmoke {
         } finally { closeWindow(); }
     }
 
+    private static void historyNavigation() throws Exception {
+        var directory = java.nio.file.Files.createTempDirectory("javadungeon-swing-history-");
+        var file = directory.resolve("runs.tsv");
+        FileRunHistoryStore store = new FileRunHistoryStore(file);
+        RunSummary old = new RunSummary(java.util.UUID.randomUUID(), java.time.Instant.now().minusSeconds(60),
+                RunSummary.Outcome.DEFEAT, 0, 0, 12);
+        store.append(old);
+        CountDownLatch release = new CountDownLatch(1);
+        RunHistoryStore slow = new RunHistoryStore() {
+            @Override public HistorySnapshot load() throws java.io.IOException {
+                if (SwingUtilities.isEventDispatchThread()) { throw new AssertionError("EDT read"); }
+                try {
+                    if (!release.await(5, TimeUnit.SECONDS)) { throw new java.io.IOException("Test timeout"); }
+                } catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw new java.io.IOException(ex); }
+                return store.load();
+            }
+            @Override public void append(RunSummary run) throws java.io.IOException {
+                if (SwingUtilities.isEventDispatchThread()) { throw new AssertionError("EDT write"); }
+                store.append(run);
+            }
+        };
+        try (RunHistory history = new RunHistory(slow)) {
+            SwingView view = onEdt(() -> new SwingView(history));
+            Player p = new Player("Adventurer", 60, 3, new Deck(List.of(
+                    new edu.project.cardgame.card.AttackCard("Strike", 1, 6)), new Random(1)));
+            view.beginRoom(p, 1, "History navigation test");
+            Goblin target = new Goblin("Target", 10, 1);
+            view.showBattle(p, List.of(target));
+            FutureTask<Integer> card = background(() -> view.chooseCard(p.getDeck().getOwnedCards()));
+            clickNamed("history");
+            waitForText("Loading history");
+            clickNamed("history-back"); // Still responsive while disk I/O is blocked.
+            if (card.isDone()) { throw new AssertionError("History consumed the game prompt"); }
+            release.countDown();
+            clickNamed("history");
+            waitForText("Completed runs, newest first");
+            assertHistoryRows(1);
+            clickNamed("history-back");
+            clickNamedCard("Strike");
+            if (card.get(3, TimeUnit.SECONDS) != 0) { throw new AssertionError("Card prompt changed"); }
+            FutureTask<edu.project.cardgame.character.Enemy> aim = background(() -> view.chooseTarget(List.of(target)));
+            clickNamed("history");
+            waitForText("Completed runs, newest first");
+            onEdt(() -> {
+                for (Window window : Window.getWindows()) {
+                    if (window instanceof JDialog dialog && dialog.isShowing()) { dialog.dispose(); }
+                }
+                return null;
+            });
+            if (aim.isDone()) { throw new AssertionError("Closing history cancelled targeting"); }
+            clickNamed("target-0");
+            if (aim.get(3, TimeUnit.SECONDS) != target) { throw new AssertionError("Target prompt changed"); }
+            history.record(new RunSummary(java.util.UUID.randomUUID(), java.time.Instant.now(),
+                    RunSummary.Outcome.VICTORY, 2, 60, 12));
+            FutureTask<Void> finish = background(() -> { view.finish(BattleResult.PLAYER_WON); return null; });
+            waitForText("Run saved");
+            clickNamed("history");
+            waitForText("Completed runs, newest first");
+            assertHistoryRows(2);
+            clickNamed("history-back");
+            click(button -> button.getText().equals("Close"));
+            finish.get(3, TimeUnit.SECONDS);
+        } finally {
+            release.countDown();
+            closeWindow();
+            java.nio.file.Files.deleteIfExists(file);
+            java.nio.file.Files.deleteIfExists(directory);
+        }
+        System.out.println("PASS Swing history loading, return, targeting, persisted rows and end-screen navigation");
+    }
+
+    private static void assertHistoryRows(int expected) throws Exception {
+        boolean correct = onEdt(() -> elements().stream().filter(JTable.class::isInstance)
+                .map(JTable.class::cast).anyMatch(table -> table.getRowCount() == expected && !table.isCellEditable(0, 0)));
+        if (!correct) { throw new AssertionError("Missing read-only history rows: " + expected); }
+    }
+
     private static boolean isCard(JButton b, String name) {
         return b.getName() != null && b.getName().startsWith("card-") && b.getText().contains(name);
     }
@@ -103,8 +186,15 @@ public final class SwingSmoke {
         return onEdt(() -> elements().stream().anyMatch(c -> c instanceof JButton b && b.isEnabled() && isCard(b, "Strike")));
     }
 
-    private static boolean hasButton(String name) throws Exception {
-        return onEdt(() -> elements().stream().anyMatch(c -> name.equals(c.getName())));
+    // The controller redraws asynchronously after a choice. The old buttons can
+    // remain enabled briefly, even though their prompt is already complete.
+    private static void clickAndWaitForSceneChange(Predicate<JButton> match) throws Exception {
+        JButton clicked = click(match);
+        for (int i = 0; i < 250; i++) {
+            if (!onEdt(clicked::isShowing)) { return; }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("Scene did not change after clicking " + clicked.getName());
     }
 
     private static JButton clickNamedCard(String name) throws Exception { return click(b -> isCard(b, name)); }
@@ -112,7 +202,11 @@ public final class SwingSmoke {
 
     private static JButton click(Predicate<JButton> match) throws Exception {
         JButton button = waitForButton(match);
-        onEdt(() -> { button.doClick(0); return null; });
+        onEdt(() -> {
+            if ("history".equals(button.getName())) { SwingUtilities.invokeLater(() -> button.doClick(0)); }
+            else { button.doClick(0); }
+            return null;
+        });
         return button;
     }
 
@@ -137,8 +231,11 @@ public final class SwingSmoke {
 
     private static List<Component> elements() {
         List<Component> found = new ArrayList<>();
-        for (Frame frame : Frame.getFrames()) {
-            if (frame.isShowing() && frame.getTitle().equals("JavaDungeon")) { collect(frame, found); }
+        for (Window window : Window.getWindows()) {
+            if (window.isShowing() && (window instanceof JFrame frame && frame.getTitle().equals("JavaDungeon")
+                    || window instanceof JDialog dialog && dialog.getTitle().equals("Run history"))) {
+                collect(window, found);
+            }
         }
         return found;
     }

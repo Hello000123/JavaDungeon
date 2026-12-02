@@ -11,6 +11,8 @@ import java.io.PrintStream;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
+import edu.project.cardgame.history.HistorySnapshot;
+import edu.project.cardgame.history.RunSummary;
 
 public final class ConsoleView implements GameView {
     private final Scanner scanner;
@@ -49,6 +51,17 @@ public final class ConsoleView implements GameView {
 
     @Override
     public void showMessage(String text) { output.println(text); }
+
+    public void showHistory(HistorySnapshot history) {
+        output.println("\nRUN HISTORY (newest first; completion times in UTC)");
+        output.println("Completed | Outcome | Rooms cleared | HP remaining | Owned cards");
+        for (RunSummary run : history.runs()) {
+            output.printf("%s | %s | %d | %d | %d%n", run.completedAt(), run.outcome(),
+                    run.roomsCleared(), run.remainingHp(), run.deckSize());
+        }
+        if (history.runs().isEmpty()) { output.println("No completed runs available."); }
+        if (!history.status().isEmpty()) { output.println(history.status()); }
+    }
 
     @Override
     public void beginRoom(Player current, int number, String name) {

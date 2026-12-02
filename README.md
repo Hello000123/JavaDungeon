@@ -56,6 +56,37 @@ For the original terminal controls, run `java -jar build/card-game-adventure.jar
 Enter `d` at a card, target, reward, or route prompt to inspect the deck; `b`
 returns to that same prompt. The deck menu supports the same sorting/filtering.
 
+## Run history
+
+Click **History** (Alt+H) during play or on the victory/defeat screen. **Back to
+game**, Escape, or closing the history window returns to the same prompt. The
+read-only table lists completed runs newest first, with local completion time,
+victory/defeat, rooms cleared, remaining HP, and total owned cards.
+
+Victory and defeat are recorded once. Cleared rooms include completed normal
+fights, chests, rests, and the defeated boss; the room where you die does not
+count. Quitting, closing the game, EOF, or abandoning a run creates no entry.
+This is history only; it does not save or resume a game.
+
+Terminal history is shown after a run. To read it without starting a game:
+
+```powershell
+java -jar build/card-game-adventure.jar --history
+```
+
+History lives in `<user.home>/.javadungeon/run-history.tsv` (normally
+`C:\Users\<you>\.javadungeon\run-history.tsv` on Windows), independent of the
+launch folder. No setup is needed. Console timestamps use UTC. A missing file
+means an empty history. Malformed rows are skipped with a notice, and existing
+bytes are preserved. If saving fails, the result screen/history warns you and
+keeps that run visible for this session only. Correct the file/folder permissions
+before the next run; failed saves are not automatically retried.
+
+An immutable run summary and a small storage interface keep game logic separate
+from file handling. A single background worker performs UTF-8 reads and locked,
+append-only writes; Swing only receives immutable snapshots on the EDT. See the
+[implemented history design](design/RUN_HISTORY.txt) for the format and lifecycle.
+
 ## Project files
 
 - [`card-game/README.txt`](card-game/README.txt): complete rules, build instructions, class map, and verification details.
