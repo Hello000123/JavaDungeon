@@ -22,4 +22,6 @@ public final class BlockCard extends Card {
 
     @Override
     public String getDescription() { return "Gain " + blockAmount + " block for this fight."; }
+    @Override public CardCategory getCategory() { return CardCategory.DEFENCE; }
+    @Override protected java.util.List<Integer> effectParameters() { return java.util.List.of(blockAmount); }
 }

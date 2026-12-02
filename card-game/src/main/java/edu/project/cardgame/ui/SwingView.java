@@ -249,6 +249,14 @@ public final class SwingView implements GameView {
             historyButton.getAccessibleContext().setAccessibleDescription("View completed runs; return to the same game prompt.");
             tools.add(historyButton);
         }
+        JButton deck = button("View deck", null, 1, () -> {
+            if (pending != null && !pending.isDone()) {
+                DeckDialog.show(frame, () -> new DeckOverview(player.getDeck().getOwnedCards()));
+            }
+        });
+        deck.setName("view-deck");
+        deck.setEnabled(player != null);
+        tools.add(deck);
         header.add(tools, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
         JPanel stage = new DungeonBackdrop();

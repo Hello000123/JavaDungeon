@@ -28,4 +28,6 @@ public final class PoisonCard extends Card {
         return "Poison an enemy: " + damagePerTurn + " damage for " + duration
                 + " turns, ignores block. Reapply to refresh.";
     }
+    @Override public CardCategory getCategory() { return CardCategory.STATUS; }
+    @Override protected java.util.List<Integer> effectParameters() { return java.util.List.of(damagePerTurn, duration); }
 }

@@ -2,6 +2,8 @@ package edu.project.cardgame.ui;
 
 import edu.project.cardgame.card.Card;
 import edu.project.cardgame.card.Deck;
+import edu.project.cardgame.card.DeckOverview;
+import edu.project.cardgame.card.CardCategory;
 import edu.project.cardgame.character.Enemy;
 import edu.project.cardgame.character.Player;
 import java.io.IOException;
@@ -17,6 +19,7 @@ public final class ConsoleView implements GameView {
     private final PrintStream output;
     private final Runnable clearScreen;
     private boolean quitRequested;
+    private Player player;
 
     public ConsoleView(Scanner scanner, PrintStream output) {
         this(scanner, output, output == System.out && System.console() != null
@@ -61,7 +64,14 @@ public final class ConsoleView implements GameView {
     }
 
     @Override
+    public void beginRoom(Player current, int number, String name) {
+        player = current;
+        GameView.super.beginRoom(current, number, name);
+    }
+
+    @Override
     public void showBattle(Player player, List<Enemy> enemies) {
+        this.player = player;
         output.println();
         output.println("------------------------------------------------------------");
         output.printf("%s | HP %d/%d | MP %d/%d | Block %d%n", player.getName(),
@@ -91,7 +101,7 @@ public final class ConsoleView implements GameView {
             output.printf("  [%d] %-8s %d MP - %s%n", i + 1, card.getName(),
                     card.getCost(), card.getDescription());
         }
-        output.println("  [0] End turn    [q] Quit");
+        output.println("  [0] End turn    [d] View deck    [q] Quit");
         Integer selected = readNumber("Choose a card: ", 0, hand.size());
         return selected == null ? QUIT : selected - 1;
     }
@@ -106,7 +116,7 @@ public final class ConsoleView implements GameView {
             output.printf("  [%d] %s (HP %d, Block %d)%n", i + 1,
                     enemy.getName(), enemy.getHp(), enemy.getBlock());
         }
-        output.println("  [0] Cancel    [q] Quit");
+        output.println("  [0] Cancel    [d] View deck    [q] Quit");
         Integer selected = readNumber("Choose an enemy: ", 0, enemies.size());
         return selected == null || selected == 0 ? null : enemies.get(selected - 1);
     }
@@ -119,9 +129,50 @@ public final class ConsoleView implements GameView {
         for (int i = 0; i < options.size(); i++) {
             output.printf("  [%d] %s%n", i + 1, options.get(i));
         }
-        output.println("  [q] Quit");
+        output.println("  [d] View deck    [q] Quit");
         Integer selected = readNumber("Choose an option: ", 1, options.size());
         return selected == null ? QUIT : selected - 1;
+    }
+
+    private void inspectDeck() {
+        if (player == null) { output.println("No deck available yet."); return; }
+        CardCategory filter = null;
+        DeckOverview.Sort sort = DeckOverview.Sort.NAME;
+        while (!quitRequested) {
+            DeckOverview overview = new DeckOverview(player.getDeck().getOwnedCards());
+            output.println(overview.summary());
+            output.println("Whole-deck composition: " + overview.compositionText());
+            List<DeckOverview.Entry> entries = overview.entries(filter, sort);
+            output.println("Filter: " + (filter == null ? "All types" : filter) + " | Sort: " + sort);
+            output.println("Shown: " + entries.stream().mapToLong(DeckOverview.Entry::count).sum()
+                    + " copies / " + entries.size() + " definitions");
+            for (DeckOverview.Entry entry : entries) {
+                var d = entry.definition();
+                output.printf("  %dx %s | %d MP | %s | %s%n", entry.count(), d.name(), d.cost(),
+                        d.category(), d.description());
+            }
+            output.println("Deck: [n] name then MP, [m] MP then name, [a] all types, [r] reset, [b] back, [q] quit");
+            for (CardCategory category : CardCategory.values()) {
+                output.printf("  [%d] %s%n", category.ordinal() + 1, category);
+            }
+            if (!scanner.hasNextLine()) { quitRequested = true; return; }
+            String command = scanner.nextLine().trim().toLowerCase(java.util.Locale.ROOT);
+            switch (command) {
+                case "b" -> { output.println("Returned to the pending choice."); return; }
+                case "q" -> { quitRequested = true; clearScreen.run(); return; }
+                case "n" -> sort = DeckOverview.Sort.NAME;
+                case "m" -> sort = DeckOverview.Sort.MP;
+                case "a" -> filter = null;
+                case "r" -> { filter = null; sort = DeckOverview.Sort.NAME; }
+                default -> {
+                    try {
+                        int index = Integer.parseInt(command) - 1;
+                        if (index < 0 || index >= CardCategory.values().length) { throw new NumberFormatException(); }
+                        filter = CardCategory.values()[index];
+                    } catch (NumberFormatException ignored) { output.println("Choose a deck command listed above."); }
+                }
+            }
+        }
     }
 
     private static String statusText(List<String> descriptions) {
@@ -143,6 +194,10 @@ public final class ConsoleView implements GameView {
                 clearScreen.run();
                 return null;
             }
+            if (input.equalsIgnoreCase("d")) {
+                inspectDeck();
+                continue;
+            }
             try {
                 int number = Integer.parseInt(input);
                 if (number >= minimum && number <= maximum) {
@@ -152,7 +207,7 @@ public final class ConsoleView implements GameView {
             } catch (NumberFormatException ignored) {
                 // Show the same helpful message for letters, decimals and oversized numbers.
             }
-            output.printf("Enter a whole number from %d to %d, or q to quit.%n", minimum, maximum);
+            output.printf("Enter a whole number from %d to %d, d to view deck, or q to quit.%n", minimum, maximum);
         }
         return null;
     }

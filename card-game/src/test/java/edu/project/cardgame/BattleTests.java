@@ -40,6 +40,7 @@ public final class BattleTests {
         passed += RewardStatusTests.runAll();
         passed += AdventureTests.runAll();
         passed += RunHistoryTests.runAll();
+        passed += DeckOverviewTests.runAll();
         System.out.println("PASS: " + passed + " behavioral tests.");
     }
 
