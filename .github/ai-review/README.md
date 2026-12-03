@@ -45,7 +45,7 @@ run-history implementation, `GameController`, `BattleController`, `RoomFactory`,
 course requirements, and deletion/replacement of existing test code. This is a
 conservative policy: even a small edit in these areas may need a human. The model
 can also escalate major gameplay changes, uncertain behavior, or missing context.
-Binary assets, linked/executable files, oversized changes, and branches behind
+Unsupported binary assets, linked/executable files, oversized changes, and branches behind
 `main` are not automatically approved.
 
 For a legitimate exception or a false positive, a different human with write,
@@ -70,13 +70,24 @@ to `main` cannot leave an old passing review sufficient for merging.
 
 ## Review input and limits
 
-The model receives the full PR diff, all current Java production/test sources,
+The model receives the full text diff, all current Java production/test sources,
 changed supported text files, deleted-file contents, and the base branch's README,
 detailed game rules, and course requirements. PR descriptions/comments are not
 used as instructions. Repository content is explicitly treated as untrusted data.
 Credentials are only HTTP authorization headers, never model input.
 
-Limits are 60 changed files, 100 KB per file, 100 KB of diff, and 600 KB of complete
+Game WAV files under `card-game/src/main/java/edu/project/cardgame/audio/` or
+`card-game/src/main/resources/edu/project/cardgame/audio/` have a separate **32 MiB
+per-file limit** (33,554,432 bytes). The reviewer sends their paths, change status,
+old/new byte sizes and Git blob IDs to the model, including deleted audio. It does
+not send audio bytes or pretend to listen to them. The AI checks references and
+integration using the Java source; the separate packaged-resource CI tests check
+required WAV readability in supported builds. Audio quality still needs listening.
+Only regular, non-executable WAV files in these directories qualify. Other binary
+types still require human review. Audio changes count toward the 60-file limit,
+and the model must include every audio path in its review coverage.
+
+Text limits remain 60 changed files overall, 100 KB per text file, 100 KB of text diff, and 600 KB of complete
 serialized context. Oversized context is escalated, not silently truncated. Model
 output must be complete JSON, name every changed file exactly once, use valid
 file/line locations, and have a verdict consistent with its findings. These checks

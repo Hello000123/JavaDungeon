@@ -13,6 +13,7 @@ spec.loader.exec_module(review)
 
 HEAD, BASE = "a" * 40, "b" * 40
 PATH = "card-game/src/main/java/Example.java"
+AUDIO = review.CORE + "audio/battle.wav"
 
 
 def result(verdict="pass"):
@@ -338,6 +339,118 @@ class SnapshotTests(unittest.TestCase):
         (self.root / "image.png").write_bytes(b"\x89PNG\0\xff")
         self.commit()
         with self.assertRaises(review.HumanRequired):
+            self.snapshot()
+
+    def write_audio(self, path=AUDIO, size=150_000):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # Snapshot collection only reads metadata; decoding belongs to resource CI.
+        target.write_bytes(b"RIFF\0WAVE" + b"\xff" * (size - 9))
+
+    def test_large_wav_and_code_reach_model_without_audio_bytes(self):
+        self.write_audio(size=14_515_472)  # Size of the project's title track.
+        self.write(PATH, "class Example { int value = 1; }\n")
+        self.commit()
+        snapshot = self.snapshot()
+        self.assertFalse(snapshot["risks"])
+        asset = snapshot["data"]["audio_assets"][AUDIO]
+        self.assertIsNone(asset["old"])
+        self.assertEqual(asset["new"]["size_bytes"], 14_515_472)
+        self.assertEqual(asset["new"]["git_blob"], self.git("rev-parse", "HEAD:" + AUDIO).decode().strip())
+        self.assertNotIn(AUDIO, snapshot["data"]["current_files"])
+        self.assertNotIn(AUDIO, snapshot["data"]["diff"])
+        self.assertIn("value = 1", snapshot["data"]["diff"])
+        self.assertLess(len(json.dumps(snapshot["data"])), 5000)
+        value = result()
+        value["reviewed_files"] = [PATH, AUDIO]
+        with patch.object(review, "http_json", return_value=response(value)) as http:
+            self.assertEqual(review.ask_deepseek(snapshot, "key")["verdict"], "pass")
+        payload = http.call_args.args[2]
+        self.assertEqual(json.loads(payload["messages"][1]["content"]), snapshot["data"])
+        # A model response omitting the audio path is still rejected.
+        with patch.object(review, "http_json", return_value=response()), self.assertRaises(review.ReviewError):
+            review.ask_deepseek(snapshot, "key")
+
+    def test_modified_audio_has_old_and_new_metadata(self):
+        self.write_audio()
+        self.commit()
+        self.base = self.git("rev-parse", "HEAD").decode().strip()
+        self.write_audio(size=200_000)
+        self.commit()
+        snapshot = self.snapshot()
+        asset = snapshot["data"]["audio_assets"][AUDIO]
+        self.assertEqual(asset["old"]["size_bytes"], 150_000)
+        self.assertEqual(asset["new"]["size_bytes"], 200_000)
+        self.assertNotEqual(asset["old"]["git_blob"], asset["new"]["git_blob"])
+        self.assertEqual(snapshot["data"]["diff"], "")
+        self.assertEqual(snapshot["line_counts"][AUDIO], 1)
+
+    def test_audio_move_to_resources_records_deletion_and_addition(self):
+        self.write_audio()
+        self.commit()
+        self.base = self.git("rev-parse", "HEAD").decode().strip()
+        (self.root / AUDIO).unlink()
+        destination = AUDIO.replace("/main/java/", "/main/resources/")
+        self.write_audio(destination)
+        self.commit()
+        data = self.snapshot()["data"]
+        old, new = data["audio_assets"][AUDIO], data["audio_assets"][destination]
+        self.assertIsNone(old["new"])
+        self.assertIsNone(new["old"])
+        self.assertEqual(old["old"], new["new"])
+        self.assertNotIn(AUDIO, data["deleted_files"])
+        self.assertEqual({c["status"] for c in data["changes"]}, {"A", "D"})
+
+    def test_audio_size_limit_inclusive_and_oversize_fails(self):
+        self.write_audio(size=150_000)
+        self.commit()
+        with patch.object(review, "MAX_AUDIO_BYTES", 150_000):
+            self.assertFalse(self.snapshot()["risks"])
+        with patch.object(review, "MAX_AUDIO_BYTES", 149_999), self.assertRaisesRegex(review.HumanRequired, "Audio exceeds"):
+            self.snapshot()
+
+    def test_deleted_oversized_audio_still_requires_human(self):
+        self.write_audio()
+        self.commit()
+        self.base = self.git("rev-parse", "HEAD").decode().strip()
+        (self.root / AUDIO).unlink()
+        self.commit()
+        with patch.object(review, "MAX_AUDIO_BYTES", 100), self.assertRaisesRegex(review.HumanRequired, "Audio exceeds"):
+            self.snapshot()
+
+    def test_audio_exception_does_not_allow_large_source_or_arbitrary_assets(self):
+        for path in (PATH, "other/battle.wav", review.CORE + "audio/image.png"):
+            with self.subTest(path=path):
+                self.write(path, "x" * (review.MAX_FILE_BYTES + 1))
+                self.commit()
+                with self.assertRaisesRegex(review.HumanRequired, "Changed file exceeds"):
+                    self.snapshot()
+                self.git("reset", "--hard", self.base)
+
+    def test_linked_and_executable_audio_require_human(self):
+        self.write_audio()
+        self.git("add", ".")
+        oid = self.git("rev-parse", ":" + AUDIO).decode().strip()
+        for mode in ("120000", "100755"):
+            with self.subTest(mode=mode):
+                self.git("update-index", "--cacheinfo", mode, oid, AUDIO)
+                self.git("commit", "-qm", "nonregular audio")
+                with self.assertRaisesRegex(review.HumanRequired, "regular, non-executable"):
+                    self.snapshot()
+
+    def test_audio_does_not_bypass_protected_path_policy(self):
+        self.write_audio()
+        self.write(".github/policy.txt", "policy\n")
+        self.commit()
+        self.assertTrue(self.snapshot()["risks"])
+
+    def test_audio_still_counts_toward_file_and_context_limits(self):
+        self.write_audio()
+        self.write(PATH, "class Example { int value; }\n")
+        self.commit()
+        with patch.object(review, "MAX_FILES", 1), self.assertRaisesRegex(review.HumanRequired, "Too many"):
+            self.snapshot()
+        with patch.object(review, "MAX_CONTEXT_BYTES", 10), self.assertRaisesRegex(review.HumanRequired, "context exceeds"):
             self.snapshot()
 
     def test_context_is_not_silently_truncated(self):
