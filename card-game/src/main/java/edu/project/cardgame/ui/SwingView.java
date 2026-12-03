@@ -195,8 +195,18 @@ public final class SwingView implements GameView {
             play.setToolTipText(card.getDescription());
             play.getAccessibleContext().setAccessibleDescription(
                     card.getDescription());
-            
-            play.setEnabled(!aiming);
+
+            // Preserve the HTML text colors even when the button is disabled.
+            play.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+                @Override
+                protected void paintText(Graphics g, AbstractButton b,
+                        Rectangle textRect, String text) {
+                    g.setColor(b.getForeground());
+                    g.drawString(text, textRect.x,
+                            textRect.y + g.getFontMetrics().getAscent());
+                }
+            });
+            play.setEnabled(!aiming && enoughMp);
             
             // Highlight the selected card and grey out other cards.
             play.setOpaque(true);
