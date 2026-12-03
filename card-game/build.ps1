@@ -56,6 +56,11 @@ Write-Host 'Compiling for Java 21...'
 & $compiler --release 21 -encoding UTF-8 -Xlint:all -Werror -d $classes @sources
 if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed.' }
 
+$resourcesSource = Join-Path $projectRoot 'src/main/resources'
+if (Test-Path -LiteralPath $resourcesSource) {
+    Copy-Item -Path (Join-Path $resourcesSource '*') -Destination $classes -Recurse -Force
+}
+
 if (-not $SkipTests) {
     $tests = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src/test/java') -Recurse -Filter '*.java' | Sort-Object FullName | ForEach-Object { $_.FullName })
     & $compiler --release 21 -encoding UTF-8 -Xlint:all -Werror -cp $classes -d $testClasses @tests

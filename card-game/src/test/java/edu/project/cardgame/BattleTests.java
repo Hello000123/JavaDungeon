@@ -38,6 +38,8 @@ public final class BattleTests {
         test("Cancel then retry preserves Empower and consumes it exactly once", BattleTests::cancelThenRetry);
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
         test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
+        test("Combat notifies attack and hurt sound callbacks accurately", BattleTests::combatSoundCallbacks);
+        test("Closing during an enemy animation quits without defeat or history", BattleTests::closeDuringEnemyAnimation);
         passed += RewardStatusTests.runAll();
         passed += RareCardSeedTests.runAll();
         passed += AdventureTests.runAll();
@@ -378,6 +380,82 @@ public final class BattleTests {
         return new Player("Player", 30, 3, new Deck(cards, new Random(1)));
     }
 
+    private static void combatSoundCallbacks() {
+        Player p = player(List.of(new BlockCard("Defend", 1, 5), new AttackCard("Strike", 1, 6)));
+        Goblin goblin = new Goblin("Goblin", 20, 4);
+        Guard guard = new Guard("Guard", 24, 7);
+        int[] attacks = {0};
+        int[] hurts = {0};
+        List<String> animated = new ArrayList<>();
+        int[] step = {0};
+        TestView view = new TestView() {
+            @Override public void onPlayerAttack() { attacks[0]++; }
+            @Override public void onPlayerHurt() { hurts[0]++; }
+            @Override public boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                     int hpLost, int blockLost, boolean attacked) {
+                animated.add(actor.getName() + ":" + attacked + ":" + hpLost + ":" + blockLost);
+                return true;
+            }
+        };
+        view.choose = hand -> switch (step[0]++) {
+            case 0 -> indexOf(hand, "Defend"); // Defense should not trigger attack SFX
+            case 1 -> GameView.END_TURN;       // Goblin attacks into 5 block (attacked=true, blockLost=4); Guard gains block (attacked=false)
+            case 2 -> indexOf(hand, "Strike"); // Attack triggers attack SFX
+            case 3 -> GameView.END_TURN;       // Goblin hits HP (hpLost=3, blockLost=1); Guard attacks HP (hpLost=7)
+            default -> GameView.QUIT;
+        };
+        BattleResult result = new BattleController(p, List.of(goblin, guard), view).run();
+        check(result == BattleResult.PLAYER_QUIT, "Test run ended by quit");
+        check(attacks[0] == 1, "Attack callback fires once for Strike and not for Defend");
+        check(hurts[0] == 3, "Hurt callback fires on every enemy attack against the player");
+        check(animated.equals(List.of(
+                "Goblin:true:0:4", "Guard:false:0:0",
+                "Goblin:true:3:1", "Guard:true:7:0")),
+                "Enemies animate one by one in order with exact damage/block deltas: " + animated);
+    }
+
+    private static void closeDuringEnemyAnimation() {
+        // Battle level: closing during the first enemy's animation stops the remaining enemies.
+        Player p = new Player("Player", 5, 3, new Deck(List.of(new AttackCard("Strike", 1, 1)), new Random(1)));
+        CountingEnemy first = new CountingEnemy("First", 30, 4);
+        CountingEnemy second = new CountingEnemy("Second", 30, 4);
+        int[] animations = {0};
+        TestView view = new TestView() {
+            @Override public boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                     int hpLost, int blockLost, boolean attacked) {
+                animations[0]++;
+                return false; // Window closed during this animation.
+            }
+        };
+        view.choose = hand -> GameView.END_TURN;
+        BattleResult result = new BattleController(p, List.of(first, second), view).run();
+        check(result == BattleResult.PLAYER_QUIT, "Closing during an enemy animation quits instead of losing");
+        check(first.actions == 1 && second.actions == 0 && animations[0] == 1 && p.getHp() == 1,
+                "Remaining enemies do not act after the window closes");
+
+        // Full run: the window closes while the player is alive; no history entry may be created.
+        List<edu.project.cardgame.history.RunSummary> runs = new ArrayList<>();
+        int[] enemyTurns = {0};
+        TestView closing = new TestView() {
+            @Override public boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                     int hpLost, int blockLost, boolean attacked) {
+                return ++enemyTurns[0] < 6; // Close during the sixth enemy action.
+            }
+            @Override public int chooseOption(String title, List<String> options) { return QUIT; }
+        };
+        closing.choose = hand -> GameView.END_TURN;
+        BattleResult full = new edu.project.cardgame.app.GameController(closing, new Random(4096), runs::add).start();
+        check(full == BattleResult.PLAYER_QUIT && runs.isEmpty(),
+                "Closing during an animation records no run history: " + full + " " + runs);
+    }
+
+    private static int indexOf(List<Card> hand, String name) {
+        for (int i = 0; i < hand.size(); i++) {
+            if (hand.get(i).getName().equals(name)) { return i; }
+        }
+        throw new AssertionError("Missing card in hand: " + name);
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) { throw new AssertionError(message); }
     }
@@ -408,7 +486,7 @@ public final class BattleTests {
         @Override public String getIntent() { return "Attack for " + getBaseDamage(); }
     }
 
-    private static final class TestView implements GameView {
+    private static class TestView implements GameView {
         private Function<List<Card>, Integer> choose = hand -> QUIT;
         private Function<List<Enemy>, Enemy> target = enemies -> enemies.get(0);
         private final List<String> messages = new ArrayList<>();

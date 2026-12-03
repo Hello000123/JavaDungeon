@@ -6,6 +6,7 @@ import edu.project.cardgame.ui.Menus;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 public final class CardRewards {
@@ -16,21 +17,33 @@ public final class CardRewards {
                 new AreaAttackCard("Whirlwind", 1, 5),
                 new AreaAttackCard("Firestorm", 2, 12),
                 new BlockCard("Shield", 1, 10),
-                new BlockCard("Fortress", 2, 25)));
+                new BlockCard("Fortress", 2, 25)
+        ));
+    
         Collections.shuffle(pool, random);
         return List.copyOf(pool.subList(0, 2));
     }
-
-    public static List<Card> rareChoices() {
+    
+    public static List<Card> rareChoices(Random random) {
+        Objects.requireNonNull(random, "random");
+        List<Card> pool = new ArrayList<>(List.of(
+                new HealCard("Divine Healing", 2, 15),
+                new AreaAttackCard("Meteor Strike", 3, 25),
+                new BlockCard("Iron Wall", 2, 35),
+                new AttackCard("Assassinate", 3, 40),
+                new PoisonCard("Deadly Venom", 2, 8, 4),
+                new DoubleAttackCard("Battle Fury", 0),
+                new HealCard("Life Blessing", 1, 10),
+                new BlockCard("Guardian Shield", 1, 18)
+        ));
+    
+        Collections.shuffle(pool, random);
+    
         return List.of(
-            new AttackCard("Crushing Blow", 2, 20),
-            new WeakAttackCard(),
-            new HealCard("Divine Healing", 2, 15),
-            new AreaAttackCard("Meteor Strike", 3, 25),
-            new BlockCard("Iron Wall", 2, 35),
-            new PoisonCard("Deadly Venom", 2, 8, 4),
-            new DoubleAttackCard("Battle Fury", 0),
-            new AttackCard("Assassinate", 3, 40)
+                new AttackCard("Crushing Blow", 2, 20),
+                new WeakAttackCard(),
+                pool.get(0),
+                pool.get(1)
         );
     }
 

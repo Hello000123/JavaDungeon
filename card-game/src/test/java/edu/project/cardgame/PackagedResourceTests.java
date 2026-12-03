@@ -10,7 +10,8 @@ import javax.sound.sampled.AudioSystem;
 /** Validates the distributable's audio without requiring a speaker or sound device. */
 public final class PackagedResourceTests {
     private static final String AUDIO = "edu/project/cardgame/audio/";
-    private static final List<String> TRACKS = List.of("title.wav", "battle.wav", "boss.wav");
+    private static final List<String> TRACKS = List.of(
+            "title.wav", "battle.wav", "boss.wav", "attack.wav", "hurt.wav");
 
     private PackagedResourceTests() { }
 
