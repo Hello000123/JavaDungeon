@@ -27,8 +27,9 @@ PRs, submit a formal GitHub approval, run the game's tests, or modify code.
 Adding the secret alone does not trigger a review. Missing/invalid keys, exhausted
 quota, network errors, malformed output, and incomplete responses never pass.
 The account needs API credit; each routine review sends code to DeepSeek and may
-incur usage charges. There is one model request per run, with no automatic retries
-or automatic fix loops. Cancellation leaves any unfinished check non-passing.
+incur usage charges. Small reviews use one model request; larger reviews use up to
+12 detail requests plus one synthesis request. There are no automatic retries or
+automatic fix loops. Cancellation leaves any unfinished check non-passing.
 
 ## Outcomes
 
@@ -45,7 +46,7 @@ run-history implementation, `GameController`, `BattleController`, `RoomFactory`,
 course requirements, and deletion/replacement of existing test code. This is a
 conservative policy: even a small edit in these areas may need a human. The model
 can also escalate major gameplay changes, uncertain behavior, or missing context.
-Binary assets, linked/executable files, oversized changes, and branches behind
+Unsupported binary assets, linked/executable files, oversized changes, and branches behind
 `main` are not automatically approved.
 
 For a legitimate exception or a false positive, a different human with write,
@@ -70,19 +71,61 @@ to `main` cannot leave an old passing review sufficient for merging.
 
 ## Review input and limits
 
-The model receives the full PR diff, all current Java production/test sources,
-changed supported text files, deleted-file contents, and the base branch's README,
-detailed game rules, and course requirements. PR descriptions/comments are not
-used as instructions. Repository content is explicitly treated as untrusted data.
-Credentials are only HTTP authorization headers, never model input.
+The review covers the full text diff, all current Java production/test sources,
+changed supported text files (`.java`, `.md`, `.txt`, `.svg`), deleted-file contents,
+and the base branch's README, detailed game rules, and course requirements. SVG
+diagrams are reviewed as source text, not rendered or executed. PR descriptions/
+comments are not used as instructions. Repository content is explicitly treated
+as untrusted data. Credentials are only HTTP authorization headers, never model input.
 
-Limits are 60 changed files, 100 KB per file, 100 KB of diff, and 600 KB of complete
-serialized context. Oversized context is escalated, not silently truncated. Model
-output must be complete JSON, name every changed file exactly once, use valid
-file/line locations, and have a verdict consistent with its findings. These checks
-validate the response format; they cannot prove that the model understood every
-line or found every bug. Prompt injection and inaccurate model judgments remain
-reasons to retain human review for consequential changes.
+### Automatic batching: one PR, one check
+
+Small reviews still use a single request. If the diff exceeds 100 KB, a current
+text file exceeds 100 KB, or the serialized input exceeds 600 KB, the reviewer
+automatically divides the work into numbered sections. No branches or replacement
+PRs are created, and authors do not have to split ordinary large PRs manually.
+
+Sections preserve every text character, including long/minified lines and Unicode,
+with original character offsets and starting line numbers. The planner groups
+about 160 KB of sections per batch and adds up to 120 KB of related context,
+favoring the same file, game rules, referenced classes and the same package. All
+source context is also assigned to mandatory sections across the batches, so
+unselected supplemental context is not silently dropped from the overall review.
+Every request remains below 600 KB of serialized input. The complete plan and
+request budgets are checked before any model call.
+
+Each response must acknowledge every assigned section ID and file exactly once.
+After multiple batches, a final request reconciles their reports for cross-file
+issues. The code combines findings conservatively: a later pass cannot erase an
+earlier blocking finding or request for human review. A failed request, missing
+section, malformed/truncated answer, or failed synthesis never produces approval.
+One `AI review` check reports the batch/section counts and combined findings.
+
+Batching reduces context pressure; it does not guarantee the AI understands every
+dependency. The final synthesis sees batch reports, not all source at once. Material
+uncertainty still needs human review. Larger reviews cost more API calls and may
+take longer; the workflow allows 45 minutes for the bounded sequence.
+
+Game WAV files under `card-game/src/main/java/edu/project/cardgame/audio/` or
+`card-game/src/main/resources/edu/project/cardgame/audio/` have a separate **32 MiB
+per-file limit** (33,554,432 bytes). The reviewer sends their paths, change status,
+old/new byte sizes and Git blob IDs to the model, including deleted audio. It does
+not send audio bytes or pretend to listen to them. The AI checks references and
+integration using the Java source; the separate packaged-resource CI tests check
+required WAV readability in supported builds. Audio quality still needs listening.
+Only regular, non-executable WAV files in these directories qualify. Other binary
+types still require human review. Audio changes count toward the 300-file limit,
+and the model must include every audio path in its review coverage.
+
+Safety caps remain: 300 changed files, 2 MB per text file, 8 MB of serialized
+snapshot input, and 12 detail batches (plus synthesis). These prevent runaway
+memory use, API spending and execution time. A PR beyond those caps needs manual
+review; it is never partially approved. MB/KB here use decimal bytes; the WAV
+limit uses MiB. Model output must be complete JSON, acknowledge all assigned
+coverage, use valid file/line locations, and have a verdict consistent with its
+findings. These checks validate the response format; they cannot prove that the
+model understood every line or found every bug. Prompt injection and inaccurate
+model judgments remain reasons to retain human review for consequential changes.
 
 ## Trust boundary and maintenance
 
@@ -113,6 +156,9 @@ python -I -m unittest discover -s .github/ai-review -p 'test_*.py' -v
 They are included in the required `Java build and tests` aggregate. They test
 response validation, coverage declarations, protected paths, overrides, stale
 commits, missing credentials, failure handling, and real Git snapshot collection.
+Batching tests also cover lossless Unicode/minified text sections, large SVG diffs,
+exact section coverage, request budgets, failed later requests/synthesis, and
+preservation of blocking findings and human-review reasons across batches.
 
 References: [DeepSeek JSON output](https://api-docs.deepseek.com/guides/json_mode/),
 [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/),

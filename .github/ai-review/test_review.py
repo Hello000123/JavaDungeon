@@ -13,6 +13,7 @@ spec.loader.exec_module(review)
 
 HEAD, BASE = "a" * 40, "b" * 40
 PATH = "card-game/src/main/java/Example.java"
+AUDIO = review.CORE + "audio/battle.wav"
 
 
 def result(verdict="pass"):
@@ -288,6 +289,155 @@ class TriggerTests(unittest.TestCase):
             review.review_targets("pull_request_target", {}, None, "12")
 
 
+class BatchingTests(unittest.TestCase):
+    def snapshot(self):
+        # A source file and its diff both exceed the old per-file/diff limits.
+        text = "class Example {\n" + "  int field; // context\n" * 6000 + "}\n"
+        diff = "diff --git a/Example.java b/Example.java\n@@ -1 +1,6002 @@\n" + "+" + text.replace("\n", "\n+")
+        changes = [{"path": PATH, "status": "M", "deletions": 1},
+                   {"path": AUDIO, "status": "A", "deletions": 0}]
+        return {"risks": [], "changes": changes, "line_counts": {PATH: 6002, AUDIO: 1},
+                "file_diffs": {PATH: diff}, "data": {"base_sha": BASE, "head_sha": HEAD,
+                "changes": changes, "diff": diff, "current_files": {PATH: text},
+                "deleted_files": {}, "base_game_rules": {"README.md": "Game rules\n"},
+                "audio_assets": {AUDIO: {"old": None, "new": {"git_blob": HEAD, "size_bytes": 6_000_000}}}}}
+
+    def answer(self, url, key, payload, **kwargs):
+        data = json.loads(payload["messages"][1]["content"])
+        value = result()
+        value["reviewed_files"] = data["review_paths"]
+        value["reviewed_sections"] = [s["id"] for s in data["sections"]]
+        return response(value)
+
+    def test_unicode_minified_and_empty_sections_reconstruct_exactly(self):
+        for text in ("", "😀中文\t\"\\" * 12000, "a\n" * 40000):
+            with self.subTest(length=len(text)):
+                sections = list(review.text_sections("current_file", PATH, text))
+                self.assertEqual("".join(s["text"] for s in sections), text)
+                end = 0
+                for section in sections:
+                    self.assertEqual(section["start_char"], end)
+                    self.assertEqual(section["first_line"], 1 + text[:end].count("\n"))
+                    self.assertLessEqual(review.json_bytes(section["text"]), review.SECTION_BYTES)
+                    end = section["end_char"]
+                self.assertEqual(end, len(text))
+
+    def test_plan_covers_source_diff_rules_deleted_audio_and_all_ids_once(self):
+        snapshot = self.snapshot()
+        snapshot["data"]["deleted_files"] = {"old.txt": "old\n" * 20000}
+        snapshot["changes"].append({"path": "old.txt", "status": "D", "deletions": 20000})
+        batches = review.plan_batches(snapshot)
+        sections = [s for b in batches for s in b["sections"]]
+        ids = [s["id"] for s in sections]
+        self.assertEqual(len(ids), len(set(ids)))
+        for kind, files in (("diff", snapshot["file_diffs"]),
+                            ("current_file", snapshot["data"]["current_files"]),
+                            ("base_rule", snapshot["data"]["base_game_rules"]),
+                            ("deleted_file", snapshot["data"]["deleted_files"])):
+            for path, content in files.items():
+                actual = ''.join(s["text"] for s in sections if s["kind"] == kind and s["path"] == path)
+                self.assertEqual(actual, content)
+        self.assertEqual(sum(s["kind"] == "audio_metadata" for s in sections), 1)
+        self.assertEqual(set().union(*(set(b["review_paths"]) for b in batches)), {PATH, AUDIO, "old.txt"})
+        self.assertTrue(all(review.json_bytes(b) <= review.MAX_CONTEXT_BYTES for b in batches))
+
+    def test_split_diff_preserves_source_counters_inside_hunks_and_long_lines(self):
+        diff = "@@ -10,2 +20,3 @@\n-old\n+new\n same\n+" + "x" * 80_000 + "\n"
+        positions = review.diff_locations(diff)
+        self.assertEqual(positions[1][0], {"old_line": 10, "new_line": 20, "patch_line_prefix": "-"})
+        self.assertEqual(positions[2][0], {"old_line": 11, "new_line": 20, "patch_line_prefix": "+"})
+        self.assertEqual(positions[4][0], {"old_line": 12, "new_line": 22, "patch_line_prefix": "+"})
+        snapshot = self.snapshot()
+        snapshot["file_diffs"][PATH] = diff
+        sections = [s for b in review.plan_batches(snapshot) for s in b["sections"] if s["kind"] == "diff"]
+        continuation = [s for s in sections if s["first_line_char_offset"] > 0]
+        self.assertTrue(continuation)
+        self.assertTrue(all(s["source_location"]["new_line"] == 22 for s in continuation))
+        self.assertTrue(all(s["source_location"]["patch_line_prefix"] == "+" for s in continuation))
+        self.assertEqual(''.join(s["text"] for s in sections), diff)
+
+    def test_all_batches_and_synthesis_publish_one_success(self):
+        snapshot = self.snapshot()
+        count = len(review.plan_batches(snapshot))
+        gh = FakeGitHub()
+        with patch.object(review, "collect_snapshot", return_value=snapshot), \
+                patch.object(review, "http_json", side_effect=self.answer) as http:
+            code = review.run(gh, 12, "key", "https://github.com/example/repo/actions/runs/1")
+        self.assertEqual(code, 0)
+        self.assertEqual(http.call_count, count + 1)
+        self.assertEqual(len(gh.writes), 2)  # One in-progress check, then its completion.
+        self.assertEqual(gh.writes[-1][1]["conclusion"], "success")
+        self.assertIn(f"Completed {count} batches", gh.writes[-1][1]["output"]["summary"])
+
+    def test_missing_duplicate_or_unknown_section_never_passes(self):
+        for fault in ("missing", "duplicate", "unknown"):
+            def answer(*args, **kwargs):
+                resp = self.answer(*args, **kwargs)
+                body = json.loads(resp["choices"][0]["message"]["content"])
+                ids = body["reviewed_sections"]
+                body["reviewed_sections"] = ids[:-1] if fault == "missing" else ids + [ids[0]] if fault == "duplicate" else ["wrong"]
+                return response(body)
+            with self.subTest(fault=fault), patch.object(review, "http_json", side_effect=answer), \
+                    self.assertRaisesRegex(review.ReviewError, "section coverage"):
+                review.ask_deepseek(self.snapshot(), "key")
+
+    def test_failed_later_request_blocks_even_with_human_override(self):
+        count = 0
+        def answer(*args, **kwargs):
+            nonlocal count
+            count += 1
+            if count == 2:
+                raise review.ReviewError("API request failed")
+            return self.answer(*args, **kwargs)
+        gh = FakeGitHub(reviews=[approval()])
+        with patch.object(review, "collect_snapshot", return_value=self.snapshot()), \
+                patch.object(review, "http_json", side_effect=answer):
+            self.assertEqual(review.run(gh, 12, "key", "https://github.com/example/repo/actions/runs/1"), 1)
+        self.assertEqual(gh.writes[-1][1]["conclusion"], "failure")
+
+    def test_synthesis_cannot_erase_blocker_or_human_reason(self):
+        for verdict in ("changes_needed", "human_review_needed"):
+            count = 0
+            def answer(*args, **kwargs):
+                nonlocal count
+                count += 1
+                resp = self.answer(*args, **kwargs)
+                if count == 1:
+                    body = json.loads(resp["choices"][0]["message"]["content"])
+                    body["verdict"] = verdict
+                    if verdict == "changes_needed":
+                        body["findings"] = [finding()]
+                    else:
+                        body["human_review_reasons"] = ["Rule interpretation needs a maintainer."]
+                    return response(body)
+                return resp
+            with self.subTest(verdict=verdict), patch.object(review, "http_json", side_effect=answer):
+                self.assertEqual(review.ask_deepseek(self.snapshot(), "key")["verdict"], verdict)
+
+    def test_synthesis_failure_or_missing_coverage_never_passes(self):
+        for failure in (True, False):
+            def answer(*args, **kwargs):
+                data = json.loads(args[2]["messages"][1]["content"])
+                if data["phase"] == "synthesis":
+                    if failure:
+                        raise review.ReviewError("Synthesis unavailable")
+                    return response()  # No acknowledgement of batch reports.
+                return self.answer(*args, **kwargs)
+            with self.subTest(failure=failure), patch.object(review, "http_json", side_effect=answer), \
+                    self.assertRaises(review.ReviewError):
+                review.ask_deepseek(self.snapshot(), "key")
+
+    def test_batch_budget_preflight_prevents_partial_review(self):
+        with patch.object(review, "MAX_BATCHES", 1), patch.object(review, "http_json") as http, \
+                self.assertRaisesRegex(review.HumanRequired, "batches"):
+            review.ask_deepseek(self.snapshot(), "key")
+        http.assert_not_called()
+        with patch.object(review, "MAX_CONTEXT_BYTES", 10), patch.object(review, "http_json") as http, \
+                self.assertRaises(review.HumanRequired):
+            review.ask_deepseek(self.snapshot(), "key")
+        http.assert_not_called()
+
+
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -340,10 +490,122 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaises(review.HumanRequired):
             self.snapshot()
 
+    def write_audio(self, path=AUDIO, size=150_000):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # Snapshot collection only reads metadata; decoding belongs to resource CI.
+        target.write_bytes(b"RIFF\0WAVE" + b"\xff" * (size - 9))
+
+    def test_large_wav_and_code_reach_model_without_audio_bytes(self):
+        self.write_audio(size=14_515_472)  # Size of the project's title track.
+        self.write(PATH, "class Example { int value = 1; }\n")
+        self.commit()
+        snapshot = self.snapshot()
+        self.assertFalse(snapshot["risks"])
+        asset = snapshot["data"]["audio_assets"][AUDIO]
+        self.assertIsNone(asset["old"])
+        self.assertEqual(asset["new"]["size_bytes"], 14_515_472)
+        self.assertEqual(asset["new"]["git_blob"], self.git("rev-parse", "HEAD:" + AUDIO).decode().strip())
+        self.assertNotIn(AUDIO, snapshot["data"]["current_files"])
+        self.assertNotIn(AUDIO, snapshot["data"]["diff"])
+        self.assertIn("value = 1", snapshot["data"]["diff"])
+        self.assertLess(len(json.dumps(snapshot["data"])), 5000)
+        value = result()
+        value["reviewed_files"] = [PATH, AUDIO]
+        with patch.object(review, "http_json", return_value=response(value)) as http:
+            self.assertEqual(review.ask_deepseek(snapshot, "key")["verdict"], "pass")
+        payload = http.call_args.args[2]
+        self.assertEqual(json.loads(payload["messages"][1]["content"]), snapshot["data"])
+        # A model response omitting the audio path is still rejected.
+        with patch.object(review, "http_json", return_value=response()), self.assertRaises(review.ReviewError):
+            review.ask_deepseek(snapshot, "key")
+
+    def test_modified_audio_has_old_and_new_metadata(self):
+        self.write_audio()
+        self.commit()
+        self.base = self.git("rev-parse", "HEAD").decode().strip()
+        self.write_audio(size=200_000)
+        self.commit()
+        snapshot = self.snapshot()
+        asset = snapshot["data"]["audio_assets"][AUDIO]
+        self.assertEqual(asset["old"]["size_bytes"], 150_000)
+        self.assertEqual(asset["new"]["size_bytes"], 200_000)
+        self.assertNotEqual(asset["old"]["git_blob"], asset["new"]["git_blob"])
+        self.assertEqual(snapshot["data"]["diff"], "")
+        self.assertEqual(snapshot["line_counts"][AUDIO], 1)
+
+    def test_audio_move_to_resources_records_deletion_and_addition(self):
+        self.write_audio()
+        self.commit()
+        self.base = self.git("rev-parse", "HEAD").decode().strip()
+        (self.root / AUDIO).unlink()
+        destination = AUDIO.replace("/main/java/", "/main/resources/")
+        self.write_audio(destination)
+        self.commit()
+        data = self.snapshot()["data"]
+        old, new = data["audio_assets"][AUDIO], data["audio_assets"][destination]
+        self.assertIsNone(old["new"])
+        self.assertIsNone(new["old"])
+        self.assertEqual(old["old"], new["new"])
+        self.assertNotIn(AUDIO, data["deleted_files"])
+        self.assertEqual({c["status"] for c in data["changes"]}, {"A", "D"})
+
+    def test_audio_size_limit_inclusive_and_oversize_fails(self):
+        self.write_audio(size=150_000)
+        self.commit()
+        with patch.object(review, "MAX_AUDIO_BYTES", 150_000):
+            self.assertFalse(self.snapshot()["risks"])
+        with patch.object(review, "MAX_AUDIO_BYTES", 149_999), self.assertRaisesRegex(review.HumanRequired, "Audio exceeds"):
+            self.snapshot()
+
+    def test_deleted_oversized_audio_still_requires_human(self):
+        self.write_audio()
+        self.commit()
+        self.base = self.git("rev-parse", "HEAD").decode().strip()
+        (self.root / AUDIO).unlink()
+        self.commit()
+        with patch.object(review, "MAX_AUDIO_BYTES", 100), self.assertRaisesRegex(review.HumanRequired, "Audio exceeds"):
+            self.snapshot()
+
+    def test_audio_exception_does_not_allow_large_source_or_arbitrary_assets(self):
+        for path in (PATH, "other/battle.wav", review.CORE + "audio/image.png"):
+            with self.subTest(path=path):
+                self.write(path, "x" * (review.MAX_FILE_BYTES + 1))
+                self.commit()
+                with self.assertRaisesRegex(review.HumanRequired, "Changed file exceeds"):
+                    self.snapshot()
+                self.git("reset", "--hard", self.base)
+
+    def test_linked_and_executable_audio_require_human(self):
+        self.write_audio()
+        self.git("add", ".")
+        oid = self.git("rev-parse", ":" + AUDIO).decode().strip()
+        for mode in ("120000", "100755"):
+            with self.subTest(mode=mode):
+                self.git("update-index", "--cacheinfo", mode, oid, AUDIO)
+                self.git("commit", "-qm", "nonregular audio")
+                with self.assertRaisesRegex(review.HumanRequired, "regular, non-executable"):
+                    self.snapshot()
+
+    def test_audio_does_not_bypass_protected_path_policy(self):
+        self.write_audio()
+        self.write(".github/policy.txt", "policy\n")
+        self.commit()
+        self.assertTrue(self.snapshot()["risks"])
+
+    def test_audio_still_counts_toward_file_and_context_limits(self):
+        self.write_audio()
+        self.write(PATH, "class Example { int value; }\n")
+        self.commit()
+        with patch.object(review, "MAX_FILES", 1), self.assertRaisesRegex(review.HumanRequired, "Too many"):
+            self.snapshot()
+        with patch.object(review, "MAX_SNAPSHOT_BYTES", 10), self.assertRaises(review.HumanRequired):
+            self.snapshot()
+
     def test_context_is_not_silently_truncated(self):
         self.write(PATH, "class Example { int value; }\n")
         self.commit()
-        with patch.object(review, "MAX_CONTEXT_BYTES", 10), self.assertRaises(review.HumanRequired):
+        with patch.object(review, "MAX_SNAPSHOT_BYTES", 10), self.assertRaises(review.HumanRequired):
             self.snapshot()
 
     def test_sensitive_file_rename_is_seen_as_protected_deletion(self):
@@ -356,11 +618,22 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue(snapshot["risks"])
         self.assertIn({"path": ".github/policy.txt", "status": "D", "deletions": 1}, snapshot["changes"])
 
-    def test_large_diff_needs_human(self):
-        self.write(PATH, "class Example { int value; }\n")
+    def test_large_svg_diff_is_batched_without_losing_content(self):
+        text = '<svg>\n' + '<text>Diagram label</text>\n' * 6000 + '</svg>\n'
+        svg = "design/diagram.svg"
+        self.write(svg, text)
         self.commit()
-        with patch.object(review, "MAX_DIFF_BYTES", 10), self.assertRaises(review.HumanRequired):
-            self.snapshot()
+        snapshot = self.snapshot()
+        self.assertGreater(len(snapshot["data"]["diff"].encode()), review.MAX_DIFF_BYTES)
+        batches = review.plan_batches(snapshot)
+        self.assertGreater(len(batches), 1)
+        sections = [s for b in batches for s in b["sections"]]
+        self.assertEqual(''.join(s["text"] for s in sections
+                                if s["kind"] == "current_file" and s["path"] == svg),
+                         snapshot["data"]["current_files"][svg])
+        self.assertEqual(''.join(s["text"] for s in sections if s["kind"] == "diff"),
+                         snapshot["data"]["diff"])
+        self.assertTrue(all(review.json_bytes(b) <= review.MAX_CONTEXT_BYTES for b in batches))
 
     def test_behind_base_branch_needs_human(self):
         self.git("checkout", "-qb", "feature")
