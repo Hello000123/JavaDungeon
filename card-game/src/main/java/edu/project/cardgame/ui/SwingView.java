@@ -183,7 +183,6 @@ public final class SwingView implements GameView {
                     + escape(card.getDescription())
                     + "</div></center></html>",
                     art, 2, () -> done.accept(index));
-                });
             
             play.setName("card-" + i);
             play.setToolTipText(card.getDescription());
