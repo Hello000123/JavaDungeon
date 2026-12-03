@@ -25,8 +25,6 @@ public final class CardRewards {
     
     public static List<Card> rareChoices() {
         List<Card> pool = new ArrayList<>(List.of(
-                new AttackCard("Crushing Blow", 2, 20),
-                new WeakAttackCard(),
                 new HealCard("Divine Healing", 2, 15),
                 new AreaAttackCard("Meteor Strike", 3, 25),
                 new BlockCard("Iron Wall", 2, 35),
@@ -38,7 +36,13 @@ public final class CardRewards {
         ));
     
         Collections.shuffle(pool);
-        return List.copyOf(pool.subList(0, 3));
+    
+        return List.of(
+                new AttackCard("Crushing Blow", 2, 20),
+                new WeakAttackCard(),
+                pool.get(0),
+                pool.get(1)
+        );
     }
 
     /** True means selected a card or intentionally skipped; false means quit. */
