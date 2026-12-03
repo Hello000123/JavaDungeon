@@ -64,6 +64,15 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw 'Behavioral tests failed.' }
 }
 
+# Copy background music files into the compiled audio package.
+$audioSource = Join-Path $projectRoot 'src/main/java/edu/project/cardgame/audio'
+$audioDest = Join-Path $classes 'edu/project/cardgame/audio'
+
+if (Test-Path -LiteralPath $audioSource) {
+    New-Item -ItemType Directory -Force -Path $audioDest | Out-Null
+    Copy-Item "$audioSource\*.wav" -Destination $audioDest -Force
+}
+
 $jarPath = Join-Path $buildRoot 'card-game-adventure.jar'
 & $jarTool --create --file $jarPath --main-class edu.project.cardgame.app.Main -C $classes .
 if ($LASTEXITCODE -ne 0) { throw 'JAR packaging failed.' }
