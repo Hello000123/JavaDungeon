@@ -21,6 +21,19 @@ public final class CardRewards {
         return List.copyOf(pool.subList(0, 2));
     }
 
+    public static List<Card> rareChoices() {
+        return List.of(
+            new AttackCard("Crushing Blow", 2, 20),
+            new WeakAttackCard(),
+            new HealCard("Divine Healing", 2, 15),
+            new AreaAttackCard("Meteor Strike", 3, 25),
+            new BlockCard("Iron Wall", 2, 35),
+            new PoisonCard("Deadly Venom", 2, 8, 4),
+            new DoubleAttackCard("Battle Fury", 0),
+            new AttackCard("Assassinate", 3, 40)
+        );
+    }
+
     /** True means selected a card or intentionally skipped; false means quit. */
     public static boolean offer(Player player, GameView view, Random random) {
         List<Card> choices = standardChoices(random);
