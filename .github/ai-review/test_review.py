@@ -341,6 +341,21 @@ class BatchingTests(unittest.TestCase):
         self.assertEqual(set().union(*(set(b["review_paths"]) for b in batches)), {PATH, AUDIO, "old.txt"})
         self.assertTrue(all(review.json_bytes(b) <= review.MAX_CONTEXT_BYTES for b in batches))
 
+    def test_split_diff_preserves_source_counters_inside_hunks_and_long_lines(self):
+        diff = "@@ -10,2 +20,3 @@\n-old\n+new\n same\n+" + "x" * 80_000 + "\n"
+        positions = review.diff_locations(diff)
+        self.assertEqual(positions[1][0], {"old_line": 10, "new_line": 20, "patch_line_prefix": "-"})
+        self.assertEqual(positions[2][0], {"old_line": 11, "new_line": 20, "patch_line_prefix": "+"})
+        self.assertEqual(positions[4][0], {"old_line": 12, "new_line": 22, "patch_line_prefix": "+"})
+        snapshot = self.snapshot()
+        snapshot["file_diffs"][PATH] = diff
+        sections = [s for b in review.plan_batches(snapshot) for s in b["sections"] if s["kind"] == "diff"]
+        continuation = [s for s in sections if s["first_line_char_offset"] > 0]
+        self.assertTrue(continuation)
+        self.assertTrue(all(s["source_location"]["new_line"] == 22 for s in continuation))
+        self.assertTrue(all(s["source_location"]["patch_line_prefix"] == "+" for s in continuation))
+        self.assertEqual(''.join(s["text"] for s in sections), diff)
+
     def test_all_batches_and_synthesis_publish_one_success(self):
         snapshot = self.snapshot()
         count = len(review.plan_batches(snapshot))
