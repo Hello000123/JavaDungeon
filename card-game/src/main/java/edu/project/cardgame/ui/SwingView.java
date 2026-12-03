@@ -186,14 +186,18 @@ public final class SwingView implements GameView {
                     + "font-size:9pt; font-weight:normal; color:#F3EDD9'>"
                     + escape(card.getDescription())
                     + "</div></center></html>",
-                    art, 2, () -> done.accept(index));
+                    art, 2, () -> {
+                        if (!aiming && enoughMp) {
+                            done.accept(index);
+                        }
+                    });
             
             play.setName("card-" + i);
             play.setToolTipText(card.getDescription());
             play.getAccessibleContext().setAccessibleDescription(
                     card.getDescription());
             
-            play.setEnabled(!aiming && enoughMp);
+            play.setEnabled(!aiming);
             
             // Highlight the selected card and grey out other cards.
             play.setOpaque(true);
