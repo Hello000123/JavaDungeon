@@ -16,17 +16,13 @@ public final class CardRewards {
                 new AreaAttackCard("Whirlwind", 1, 5),
                 new AreaAttackCard("Firestorm", 2, 12),
                 new BlockCard("Shield", 1, 10),
-                new BlockCard("Fortress", 2, 25),
-                new AttackCard("Heavy Strike", 2, 15),
-                new HealCard("Recovery", 1, 5),
-                new PoisonCard("Venom", 1, 4, 3),
-                new DoubleAttackCard("Power Surge", 1)
+                new BlockCard("Fortress", 2, 25)
         ));
     
         Collections.shuffle(pool, random);
         return List.copyOf(pool.subList(0, 2));
     }
-
+    
     public static List<Card> rareChoices() {
         List<Card> pool = new ArrayList<>(List.of(
                 new AttackCard("Crushing Blow", 2, 20),
