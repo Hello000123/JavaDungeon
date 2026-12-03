@@ -23,7 +23,7 @@ public final class CardRewards {
         return List.copyOf(pool.subList(0, 2));
     }
     
-    public static List<Card> rareChoices() {
+    public static List<Card> rareChoices(Random random) {
         List<Card> pool = new ArrayList<>(List.of(
                 new HealCard("Divine Healing", 2, 15),
                 new AreaAttackCard("Meteor Strike", 3, 25),
@@ -35,7 +35,7 @@ public final class CardRewards {
                 new BlockCard("Guardian Shield", 1, 18)
         ));
     
-        Collections.shuffle(pool);
+        Collections.shuffle(pool, random);
     
         return List.of(
                 new AttackCard("Crushing Blow", 2, 20),
