@@ -180,6 +180,12 @@ class FakeGitHub:
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_old_ci_event_does_not_create_check_on_new_head(self):
+        gh = FakeGitHub()
+        self.assertEqual(review.run(gh, 12, "key", "https://github.com/example/repo/actions/runs/1",
+                                    expected_head=BASE), 0)
+        self.assertEqual(gh.writes, [])
+
     def run_review(self, gh, value=None, failure=None, risks=None):
         snapshot = {"risks": risks or []}
         with patch.object(review, "collect_snapshot", return_value=snapshot), \
@@ -233,6 +239,53 @@ class IntegrationTests(unittest.TestCase):
         code, output, _ = self.run_review(FakeGitHub(), failure=RuntimeError("private-test-key"))
         self.assertEqual(code, 1)
         self.assertNotIn("private-test-key", json.dumps(output))
+
+
+class TriggerTests(unittest.TestCase):
+    def event(self):
+        return {"repository": {"full_name": "example/repo"}, "workflow_run": {
+            "workflow_id": 99, "head_sha": HEAD, "event": "pull_request", "status": "completed"}}
+
+    def candidate(self, number=12):
+        return {"number": number, "state": "open", "head": {"sha": HEAD},
+                "base": {"ref": "main", "repo": {"full_name": "example/repo"}}}
+
+    def test_resolves_pr_from_github_even_without_payload_pr_list(self):
+        gh = FakeGitHub()
+        gh.call = lambda path: {"id": 99}
+        gh.pages = lambda path: [self.candidate()]
+        self.assertEqual(review.review_targets("workflow_run", self.event(), gh, ""), [(12, HEAD)])
+
+    def test_ignores_closed_stale_wrong_base_and_other_repository(self):
+        candidates = [self.candidate(n) for n in range(4)]
+        candidates[0]["state"] = "closed"
+        candidates[1]["head"]["sha"] = BASE
+        candidates[2]["base"]["ref"] = "release"
+        candidates[3]["base"]["repo"]["full_name"] = "attacker/repo"
+        gh = FakeGitHub()
+        gh.call = lambda path: {"id": 99}
+        gh.pages = lambda path: candidates
+        self.assertEqual(review.review_targets("workflow_run", self.event(), gh, ""), [])
+
+    def test_rejects_wrong_workflow(self):
+        gh = FakeGitHub()
+        gh.call = lambda path: {"id": 100}
+        with self.assertRaises(review.ReviewError):
+            review.review_targets("workflow_run", self.event(), gh, "")
+
+    def test_ignores_main_push_and_unfinished_runs(self):
+        for field, value in (("event", "push"), ("status", "in_progress")):
+            event = self.event()
+            event["workflow_run"][field] = value
+            self.assertEqual(review.review_targets("workflow_run", event, FakeGitHub(), ""), [])
+
+    def test_dispatch_validates_pr_number_and_old_trigger_is_rejected(self):
+        self.assertEqual(review.review_targets("workflow_dispatch", {}, None, "12"), [(12, None)])
+        for number in ("", "0", "12; echo secret", "-1"):
+            with self.assertRaises(review.ReviewError):
+                review.review_targets("workflow_dispatch", {}, None, number)
+        with self.assertRaises(review.ReviewError):
+            review.review_targets("pull_request_target", {}, None, "12")
 
 
 class SnapshotTests(unittest.TestCase):
