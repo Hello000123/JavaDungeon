@@ -3,6 +3,7 @@ name: Java CI
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -44,6 +45,9 @@ jobs:
       - name: Packaged JAR launch tests
         working-directory: card-game
         run: java -ea -cp build/test-classes edu.project.cardgame.PackagedJarSmoke build/card-game-adventure.jar
+      - name: Packaged audio resource tests
+        working-directory: card-game
+        run: java -ea -cp build/test-classes edu.project.cardgame.PackagedResourceTests build/card-game-adventure.jar src/main
       - name: Swing navigation smoke tests
         working-directory: card-game
         run: xvfb-run -a java -ea -cp build/card-game-adventure.jar:build/test-classes edu.project.cardgame.SwingSmoke
@@ -70,6 +74,34 @@ jobs:
         run: |
           & "$env:JAVA_HOME/bin/java.exe" -ea -cp build/test-classes edu.project.cardgame.PackagedJarSmoke build/card-game-adventure.jar
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Packaged audio resource tests
+        working-directory: card-game
+        shell: powershell
+        run: |
+          & "$env:JAVA_HOME/bin/java.exe" -ea -cp build/test-classes edu.project.cardgame.PackagedResourceTests build/card-game-adventure.jar src/main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  maven-tests:
+    name: Maven build and packaged resources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build Maven distributable
+        working-directory: card-game
+        run: mvn --batch-mode --no-transfer-progress package
+      - name: Validate packaged resources
+        working-directory: card-game
+        run: java -ea -cp target/test-classes edu.project.cardgame.PackagedResourceTests target/card-game-adventure.jar src/main
+      - name: Behavioral regression tests
+        working-directory: card-game
+        run: java -ea -cp target/card-game-adventure.jar:target/test-classes edu.project.cardgame.BattleTests
 
   reviewer-tests:
     name: AI reviewer safety tests
@@ -88,7 +120,7 @@ jobs:
   # Keep the existing required check name and include every test job in its result.
   build-test:
     name: Java build and tests
-    needs: [linux-tests, windows-tests, reviewer-tests]
+    needs: [linux-tests, windows-tests, maven-tests, reviewer-tests]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -98,7 +130,9 @@ jobs:
           LINUX_RESULT: ${{ needs.linux-tests.result }}
           WINDOWS_RESULT: ${{ needs.windows-tests.result }}
           REVIEWER_RESULT: ${{ needs.reviewer-tests.result }}
+          MAVEN_RESULT: ${{ needs.maven-tests.result }}
         run: |
           test "$LINUX_RESULT" = success
           test "$WINDOWS_RESULT" = success
           test "$REVIEWER_RESULT" = success
+          test "$MAVEN_RESULT" = success

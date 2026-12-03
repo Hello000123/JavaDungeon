@@ -12,7 +12,8 @@ PRs, submit a formal GitHub approval, run the game's tests, or modify code.
    Paste the DeepSeek API key in **Secret**, not in a file, PR, or chat.
 2. Merge the reviewed implementation into `main`. The privileged workflow always
    uses the trusted default-branch code; it cannot review its own installation PR.
-3. Open/update a PR, or select **Actions → DeepSeek PR review → Run workflow**,
+3. Open/update a PR: review starts after its **Java CI** run completes. Or select
+   **Actions → DeepSeek PR review → Run workflow**,
    use branch **main**, and enter the open PR number. This also reruns review after
    adding the secret or after a maintainer approves a human-review case.
 4. During the pilot, keep existing human approvals and the required
@@ -85,8 +86,13 @@ reasons to retain human review for consequential changes.
 
 ## Trust boundary and maintenance
 
-`pull_request_target` runs the default-branch workflow. Checkout has credentials
-disabled. The reviewer fetches PR Git objects and reads blobs/diffs; it never
+`workflow_run` runs the default-branch workflow after Java CI completes. This avoids
+GitHub's default restriction on `pull_request_target` without disabling that policy.
+The triggering workflow ID and commit are checked, and the PR is resolved from
+GitHub's commit metadata (including when a fork's event contains no PR list).
+An outdated CI event cannot create a passing review for a newer commit.
+No artifacts or caches from the untrusted CI run are downloaded or executed.
+Checkout has credentials disabled. The reviewer fetches PR Git objects and reads blobs/diffs; it never
 checks out or executes PR code, installs its dependencies, or gives the model
 tools. The review token has read access to contents/PRs and write access to checks;
 it has no contents-write permission. The separate ordinary Java CI runs code
@@ -110,5 +116,5 @@ commits, missing credentials, failure handling, and real Git snapshot collection
 
 References: [DeepSeek JSON output](https://api-docs.deepseek.com/guides/json_mode/),
 [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/),
-[GitHub pull_request_target](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_target),
+[GitHub workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run),
 [GitHub check runs](https://docs.github.com/en/rest/checks/runs).

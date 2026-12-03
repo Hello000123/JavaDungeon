@@ -304,11 +304,14 @@ def same_revision(original, current):
             and original["base"]["sha"] == current["base"]["sha"])
 
 
-def run(gh, number, key, details_url, summary_path=None):
+def run(gh, number, key, details_url, summary_path=None, expected_head=None):
     pr = gh.call(f"/pulls/{number}")
     if pr["state"] != "open" or pr["base"]["ref"] != "main":
         raise ReviewError("Only open PRs targeting main are supported.")
     head, base = pr["head"]["sha"], pr["base"]["sha"]
+    if expected_head is not None and head != expected_head:
+        print("PR advanced past the triggering CI run; waiting for its current run.")
+        return 0  # No passing check is created for the new head.
     check = gh.call("/check-runs", {"name": CHECK_NAME, "head_sha": head,
         "status": "in_progress", "details_url": details_url,
         "output": {"title": "Review running", "summary": "Reviewing the exact PR commit; no approval yet."}})
@@ -350,18 +353,46 @@ def run(gh, number, key, details_url, summary_path=None):
     return 0 if conclusion == "success" else 1
 
 
-def main():
-    number = os.environ.get("PR_NUMBER", "")
-    if not re.fullmatch(r"[1-9][0-9]*", number):
-        raise ReviewError("PR_NUMBER must be a positive integer.")
-    if os.environ.get("GITHUB_EVENT_NAME") not in {"pull_request_target", "workflow_dispatch"}:
+def review_targets(event_name, event, gh, number):
+    if event_name == "workflow_dispatch":
+        if not re.fullmatch(r"[1-9][0-9]*", number):
+            raise ReviewError("PR_NUMBER must be a positive integer.")
+        return [(int(number), None)]
+    if event_name != "workflow_run":
         raise ReviewError("Unsupported event; run only from the trusted workflow.")
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and os.environ.get("GITHUB_REF") != "refs/heads/main":
-        raise ReviewError("Manual reviews must run from main.")
+    ci = event["workflow_run"]
+    if ci["event"] != "pull_request" or ci["status"] != "completed":
+        return []
+    workflow = gh.call("/actions/workflows/java-ci.yml")
+    if ci["workflow_id"] != workflow["id"]:
+        raise ReviewError("Unexpected triggering workflow; no review was started.")
+    sha = ci["head_sha"]
+    if not SHA.fullmatch(sha):
+        raise ReviewError("Invalid triggering commit identifier.")
+    # Resolve PRs via GitHub metadata, never an artifact supplied by PR code.
+    # This also works when workflow_run.pull_requests is empty (e.g. forks).
+    candidates = gh.pages(f"/commits/{sha}/pulls")
+    return [(p["number"], sha) for p in candidates
+            if p["state"] == "open" and p["base"]["ref"] == "main"
+            and p["base"]["repo"]["full_name"] == event["repository"]["full_name"]
+            and p["head"]["sha"] == sha]
+
+
+def main():
+    if os.environ.get("GITHUB_REF") != "refs/heads/main":
+        raise ReviewError("Reviews must run from the trusted main branch.")
     repo = os.environ["GITHUB_REPOSITORY"]
     gh = GitHub(repo, os.environ["GH_TOKEN"])
     url = f"https://github.com/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-    return run(gh, int(number), os.environ.get("DEEPSEEK_API_KEY", ""), url, os.environ.get("GITHUB_STEP_SUMMARY"))
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    targets = review_targets(os.environ["GITHUB_EVENT_NAME"], event, gh, os.environ.get("PR_NUMBER", ""))
+    status = 0
+    for number, expected_head in targets:
+        status |= run(gh, number, os.environ.get("DEEPSEEK_API_KEY", ""), url,
+                      os.environ.get("GITHUB_STEP_SUMMARY"), expected_head)
+    if not targets:
+        print("No current open PR matches this CI run; no AI approval was created.")
+    return status
 
 
 if __name__ == "__main__":
