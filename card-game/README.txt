@@ -60,7 +60,7 @@ If script policy prevents that command, use a one-process invocation:
 
 The script uses JAVA_HOME when it names a JDK, otherwise the JDK selected by
 java on PATH. It clears generated class directories, compiles for Java 21 with
-all compiler warnings treated as errors, runs all 65 behavioral tests, and
+all compiler warnings treated as errors, runs all behavioral regression tests, and
 creates build/card-game-adventure.jar. No third-party downloads are required.
 Other packaged JARs are preserved. Close the adventure JAR before rebuilding it
 on Windows. Use -SkipTests only if deliberately skipping validation.
