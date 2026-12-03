@@ -8,7 +8,7 @@ public final class AudioManager {
     private static Clip music;
     private static String currentTrack;
     private static final float VOLUME = -12.0f;
-    private static final float SFX_VOLUME = -6.0f;
+    private static final float SFX_VOLUME = 0.0f;
 
     private AudioManager() { }
 
@@ -59,6 +59,7 @@ public final class AudioManager {
                         clip.close();
                     }
                 });
+                clip.setFramePosition(0);
                 clip.start();
             }
         } catch (Exception e) {

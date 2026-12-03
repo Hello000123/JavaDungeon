@@ -200,11 +200,16 @@ public final class BattleController {
             int oldHp = player.getHp();
             int oldBlock = player.getBlock();
             enemy.takeTurn(player); // Dynamic dispatch: Goblin and Guard differ.
-            if (player.getHp() < oldHp) {
-                view.onPlayerHurt();
-            }
+            int hpLost = Math.max(0, oldHp - player.getHp());
+            int blockLost = Math.max(0, oldBlock - player.getBlock());
+            boolean attacked = hpLost > 0 || blockLost > 0
+                    || intent.toLowerCase().contains("attack");
             view.showMessage(enemy.getName() + ": " + intent + ". Player HP " + oldHp
                     + " -> " + player.getHp() + ", block " + oldBlock + " -> " + player.getBlock() + ".");
+            if (attacked) {
+                view.onPlayerHurt();
+            }
+            view.showEnemyAction(player, getEnemies(), enemy, intent, hpLost, blockLost, attacked);
             enemy.onTurnEnd();
         }
     }

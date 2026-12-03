@@ -22,6 +22,8 @@ public interface GameView {
 
     default void onPlayerAttack() { }
     default void onPlayerHurt() { }
+    default void showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                 int hpLost, int blockLost, boolean attacked) { }
 
     /** Return a zero-based hand index, END_TURN, or QUIT. */
     int chooseCard(List<Card> hand);

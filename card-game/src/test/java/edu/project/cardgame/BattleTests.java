@@ -382,24 +382,34 @@ public final class BattleTests {
     private static void combatSoundCallbacks() {
         Player p = player(List.of(new BlockCard("Defend", 1, 5), new AttackCard("Strike", 1, 6)));
         Goblin goblin = new Goblin("Goblin", 20, 4);
+        Guard guard = new Guard("Guard", 24, 7);
         int[] attacks = {0};
         int[] hurts = {0};
+        List<String> animated = new ArrayList<>();
         int[] step = {0};
         TestView view = new TestView() {
             @Override public void onPlayerAttack() { attacks[0]++; }
             @Override public void onPlayerHurt() { hurts[0]++; }
+            @Override public void showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                  int hpLost, int blockLost, boolean attacked) {
+                animated.add(actor.getName() + ":" + attacked + ":" + hpLost + ":" + blockLost);
+            }
         };
         view.choose = hand -> switch (step[0]++) {
-            case 0 -> indexOf(hand, "Defend"); // Defense should not trigger attack SFX; blocks Goblin's 4 dmg (no hurt SFX)
-            case 1 -> GameView.END_TURN;
+            case 0 -> indexOf(hand, "Defend"); // Defense should not trigger attack SFX
+            case 1 -> GameView.END_TURN;       // Goblin attacks into 5 block (attacked=true, blockLost=4); Guard gains block (attacked=false)
             case 2 -> indexOf(hand, "Strike"); // Attack triggers attack SFX
-            case 3 -> GameView.END_TURN;       // Block (1) + 4 dmg -> player takes 3 HP dmg (triggers hurt SFX)
+            case 3 -> GameView.END_TURN;       // Goblin hits HP (hpLost=3, blockLost=1); Guard attacks HP (hpLost=7)
             default -> GameView.QUIT;
         };
-        BattleResult result = new BattleController(p, List.of(goblin), view).run();
+        BattleResult result = new BattleController(p, List.of(goblin, guard), view).run();
         check(result == BattleResult.PLAYER_QUIT, "Test run ended by quit");
         check(attacks[0] == 1, "Attack callback fires once for Strike and not for Defend");
-        check(hurts[0] == 1, "Hurt callback fires only when player loses HP");
+        check(hurts[0] == 3, "Hurt callback fires on every enemy attack against the player");
+        check(animated.equals(List.of(
+                "Goblin:true:0:4", "Guard:false:0:0",
+                "Goblin:true:3:1", "Guard:true:7:0")),
+                "Enemies animate one by one in order with exact damage/block deltas: " + animated);
     }
 
     private static int indexOf(List<Card> hand, String name) {

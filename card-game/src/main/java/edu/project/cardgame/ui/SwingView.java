@@ -40,10 +40,12 @@ public final class SwingView implements GameView {
     private static final Color HEAL_BORDER = new Color(0x5ec496);
     private static final Color SKILL_BG = new Color(0x34294a);
     private static final Color SKILL_BORDER = new Color(0x9e84d6);
-    private static final Color DISABLED_MP_BG = new Color(0x2e1f23);
-    private static final Color DISABLED_MP_BORDER = new Color(0x6e3a3e);
-    private static final Color INACTIVE_BG = new Color(0x2b323d);
+    private static final Color DISABLED_BG = new Color(0x474c54);
+    private static final Color DISABLED_BORDER = new Color(0x686f78);
     private static final Color TARGET_BG = new Color(0x3d222b);
+    private static final Color ENEMY_ATTACK_GLOW = new Color(0xff5a5a);
+    private static final Color HURT_FLASH = new Color(0xff3b3b);
+    private static final Color BLOCK_FLASH = new Color(0x4fc3f7);
 
     // This mouse-driven game has no text entry and does not need a native IME context.
     private final JFrame frame = new JFrame("JavaDungeon") {
@@ -52,10 +54,12 @@ public final class SwingView implements GameView {
     };
     private final JPanel root = new JPanel(new BorderLayout(0, 8));
     private CompletableFuture<Integer> pending;
+    private CompletableFuture<Void> activeAnimation;
+    private Timer activeTimer;
     private boolean closed;
     private final RunHistory history;
 
-    // Game-thread state. The EDT reads it only while the controller waits for input.
+    // Game-thread state. The EDT reads it only while the controller waits for input or animation.
     private Player player;
     private List<Enemy> enemies = List.of();
     private List<Card> hand = List.of();
@@ -74,6 +78,8 @@ public final class SwingView implements GameView {
             @Override public void windowClosed(WindowEvent event) {
                 AudioManager.stopMusic();
                 closed = true;
+                if (activeTimer != null) { activeTimer.stop(); activeTimer = null; }
+                if (activeAnimation != null) { activeAnimation.complete(null); }
                 if (pending != null) { pending.complete(QUIT); }
             }
         });
@@ -117,13 +123,6 @@ public final class SwingView implements GameView {
                 action.run();
             }
         });
-    }
-
-    private void bindDigitShortcut(int index, Runnable action) {
-        if (index < 0 || index > 8) { return; }
-        String key = "digit-" + index;
-        bindShortcut(KeyEvent.VK_1 + index, key, action);
-        bindShortcut(KeyEvent.VK_NUMPAD1 + index, key + "-num", action);
     }
 
     // Display the title screen before starting the game.
@@ -225,7 +224,135 @@ public final class SwingView implements GameView {
     }
 
     @Override public void onPlayerHurt() {
-        AudioManager.playHurt();
+        // Sound is played in sync with the impact frame inside showEnemyAction.
+    }
+
+    /** Animate each enemy's action one by one; blocks the game thread until finished. */
+    @Override public void showEnemyAction(Player current, List<Enemy> encounter, Enemy actor, String intent,
+                                          int hpLost, int blockLost, boolean attacked) {
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        int postHp = current.getHp();
+        int maxHp = current.getMaxHp();
+        int preHp = Math.min(maxHp, postHp + hpLost);
+        int postBlock = current.getBlock();
+        int preBlock = postBlock + blockLost;
+        int mp = current.getMp();
+        int maxMp = current.getMaxMp();
+        List<Enemy> snapshot = List.copyOf(encounter);
+
+        SwingUtilities.invokeLater(() -> {
+            if (closed) { done.complete(null); return; }
+            player = current;
+            enemies = snapshot;
+            pending = null;
+            activeAnimation = done;
+            clearShortcuts();
+
+            AnimatedHero heroPanel = new AnimatedHero();
+            JPanel stage = sceneWithHero("Enemy turn — " + actor.getName() + ": " + intent, heroPanel, false);
+
+            JPanel row = transparent(new GridLayout(1, 0, 12, 0));
+            AnimatedEnemyTile[] actorHolder = new AnimatedEnemyTile[1];
+            for (Enemy enemy : snapshot) {
+                if (!enemy.isAlive()) { continue; }
+                boolean isActor = enemy == actor;
+                JPanel tile = enemyTile(enemy, -1, null, isActor, isActor && attacked);
+                AnimatedEnemyTile wrapper = new AnimatedEnemyTile(tile);
+                if (isActor) { actorHolder[0] = wrapper; }
+                row.add(wrapper);
+            }
+            stage.add(row, BorderLayout.CENTER);
+
+            // Disable all cards and end-turn button in gray so the player waits until the animation finishes.
+            JPanel lockedCards = buildLockedCards();
+            JButton waiting = button("Enemy turn...", null, 1, () -> { });
+            waiting.setName("enemy-turn");
+            waiting.setEnabled(false);
+            waiting.setPreferredSize(new Dimension(112, 120));
+            styleDisabledButton(waiting, 8, 10);
+
+            JLabel hpStat = stat(PixelArt.HEART, "HP " + preHp + "/" + maxHp);
+            JLabel mpStat = stat(PixelArt.GEM, "MP " + mp + "/" + maxMp);
+            JLabel blockStat = stat(PixelArt.SHIELD, "Block " + preBlock);
+            footerWithStats(hpStat, mpStat, blockStat, lockedCards, waiting);
+
+            root.revalidate();
+            root.repaint();
+
+            String callout;
+            Color calloutColor;
+            if (attacked) {
+                if (hpLost > 0 && blockLost > 0) {
+                    callout = "-" + hpLost + " HP  (Blocked " + blockLost + ")";
+                    calloutColor = HURT_FLASH;
+                } else if (hpLost > 0) {
+                    callout = "-" + hpLost + " HP!";
+                    calloutColor = HURT_FLASH;
+                } else if (blockLost > 0) {
+                    callout = "BLOCKED (-" + blockLost + ")";
+                    calloutColor = BLOCK_FLASH;
+                } else {
+                    callout = "ATTACKED!";
+                    calloutColor = GOLD;
+                }
+            } else {
+                callout = actor.getName() + ": " + intent;
+                calloutColor = GOLD;
+            }
+
+            final int totalFrames = 24; // 24 * 25ms = 600ms per enemy
+            final int impactFrame = 8;
+            int[] frameIndex = {0};
+            Timer timer = new Timer(25, null);
+            activeTimer = timer;
+            timer.addActionListener(e -> {
+                if (closed) {
+                    timer.stop();
+                    activeTimer = null;
+                    done.complete(null);
+                    return;
+                }
+                int f = frameIndex[0]++;
+                if (actorHolder[0] != null) {
+                    int lunge = f < impactFrame
+                            ? (int) Math.round(28.0 * (f + 1) / impactFrame)
+                            : f < 16
+                            ? (int) Math.round(28.0 * (16 - f) / (16.0 - impactFrame))
+                            : 0;
+                    actorHolder[0].setOffsetY(attacked ? lunge : -(lunge / 3));
+                }
+
+                if (f == impactFrame) {
+                    if (attacked) {
+                        AudioManager.playHurt();
+                        Color flashColor = hpLost > 0 ? HURT_FLASH : BLOCK_FLASH;
+                        heroPanel.triggerHit(callout, calloutColor, flashColor);
+                    } else {
+                        heroPanel.showNotice(callout, calloutColor);
+                    }
+                    hpStat.setText("HP " + postHp + "/" + maxHp);
+                    blockStat.setText("Block " + postBlock);
+                } else if (f > impactFrame && f <= 16 && attacked) {
+                    int step = f - impactFrame;
+                    int amplitude = Math.max(0, 11 - step * 2);
+                    int shake = (step % 2 == 0 ? 1 : -1) * amplitude;
+                    float alpha = Math.max(0f, 0.72f * (1.0f - step / 8.0f));
+                    heroPanel.updateHit(shake, alpha);
+                } else if (f > 16 && attacked) {
+                    heroPanel.updateHit(0, 0f);
+                }
+
+                if (f >= totalFrames) {
+                    timer.stop();
+                    activeTimer = null;
+                    activeAnimation = null;
+                    done.complete(null);
+                }
+            });
+            timer.setInitialDelay(0);
+            timer.start();
+        });
+        done.join();
     }
 
     @Override public int chooseCard(List<Card> cards) {
@@ -241,59 +368,15 @@ public final class SwingView implements GameView {
 
     private void battle(List<Enemy> targets, IntConsumer done) {
         boolean aiming = !targets.isEmpty();
-        String targetKeys = targets.size() == 1 ? "press 1" : "1-" + targets.size();
         String headerTitle = aiming
-                ? "Select target for " + hand.get(selectedCard).getName() + " (click enemy, " + targetKeys + ", or Esc)"
-                : "Your turn — click Attack / Defense card (keys 1-" + hand.size() + ", E to end)";
+                ? "Choose a target for " + hand.get(selectedCard).getName()
+                : "Your turn";
         JPanel stage = scene(headerTitle);
         JPanel row = transparent(new GridLayout(1, 0, 12, 0));
         for (Enemy enemy : enemies) {
             if (!enemy.isAlive()) { continue; }
-            JPanel tile = transparent(new BorderLayout(0, 3));
-            JLabel intent = label("<html><center>" + escape(enemy.getIntent()) + "</center></html>", 13, GOLD);
-            tile.add(intent, BorderLayout.NORTH);
             int target = targets.indexOf(enemy);
-            PixelArt sprite = enemy instanceof Hydra ? PixelArt.HYDRA : enemy instanceof Slime ? PixelArt.SLIME
-                    : enemy instanceof Guard ? PixelArt.GUARD : PixelArt.GOBLIN;
-            int scale = enemy instanceof Slime && enemy.getMaxHp() == 10 ? 4 : 5;
-            JComponent portrait;
-            if (target >= 0) {
-                String targetLabel = "<html><center><font color='#F3EDD9'>[" + (target + 1) + "] "
-                        + escape(enemy.getName())
-                        + "</font><br><font color='#E8BA75' size='2'>CLICK TO ATTACK</font></center></html>";
-                JButton pick = button(targetLabel, sprite, scale, () -> done.accept(target));
-                pick.setName("target-" + target);
-                int padV = enemy instanceof Hydra ? 2 : 5;
-                int padH = enemy instanceof Hydra ? 8 : 12;
-                styleButton(pick, TARGET_BG, GOLD, 2, padV, padH);
-                bindDigitShortcut(target, () -> done.accept(target));
-                portrait = pick;
-            } else {
-                JLabel idle = label(enemy.getName(), 15, LIGHT);
-                attachIcon(idle, sprite, scale);
-                portrait = idle;
-            }
-            if (enemy instanceof Hydra hydra) {
-                Icon boss = HydraSprite.icon(hydra.getHeadCount(), 1);
-                if (portrait instanceof JButton pick) { pick.setIcon(boss); }
-                else { ((JLabel) portrait).setIcon(boss); }
-            }
-            tile.add(portrait, BorderLayout.CENTER);
-            String effects = String.join(" / ", enemy.getStatusDescriptions());
-            JPanel vitals = transparent(new BorderLayout(8, 3));
-            JProgressBar hp = new JProgressBar(0, enemy.getMaxHp());
-            hp.setValue(enemy.getHp());
-            hp.setStringPainted(true);
-            hp.setString("HP " + enemy.getHp() + "/" + enemy.getMaxHp());
-            hp.setForeground(new Color(0x83b493));
-            hp.setBackground(PANEL);
-            hp.setBorderPainted(false);
-            vitals.add(hp, BorderLayout.CENTER);
-            vitals.add(label("Block " + enemy.getBlock(), 12, enemy.getBlock() > 0 ? GOLD : MINT), BorderLayout.EAST);
-            if (!effects.isEmpty()) {
-                vitals.add(label("<html><center>" + escape(effects) + "</center></html>", 11, GOLD), BorderLayout.SOUTH);
-            }
-            tile.add(vitals, BorderLayout.SOUTH);
+            JPanel tile = enemyTile(enemy, target, done, false, false);
             JPanel slot = transparent(new GridBagLayout());
             slot.add(tile);
             row.add(slot);
@@ -305,78 +388,147 @@ public final class SwingView implements GameView {
         for (int i = 0; i < hand.size(); i++) {
             int index = i;
             Card card = hand.get(i);
-            boolean isDefense = card instanceof BlockCard;
-            boolean isAttack = card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard;
-            boolean isHeal = card instanceof HealCard;
-            PixelArt art = isDefense ? PixelArt.SHIELD : isAttack ? PixelArt.SWORD
-                    : isHeal ? PixelArt.HEART : PixelArt.MAGIC;
-            String roleTag = isDefense ? "DEFENSE"
-                    : card instanceof AreaAttackCard ? "AOE ATTACK"
-                    : isAttack ? "ATTACK"
-                    : isHeal ? "HEAL" : "SKILL";
-            String roleColor = isDefense ? "#7FD0FA"
-                    : isAttack ? "#FF9494"
-                    : isHeal ? "#7FE3B2" : "#C9B3FF";
-
             boolean enoughMp = card.getCost() <= player.getMp();
             if (enoughMp) { anyPlayable = true; }
             boolean selected = aiming && i == selectedCard;
             boolean inactive = aiming && !selected;
+            boolean disabled = inactive || !enoughMp;
 
-            String mpColor = enoughMp ? "#E8BA75" : "#FF7B7B";
-            String textColor = inactive ? "#9AA5B4" : enoughMp ? "#F3EDD9" : "#BCA3A6";
-            String descColor = inactive ? "#8B95A3" : enoughMp ? "#D8E1EC" : "#9E8487";
-
-            JButton play = button(
-                    "<html><center>"
-                    + "<span style='font-size:8pt; color:" + roleColor + "'>[" + (i + 1) + "] " + roleTag + "</span><br>"
-                    + "<b style='font-size:10pt; color:" + textColor + "'>" + escape(card.getName()) + "</b><br>"
-                    + "<b style='font-size:9pt; color:" + mpColor + "'>" + card.getCost() + " MP</b><br>"
-                    + "<div style='width:90pt; text-align:center; font-size:8pt; font-weight:normal; color:" + descColor + "'>"
-                    + escape(card.getDescription())
-                    + "</div></center></html>",
-                    art, 2, () -> done.accept(index));
-
+            JButton play = buildCardButton(card, disabled, selected, () -> done.accept(index));
             play.setName("card-" + i);
-            play.setToolTipText(card.getName() + " (" + card.getCost() + " MP) - " + card.getDescription());
-            play.getAccessibleContext().setAccessibleDescription(card.getDescription());
             play.setEnabled(!aiming && enoughMp);
-
-            Color baseBg = isDefense ? DEFENSE_BG : isAttack ? ATTACK_BG : isHeal ? HEAL_BG : SKILL_BG;
-            Color baseBorder = isDefense ? DEFENSE_BORDER : isAttack ? ATTACK_BORDER : isHeal ? HEAL_BORDER : SKILL_BORDER;
-
-            if (selected) {
-                styleButton(play, baseBg, GOLD, 3, 6, 6);
-            } else if (inactive) {
-                styleButton(play, INACTIVE_BG, new Color(0x47515E), 1, 6, 6);
-            } else if (!enoughMp) {
-                styleButton(play, DISABLED_MP_BG, DISABLED_MP_BORDER, 1, 6, 6);
-            } else {
-                styleButton(play, baseBg, baseBorder, 2, 6, 6);
-                bindDigitShortcut(index, () -> done.accept(index));
-            }
-
             cards.add(play);
         }
 
-        String actionText = aiming ? "<html><center>Cancel<br><font size='2' color='#E8BA75'>[Esc]</font></center></html>"
-                : "<html><center>End turn<br><font size='2' color='#A9D3B5'>[E]</font></center></html>";
-        JButton action = button(actionText, null, 1, () -> done.accept(END_TURN));
+        JButton action = button(aiming ? "Cancel" : "End turn", null, 1, () -> done.accept(END_TURN));
         action.setName(aiming ? "cancel" : "end-turn");
         action.setPreferredSize(new Dimension(112, 120));
 
         if (aiming) {
             styleButton(action, new Color(0x4A3326), GOLD, 2, 8, 10);
             bindShortcut(KeyEvent.VK_ESCAPE, "cancel-target", () -> done.accept(END_TURN));
-        } else {
-            bindShortcut(KeyEvent.VK_E, "end-turn", () -> done.accept(END_TURN));
-            if (!anyPlayable) {
-                styleButton(action, new Color(0x287D46), new Color(0x65C785), 2, 8, 10);
-                action.setForeground(Color.WHITE);
-            }
+        } else if (!anyPlayable) {
+            styleButton(action, new Color(0x287D46), new Color(0x65C785), 2, 8, 10);
+            action.setForeground(Color.WHITE);
         }
 
         footer(cards, action);
+    }
+
+    private JPanel buildLockedCards() {
+        JPanel cards = transparent(new GridLayout(1, 0, 8, 0));
+        if (hand.isEmpty()) {
+            return cards;
+        }
+        for (int i = 0; i < hand.size(); i++) {
+            JButton locked = buildCardButton(hand.get(i), true, false, () -> { });
+            locked.setName("locked-card-" + i);
+            locked.setEnabled(false);
+            cards.add(locked);
+        }
+        return cards;
+    }
+
+    private JButton buildCardButton(Card card, boolean disabled, boolean selected, Runnable action) {
+        boolean isDefense = card instanceof BlockCard;
+        boolean isAttack = card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard;
+        boolean isHeal = card instanceof HealCard;
+        PixelArt art = isDefense ? PixelArt.SHIELD : isAttack ? PixelArt.SWORD
+                : isHeal ? PixelArt.HEART : PixelArt.MAGIC;
+        String roleTag = isDefense ? "DEFENSE"
+                : card instanceof AreaAttackCard ? "AOE ATTACK"
+                : isAttack ? "ATTACK"
+                : isHeal ? "HEAL" : "SKILL";
+
+        String roleColor = disabled ? "#9AA1AA"
+                : isDefense ? "#7FD0FA"
+                : isAttack ? "#FF9494"
+                : isHeal ? "#7FE3B2" : "#C9B3FF";
+        String mpColor = disabled ? "#9AA1AA" : "#E8BA75";
+        String textColor = disabled ? "#B2B8C2" : "#F3EDD9";
+        String descColor = disabled ? "#9299A3" : "#D8E1EC";
+
+        JButton play = button(
+                "<html><center>"
+                + "<span style='font-size:8pt; color:" + roleColor + "'>" + roleTag + "</span><br>"
+                + "<b style='font-size:10pt; color:" + textColor + "'>" + escape(card.getName()) + "</b><br>"
+                + "<b style='font-size:9pt; color:" + mpColor + "'>" + card.getCost() + " MP</b><br>"
+                + "<div style='width:90pt; text-align:center; font-size:8pt; font-weight:normal; color:" + descColor + "'>"
+                + escape(card.getDescription())
+                + "</div></center></html>",
+                art, 2, action);
+
+        play.setToolTipText(card.getName() + " (" + card.getCost() + " MP) - " + card.getDescription());
+        play.getAccessibleContext().setAccessibleDescription(card.getDescription());
+
+        Color baseBg = isDefense ? DEFENSE_BG : isAttack ? ATTACK_BG : isHeal ? HEAL_BG : SKILL_BG;
+        Color baseBorder = isDefense ? DEFENSE_BORDER : isAttack ? ATTACK_BORDER : isHeal ? HEAL_BORDER : SKILL_BORDER;
+
+        if (selected) {
+            styleButton(play, baseBg, GOLD, 3, 6, 6);
+        } else if (disabled) {
+            styleDisabledButton(play, 6, 6);
+        } else {
+            styleButton(play, baseBg, baseBorder, 2, 6, 6);
+        }
+        return play;
+    }
+
+    private JPanel enemyTile(Enemy enemy, int targetIndex, IntConsumer done, boolean acting, boolean attacking) {
+        JPanel tile = transparent(new BorderLayout(0, 3));
+        Color intentColor = acting && attacking ? ENEMY_ATTACK_GLOW : GOLD;
+        JLabel intent = label("<html><center>" + escape(enemy.getIntent()) + "</center></html>", 13, intentColor);
+        tile.add(intent, BorderLayout.NORTH);
+
+        PixelArt sprite = enemy instanceof Hydra ? PixelArt.HYDRA : enemy instanceof Slime ? PixelArt.SLIME
+                : enemy instanceof Guard ? PixelArt.GUARD : PixelArt.GOBLIN;
+        int scale = enemy instanceof Slime && enemy.getMaxHp() == 10 ? 4 : 5;
+        JComponent portrait;
+        if (targetIndex >= 0 && done != null) {
+            String targetLabel = "<html><center><font color='#F3EDD9'>"
+                    + escape(enemy.getName())
+                    + "</font><br><font color='#E8BA75' size='2'>CLICK TO ATTACK</font></center></html>";
+            JButton pick = button(targetLabel, sprite, scale, () -> done.accept(targetIndex));
+            pick.setName("target-" + targetIndex);
+            int padV = enemy instanceof Hydra ? 2 : 5;
+            int padH = enemy instanceof Hydra ? 8 : 12;
+            styleButton(pick, TARGET_BG, GOLD, 2, padV, padH);
+            portrait = pick;
+        } else {
+            JLabel idle = label(enemy.getName(), 15, acting ? GOLD : LIGHT);
+            attachIcon(idle, sprite, scale);
+            if (acting) {
+                Color glow = attacking ? ENEMY_ATTACK_GLOW : DEFENSE_BORDER;
+                idle.setOpaque(true);
+                idle.setBackground(attacking ? new Color(0x4d1f26) : new Color(0x1f3647));
+                idle.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(glow, 3),
+                        new EmptyBorder(4, 10, 4, 10)));
+            }
+            portrait = idle;
+        }
+        if (enemy instanceof Hydra hydra) {
+            Icon boss = HydraSprite.icon(hydra.getHeadCount(), 1);
+            if (portrait instanceof JButton pick) { pick.setIcon(boss); }
+            else { ((JLabel) portrait).setIcon(boss); }
+        }
+        tile.add(portrait, BorderLayout.CENTER);
+        String effects = String.join(" / ", enemy.getStatusDescriptions());
+        JPanel vitals = transparent(new BorderLayout(8, 3));
+        JProgressBar hp = new JProgressBar(0, enemy.getMaxHp());
+        hp.setValue(enemy.getHp());
+        hp.setStringPainted(true);
+        hp.setString("HP " + enemy.getHp() + "/" + enemy.getMaxHp());
+        hp.setForeground(new Color(0x83b493));
+        hp.setBackground(PANEL);
+        hp.setBorderPainted(false);
+        vitals.add(hp, BorderLayout.CENTER);
+        vitals.add(label("Block " + enemy.getBlock(), 12, enemy.getBlock() > 0 ? GOLD : MINT), BorderLayout.EAST);
+        if (!effects.isEmpty()) {
+            vitals.add(label("<html><center>" + escape(effects) + "</center></html>", 11, GOLD), BorderLayout.SOUTH);
+        }
+        tile.add(vitals, BorderLayout.SOUTH);
+        return tile;
     }
 
     @Override public int chooseOption(String title, List<String> options) {
@@ -391,12 +543,11 @@ public final class SwingView implements GameView {
                 int index = i;
                 String option = options.get(i);
                 OptionStyle style = optionStyle(title, option);
-                String formatted = formatOptionHtml(i, option, style.tagColor, style.tag, textWidthPt);
+                String formatted = formatOptionHtml(option, style.tagColor, style.tag, textWidthPt);
                 JButton pick = button(formatted, style.icon, route ? 5 : 4, () -> done.accept(index));
                 pick.setName("option-" + i);
                 pick.setPreferredSize(new Dimension(10, cardHeight));
                 styleButton(pick, style.bg, style.border, 2, 12, 10);
-                bindDigitShortcut(index, () -> done.accept(index));
                 choices.add(pick);
             }
             JPanel centered = transparent(new GridBagLayout());
@@ -428,7 +579,7 @@ public final class SwingView implements GameView {
             return new OptionStyle(PixelArt.HYDRA, new Color(0x4A1D28), new Color(0xF06A6A), "BOSS", "#FF8585");
         }
         if (option.equals("Not choose")) {
-            return new OptionStyle(PixelArt.MAGIC, INACTIVE_BG, PANEL_BORDER, "SKIP", "#A8B5C4");
+            return new OptionStyle(PixelArt.MAGIC, DISABLED_BG, DISABLED_BORDER, "SKIP", "#C4CBD4");
         }
         if (lower.contains("block")) {
             return new OptionStyle(PixelArt.SHIELD, DEFENSE_BG, DEFENSE_BORDER, "DEFENSE", "#7FD0FA");
@@ -448,9 +599,9 @@ public final class SwingView implements GameView {
         return new OptionStyle(PixelArt.MAGIC, SKILL_BG, SKILL_BORDER, "SKILL", "#C9B3FF");
     }
 
-    private static String formatOptionHtml(int index, String option, String tagColor, String tag, int widthPt) {
+    private static String formatOptionHtml(String option, String tagColor, String tag, int widthPt) {
         int split = option.indexOf(": ");
-        String badge = "<span style='font-size:9pt; color:" + tagColor + "'>[" + (index + 1) + "] " + tag + "</span><br>";
+        String badge = "<span style='font-size:9pt; color:" + tagColor + "'>" + tag + "</span><br>";
         if (split > 0) {
             String head = option.substring(0, split);
             String desc = option.substring(split + 2);
@@ -499,10 +650,16 @@ public final class SwingView implements GameView {
     }
 
     private JPanel scene(String title) {
+        JLabel hero = label("Adventurer", 13, LIGHT);
+        attachIcon(hero, PixelArt.HERO, 4);
+        return sceneWithHero(title, hero, true);
+    }
+
+    private JPanel sceneWithHero(String title, JComponent heroComponent, boolean toolsEnabled) {
         root.removeAll();
         JPanel header = transparent(new BorderLayout(12, 0));
         int titleSize = title.length() > 38 ? 16 : 19;
-        JLabel titleLabel = label(title, titleSize, LIGHT);
+        JLabel titleLabel = label(title, titleSize, toolsEnabled ? LIGHT : GOLD);
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
         header.add(titleLabel, BorderLayout.CENTER);
         JPanel tools = transparent(new FlowLayout(FlowLayout.RIGHT, 10, 0));
@@ -511,6 +668,7 @@ public final class SwingView implements GameView {
             JButton historyButton = button("History", null, 1, this::showHistory);
             historyButton.setName("history");
             historyButton.setMnemonic('H');
+            historyButton.setEnabled(toolsEnabled);
             historyButton.getAccessibleContext().setAccessibleDescription("View completed runs; return to the same game prompt.");
             tools.add(historyButton);
         }
@@ -520,15 +678,13 @@ public final class SwingView implements GameView {
             }
         });
         deck.setName("view-deck");
-        deck.setEnabled(player != null);
+        deck.setEnabled(toolsEnabled && player != null);
         tools.add(deck);
         header.add(tools, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
         JPanel stage = new DungeonBackdrop();
         stage.setBorder(new EmptyBorder(10, 16, 6, 16));
-        JLabel hero = label("Adventurer", 13, LIGHT);
-        attachIcon(hero, PixelArt.HERO, 4);
-        stage.add(hero, BorderLayout.SOUTH);
+        stage.add(heroComponent, BorderLayout.SOUTH);
         root.add(stage, BorderLayout.CENTER);
         return stage;
     }
@@ -583,11 +739,19 @@ public final class SwingView implements GameView {
     }
 
     private void footer(JPanel cards, JButton action) {
+        footerWithStats(
+                stat(PixelArt.HEART, "HP " + player.getHp() + "/" + player.getMaxHp()),
+                stat(PixelArt.GEM, "MP " + player.getMp() + "/" + player.getMaxMp()),
+                stat(PixelArt.SHIELD, "Block " + player.getBlock()),
+                cards, action);
+    }
+
+    private void footerWithStats(JLabel hpStat, JLabel mpStat, JLabel blockStat, JPanel cards, JButton action) {
         JPanel footer = transparent(new BorderLayout(10, 6));
         JPanel stats = transparent(new GridLayout(3, 1, 0, 2));
-        stats.add(stat(PixelArt.HEART, "HP " + player.getHp() + "/" + player.getMaxHp()));
-        stats.add(stat(PixelArt.GEM, "MP " + player.getMp() + "/" + player.getMaxMp()));
-        stats.add(stat(PixelArt.SHIELD, "Block " + player.getBlock()));
+        stats.add(hpStat);
+        stats.add(mpStat);
+        stats.add(blockStat);
         footer.add(stats, BorderLayout.WEST);
         if (cards != null) { footer.add(cards, BorderLayout.CENTER); }
         if (action != null) { footer.add(action, BorderLayout.EAST); }
@@ -629,6 +793,12 @@ public final class SwingView implements GameView {
         label.setIcon(art.icon(scale));
         label.setHorizontalTextPosition(SwingConstants.CENTER);
         label.setVerticalTextPosition(SwingConstants.BOTTOM);
+    }
+
+    private static void styleDisabledButton(JButton button, int padV, int padH) {
+        styleButton(button, DISABLED_BG, DISABLED_BORDER, 1, padV, padH);
+        button.setForeground(new Color(0xa6adb8));
+        button.setCursor(Cursor.getDefaultCursor());
     }
 
     private static void styleButton(JButton button, Color bg, Color borderColor, int thickness, int padV, int padH) {
@@ -684,6 +854,83 @@ public final class SwingView implements GameView {
         });
         button.addActionListener(event -> action.run());
         return button;
+    }
+
+    /** Centers an enemy tile while allowing smooth vertical lunge animation without shifting siblings. */
+    private static final class AnimatedEnemyTile extends JPanel {
+        private static final long serialVersionUID = 1L;
+        private int offsetY;
+
+        AnimatedEnemyTile(JPanel tile) {
+            super(new GridBagLayout());
+            setOpaque(false);
+            add(tile);
+        }
+
+        void setOffsetY(int y) {
+            offsetY = y;
+            repaint();
+        }
+
+        @Override protected void paintChildren(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.translate(0, offsetY);
+            super.paintChildren(g2);
+            g2.dispose();
+        }
+    }
+
+    /** Displays the Adventurer with impact shake, hit flash, and floating damage/block callout. */
+    private static final class AnimatedHero extends JPanel {
+        private static final long serialVersionUID = 1L;
+        private final JLabel callout = label(" ", 15, HURT_FLASH);
+        private int shakeX;
+        private float flashAlpha;
+        private Color flashColor = HURT_FLASH;
+
+        AnimatedHero() {
+            super(new BorderLayout(0, 2));
+            setOpaque(false);
+            add(callout, BorderLayout.NORTH);
+            JLabel hero = label("Adventurer", 13, LIGHT);
+            attachIcon(hero, PixelArt.HERO, 4);
+            add(hero, BorderLayout.CENTER);
+        }
+
+        void triggerHit(String text, Color textColor, Color flash) {
+            callout.setText(text);
+            callout.setForeground(textColor);
+            flashColor = flash;
+            flashAlpha = 0.72f;
+            shakeX = 12;
+            repaint();
+        }
+
+        void showNotice(String text, Color textColor) {
+            callout.setText(text);
+            callout.setForeground(textColor);
+            repaint();
+        }
+
+        void updateHit(int shake, float alpha) {
+            shakeX = shake;
+            flashAlpha = alpha;
+            repaint();
+        }
+
+        @Override protected void paintChildren(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.translate(shakeX, 0);
+            super.paintChildren(g2);
+            if (flashAlpha > 0.01f) {
+                g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, flashAlpha));
+                g2.setColor(flashColor);
+                int w = 96;
+                int h = Math.max(40, getHeight() - 18);
+                g2.fillRoundRect((getWidth() - w) / 2, 18, w, h, 16, 16);
+            }
+            g2.dispose();
+        }
     }
 
     private static final class DungeonBackdrop extends JPanel {
