@@ -39,6 +39,7 @@ public final class BattleTests {
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
         test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
         passed += RewardStatusTests.runAll();
+        passed += RareCardSeedTests.runAll();
         passed += AdventureTests.runAll();
         passed += RunHistoryTests.runAll();
         passed += DeckOverviewTests.runAll();
