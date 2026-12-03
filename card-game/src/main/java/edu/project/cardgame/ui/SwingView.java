@@ -165,30 +165,24 @@ public final class SwingView implements GameView {
                     : card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard
                     ? PixelArt.SWORD : PixelArt.MAGIC;
             // Card button states:
-            // Available: normal background with white MP text.
-            // Insufficient MP: red MP text and disabled button.
-            // Selected: gold border with normal background.
-            // Unselected during targeting: grey background and disabled button.
+            // Available: normal dark blue background.
+            // Insufficient MP: dark red background and disabled.
+            // Selected: normal background with a gold border.
+            // Unselected during targeting: grey background and disabled.
             boolean enoughMp = card.getCost() <= player.getMp();
             boolean selected = aiming && i == selectedCard;
             boolean inactive = aiming && !selected;
-            
-            String costColor = enoughMp ? "#F3EDD9" : "#FF4444";
             
             JButton play = button(
                     "<html><center>"
                     + "<font color='#F3EDD9'>"
                     + escape(card.getName()) + "</font><br>"
-                    + "<font color='" + costColor + "'>"
-                    + card.getCost() + " MP</font><br>"
+                    + card.getCost() + " MP<br>"
                     + "<div style='width:72pt; text-align:center; "
                     + "font-size:9pt; font-weight:normal; color:#F3EDD9'>"
                     + escape(card.getDescription())
                     + "</div></center></html>",
-                    art, 2, () -> {
-                    if (!aiming && enoughMp) {
-                        done.accept(index);
-                    }
+                    art, 2, () -> done.accept(index));
                 });
             
             play.setName("card-" + i);
@@ -196,16 +190,6 @@ public final class SwingView implements GameView {
             play.getAccessibleContext().setAccessibleDescription(
                     card.getDescription());
 
-            // Preserve the HTML text colors even when the button is disabled.
-            play.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
-                @Override
-                protected void paintText(Graphics g, AbstractButton b,
-                        Rectangle textRect, String text) {
-                    g.setColor(b.getForeground());
-                    g.drawString(text, textRect.x,
-                            textRect.y + g.getFontMetrics().getAscent());
-                }
-            });
             play.setEnabled(!aiming && enoughMp);
             
             // Highlight the selected card and grey out other cards.
@@ -217,6 +201,8 @@ public final class SwingView implements GameView {
                 play.setBorder(BorderFactory.createLineBorder(GOLD, 3));
             } else if (inactive) {
                 play.setBackground(new Color(0x606060));
+            } else if (!enoughMp) {
+                play.setBackground(new Color(0x702828));
             } else {
                 play.setBackground(PANEL);
             }
