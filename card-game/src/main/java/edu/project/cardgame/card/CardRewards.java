@@ -16,19 +16,33 @@ public final class CardRewards {
                 new AreaAttackCard("Whirlwind", 1, 5),
                 new AreaAttackCard("Firestorm", 2, 12),
                 new BlockCard("Shield", 1, 10),
-                new BlockCard("Fortress", 2, 25)));
+                new BlockCard("Fortress", 2, 25),
+                new AttackCard("Heavy Strike", 2, 15),
+                new HealCard("Recovery", 1, 5),
+                new PoisonCard("Venom", 1, 4, 3),
+                new DoubleAttackCard("Power Surge", 1)
+        ));
+    
         Collections.shuffle(pool, random);
         return List.copyOf(pool.subList(0, 2));
     }
 
     public static List<Card> rareChoices() {
-        return List.of(
-            new AttackCard("Crushing Blow", 2, 20),
-            new WeakAttackCard(),
-            new HealCard("Divine Healing", 2, 15),
-            new AreaAttackCard("Meteor Strike", 3, 25),
-            new BlockCard("Iron Wall", 2, 35)
-        );
+        List<Card> pool = new ArrayList<>(List.of(
+                new AttackCard("Crushing Blow", 2, 20),
+                new WeakAttackCard(),
+                new HealCard("Divine Healing", 2, 15),
+                new AreaAttackCard("Meteor Strike", 3, 25),
+                new BlockCard("Iron Wall", 2, 35),
+                new AttackCard("Assassinate", 3, 40),
+                new PoisonCard("Deadly Venom", 2, 8, 4),
+                new DoubleAttackCard("Battle Fury", 0),
+                new HealCard("Life Blessing", 1, 10),
+                new BlockCard("Guardian Shield", 1, 18)
+        ));
+    
+        Collections.shuffle(pool);
+        return List.copyOf(pool.subList(0, 3));
     }
 
     /** True means selected a card or intentionally skipped; false means quit. */
