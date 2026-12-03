@@ -1,0 +1,561 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3459" height="3184" viewBox="0 0 3459 3184">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="50" y="48" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="bold" font-style="normal" fill="#203047">03  Game flow, locations, UI, audio and run history</text>
+<text x="50" y="80" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="normal" font-style="normal" fill="#203047">Implemented JavaDungeon architecture &amp; runtime flow | - private  + public  # protected  ~ package | Hollow triangle = inheritance/realization | Filled diamond = composition | Dashed arrow = dependency / flow</text>
+<rect x="80" y="150" width="440" height="127" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="81" y="151" width="438" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="80" y1="195" x2="520" y2="195" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="180" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Main</text>
+<line x1="80" y1="211" x2="520" y2="211" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="238" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} main(args: String[]): void</text>
+<text x="94" y="261" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} playSwing(random: Random): void</text>
+<rect x="580" y="150" width="620" height="292" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="581" y="151" width="618" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="580" y1="195" x2="1200" y2="195" stroke="#9eacc0" stroke-width="1"/>
+<text x="594" y="180" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">GameController</text>
+<text x="594" y="222" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} STARTING_STRIKE_DAMAGE: int = 50</text>
+<text x="594" y="245" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- view: GameView {final}</text>
+<text x="594" y="268" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- random: Random {final}</text>
+<text x="594" y="291" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- completedRun: Consumer&lt;RunSummary&gt; {final}</text>
+<line x1="580" y1="307" x2="1200" y2="307" stroke="#9eacc0" stroke-width="1"/>
+<text x="594" y="334" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ GameController(view: GameView, random: Random)</text>
+<text x="594" y="357" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ GameController(view: GameView, random: Random,</text>
+<text x="594" y="380" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    completedRun: Consumer&lt;RunSummary&gt;)</text>
+<text x="594" y="403" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ start(): BattleResult</text>
+<text x="594" y="426" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- quit(): BattleResult</text>
+<rect x="1290" y="150" width="520" height="177" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1291" y="151" width="518" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1290" y1="195" x2="1810" y2="195" stroke="#9eacc0" stroke-width="1"/>
+<text x="1304" y="180" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">RoomFactory</text>
+<text x="1304" y="222" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- random: Random {final}</text>
+<line x1="1290" y1="238" x2="1810" y2="238" stroke="#9eacc0" stroke-width="1"/>
+<text x="1304" y="265" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ RoomFactory(random: Random)</text>
+<text x="1304" y="288" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ nextOptions(): List&lt;Location&gt;</text>
+<text x="1304" y="311" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ create(type: RoomType): Location</text>
+<rect x="2070" y="150" width="860" height="292" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2071" y="151" width="858" height="45" fill="#E5F5ED" stroke="none"/>
+<line x1="2070" y1="195" x2="2930" y2="195" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="180" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«interface» GameView</text>
+<text x="2084" y="222" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static, final} END_TURN: int = -1</text>
+<text x="2084" y="245" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static, final} QUIT: int = -2</text>
+<line x1="2070" y1="261" x2="2930" y2="261" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="288" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showMessage(text: String): void</text>
+<text x="2084" y="311" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ beginRoom(player: Player, number: int, name: String): void {default}</text>
+<text x="2084" y="334" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showRest(player: Player, healed: int): boolean {default}</text>
+<text x="2084" y="357" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showBattle(player: Player, enemies: List&lt;Enemy&gt;): void</text>
+<text x="2084" y="380" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseCard(hand: List&lt;Card&gt;): int</text>
+<text x="2084" y="403" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseTarget(enemies: List&lt;Enemy&gt;): Enemy</text>
+<text x="2084" y="426" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseOption(title: String, options: List&lt;String&gt;): int</text>
+<rect x="80" y="325" width="473" height="138" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="96" y="353" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">CROSS-PAGE TYPES</text>
+<text x="96" y="379" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Page 01: Player, Deck, Enemy, DeckOverview.</text>
+<text x="96" y="401" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Page 02: Card, CardRewards (offer / rareChoices).</text>
+<text x="96" y="423" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">RunHistory implements java.lang.AutoCloseable.</text>
+<text x="96" y="445" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Main constructs FileRunHistoryStore &amp; active view.</text>
+<rect x="1290" y="395" width="610" height="223" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1291" y="396" width="608" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1290" y1="440" x2="1900" y2="440" stroke="#9eacc0" stroke-width="1"/>
+<text x="1304" y="425" font-family="Consolas,monospace" font-size="19" font-weight="normal" font-style="italic" fill="#203047">Location</text>
+<text x="1304" y="467" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- name: String {final}</text>
+<text x="1304" y="490" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- type: RoomType {final}</text>
+<line x1="1290" y1="506" x2="1900" y2="506" stroke="#9eacc0" stroke-width="1"/>
+<text x="1304" y="533" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># Location(name: String, type: RoomType)</text>
+<text x="1304" y="556" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getName(): String {final}</text>
+<text x="1304" y="579" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getType(): RoomType {final}</text>
+<text x="1304" y="602" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="italic" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="80" y="695" width="560" height="223" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="81" y="696" width="558" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="80" y1="740" x2="640" y2="740" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="725" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">CombatRoom</text>
+<text x="94" y="767" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- enemies: List&lt;Enemy&gt; {final}</text>
+<line x1="80" y1="783" x2="640" y2="783" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="810" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ CombatRoom(name: String, enemies: List&lt;Enemy&gt;)</text>
+<text x="94" y="833" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ CombatRoom(name: String, enemies: List&lt;Enemy&gt;,</text>
+<text x="94" y="856" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    bossRoom: boolean)</text>
+<text x="94" y="879" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getEnemies(): List&lt;Enemy&gt;</text>
+<text x="94" y="902" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="690" y="695" width="540" height="127" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="691" y="696" width="538" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="690" y1="740" x2="1230" y2="740" stroke="#9eacc0" stroke-width="1"/>
+<text x="704" y="725" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">ChestRoom</text>
+<line x1="690" y1="756" x2="1230" y2="756" stroke="#9eacc0" stroke-width="1"/>
+<text x="704" y="783" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ ChestRoom()</text>
+<text x="704" y="806" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="1290" y="695" width="540" height="127" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1291" y="696" width="538" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1290" y1="740" x2="1830" y2="740" stroke="#9eacc0" stroke-width="1"/>
+<text x="1304" y="725" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">RestRoom</text>
+<line x1="1290" y1="756" x2="1830" y2="756" stroke="#9eacc0" stroke-width="1"/>
+<text x="1304" y="783" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ RestRoom()</text>
+<text x="1304" y="806" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ enter(player: Player, view: GameView): RoomResult</text>
+<rect x="2070" y="515" width="860" height="499" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2071" y="516" width="858" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="2070" y1="560" x2="2930" y2="560" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="545" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">ConsoleView</text>
+<text x="2084" y="587" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- scanner: Scanner {final}</text>
+<text x="2084" y="610" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- output: PrintStream {final}</text>
+<text x="2084" y="633" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- clearScreen: Runnable {final}</text>
+<text x="2084" y="656" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- quitRequested: boolean</text>
+<text x="2084" y="679" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- player: Player</text>
+<line x1="2070" y1="695" x2="2930" y2="695" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="722" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ ConsoleView(scanner: Scanner, output: PrintStream)</text>
+<text x="2084" y="745" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ ConsoleView(scanner: Scanner, output: PrintStream, clearScreen: Runnable)</text>
+<text x="2084" y="768" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showMessage(text: String): void</text>
+<text x="2084" y="791" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showHistory(history: HistorySnapshot): void</text>
+<text x="2084" y="814" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ beginRoom(current: Player, number: int, name: String): void</text>
+<text x="2084" y="837" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showBattle(player: Player, enemies: List&lt;Enemy&gt;): void</text>
+<text x="2084" y="860" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseCard(hand: List&lt;Card&gt;): int</text>
+<text x="2084" y="883" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseTarget(enemies: List&lt;Enemy&gt;): Enemy</text>
+<text x="2084" y="906" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseOption(title: String, options: List&lt;String&gt;): int</text>
+<text x="2084" y="929" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- inspectDeck(): void</text>
+<text x="2084" y="952" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- readNumber(prompt: String, minimum: int, maximum: int): Integer</text>
+<text x="2084" y="975" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} clearTerminal(): void</text>
+<text x="2084" y="998" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} statusText(descriptions: List&lt;String&gt;): String</text>
+<rect x="2070" y="1059" width="860" height="706" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2071" y="1060" width="858" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="2070" y1="1104" x2="2930" y2="1104" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="1089" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">SwingView</text>
+<text x="2084" y="1131" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- frame: JFrame {final}</text>
+<text x="2084" y="1154" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- root: JPanel {final}</text>
+<text x="2084" y="1177" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- pending: CompletableFuture&lt;Integer&gt;</text>
+<text x="2084" y="1200" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- closed: boolean</text>
+<text x="2084" y="1223" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- history: RunHistory {final}</text>
+<text x="2084" y="1246" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- player: Player</text>
+<text x="2084" y="1269" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- enemies: List&lt;Enemy&gt;</text>
+<text x="2084" y="1292" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- hand: List&lt;Card&gt;</text>
+<text x="2084" y="1315" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- selectedCard: int</text>
+<text x="2084" y="1338" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- room: String</text>
+<text x="2084" y="1361" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- messages: ArrayDeque&lt;String&gt; {final}</text>
+<line x1="2070" y1="1377" x2="2930" y2="1377" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="1404" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ SwingView()</text>
+<text x="2084" y="1427" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ SwingView(history: RunHistory)</text>
+<text x="2084" y="1450" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showTitleScreen(): boolean</text>
+<text x="2084" y="1473" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ beginRoom(current: Player, number: int, name: String): void</text>
+<text x="2084" y="1496" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showMessage(text: String): void</text>
+<text x="2084" y="1519" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showBattle(current: Player, encounter: List&lt;Enemy&gt;): void</text>
+<text x="2084" y="1542" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseCard(cards: List&lt;Card&gt;): int</text>
+<text x="2084" y="1565" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseTarget(targets: List&lt;Enemy&gt;): Enemy</text>
+<text x="2084" y="1588" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ chooseOption(title: String, options: List&lt;String&gt;): int</text>
+<text x="2084" y="1611" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ showRest(current: Player, healed: int): boolean</text>
+<text x="2084" y="1634" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ finish(result: BattleResult): void</text>
+<text x="2084" y="1657" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- prompt(draw: Consumer&lt;IntConsumer&gt;): int</text>
+<text x="2084" y="1680" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- battle(targets: List&lt;Enemy&gt;, done: IntConsumer): void</text>
+<text x="2084" y="1703" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- scene(title: String): JPanel</text>
+<text x="2084" y="1726" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- footer(cards: JPanel, action: JButton): void</text>
+<text x="2084" y="1749" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- showHistory(): void</text>
+<rect x="2070" y="1835" width="310" height="223" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2071" y="1836" width="308" height="45" fill="#FEF3C7" stroke="none"/>
+<line x1="2070" y1="1880" x2="2380" y2="1880" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="1865" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«enum» ~ PixelArt</text>
+<text x="2084" y="1907" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">HERO, GOBLIN, GUARD,</text>
+<text x="2084" y="1930" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">SLIME, CHEST, FIRE,</text>
+<text x="2084" y="1953" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">SWORD, SHIELD, MAGIC,</text>
+<text x="2084" y="1976" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">HEART, GEM, HYDRA</text>
+<text x="2084" y="1999" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- rows: String[] {final}</text>
+<line x1="2070" y1="2015" x2="2380" y2="2015" stroke="#9eacc0" stroke-width="1"/>
+<text x="2084" y="2042" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">~ icon(scale: int): Icon</text>
+<rect x="2415" y="1835" width="489" height="177" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2416" y="1836" width="487" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="2415" y1="1880" x2="2904" y2="1880" stroke="#9eacc0" stroke-width="1"/>
+<text x="2429" y="1865" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">~ HydraSprite</text>
+<text x="2429" y="1907" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} NECKS: Neck[]</text>
+<text x="2429" y="1930" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} SKULL: String[]</text>
+<line x1="2415" y1="1946" x2="2904" y2="1946" stroke="#9eacc0" stroke-width="1"/>
+<text x="2429" y="1973" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">~ {static} icon(heads: int, zoom: int): Icon</text>
+<text x="2429" y="1996" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} drawNeck(g: Graphics2D, n: Neck): void</text>
+<rect x="2934" y="1835" width="415" height="292" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2935" y="1836" width="413" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="2934" y1="1880" x2="3349" y2="1880" stroke="#9eacc0" stroke-width="1"/>
+<text x="2948" y="1865" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">AudioManager (audio)</text>
+<text x="2948" y="1907" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} music: Clip</text>
+<text x="2948" y="1930" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} currentTrack: String</text>
+<text x="2948" y="1953" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} VOLUME: float = -12.0f</text>
+<line x1="2934" y1="1969" x2="3349" y2="1969" stroke="#9eacc0" stroke-width="1"/>
+<text x="2948" y="1996" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} playTitle(): void</text>
+<text x="2948" y="2019" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} playBattle(): void</text>
+<text x="2948" y="2042" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} playBoss(): void</text>
+<text x="2948" y="2065" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} synchronized playMusic(</text>
+<text x="2948" y="2088" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    filename: String): void</text>
+<text x="2948" y="2111" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} synchronized stopMusic(): void</text>
+<rect x="80" y="995" width="560" height="522" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="81" y="996" width="558" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="80" y1="1040" x2="640" y2="1040" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="1025" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">BattleController</text>
+<text x="94" y="1067" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} CARDS_PER_TURN: int = 5</text>
+<text x="94" y="1090" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- player: Player {final}</text>
+<text x="94" y="1113" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- enemies: List&lt;Enemy&gt; {final}</text>
+<text x="94" y="1136" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- view: GameView {final}</text>
+<text x="94" y="1159" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- phase: BattlePhase</text>
+<text x="94" y="1182" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- round: int</text>
+<line x1="80" y1="1198" x2="640" y2="1198" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="1225" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ BattleController(player: Player,</text>
+<text x="94" y="1248" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    enemies: List&lt;Enemy&gt;, view: GameView)</text>
+<text x="94" y="1271" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getPhase(): BattlePhase</text>
+<text x="94" y="1294" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getRound(): int</text>
+<text x="94" y="1317" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getEnemies(): List&lt;Enemy&gt;</text>
+<text x="94" y="1340" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ run(): BattleResult</text>
+<text x="94" y="1363" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ playCard(card: Card, target: Combatant): void</text>
+<text x="94" y="1386" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    throws InvalidActionException</text>
+<text x="94" y="1409" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- startPlayerTurn(): void</text>
+<text x="94" y="1432" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- endPlayerTurn(): void</text>
+<text x="94" y="1455" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- runEnemyTurns(): void</text>
+<text x="94" y="1478" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- spawnReplacements(defeated: Enemy): void</text>
+<text x="94" y="1501" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- checkResult(): BattleResult</text>
+<rect x="720" y="1015" width="510" height="75" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="721" y="1016" width="508" height="45" fill="#ECEFF3" stroke="none"/>
+<line x1="720" y1="1060" x2="1230" y2="1060" stroke="#9eacc0" stroke-width="1"/>
+<text x="734" y="1045" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Exception (java.lang)</text>
+<line x1="720" y1="1076" x2="1230" y2="1076" stroke="#9eacc0" stroke-width="1"/>
+<rect x="720" y="1155" width="510" height="131" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="721" y="1156" width="508" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="720" y1="1200" x2="1230" y2="1200" stroke="#9eacc0" stroke-width="1"/>
+<text x="734" y="1185" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">InvalidActionException</text>
+<text x="734" y="1227" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} serialVersionUID: long = 1L</text>
+<line x1="720" y1="1243" x2="1230" y2="1243" stroke="#9eacc0" stroke-width="1"/>
+<text x="734" y="1270" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ InvalidActionException(message: String)</text>
+<rect x="1390" y="900" width="520" height="150" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1391" y="901" width="518" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1390" y1="945" x2="1910" y2="945" stroke="#9eacc0" stroke-width="1"/>
+<text x="1404" y="930" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Menus</text>
+<line x1="1390" y1="961" x2="1910" y2="961" stroke="#9eacc0" stroke-width="1"/>
+<text x="1404" y="988" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} choose(view: GameView,</text>
+<text x="1404" y="1011" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    title: String, options: List&lt;String&gt;): int</text>
+<text x="1404" y="1034" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} cardLabel(card: Card): String</text>
+<rect x="1390" y="1095" width="520" height="217" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1391" y="1096" width="518" height="45" fill="#F3E8FF" stroke="none"/>
+<line x1="1390" y1="1140" x2="1910" y2="1140" stroke="#9eacc0" stroke-width="1"/>
+<text x="1404" y="1125" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«record» RunSummary</text>
+<text x="1404" y="1167" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ id: UUID</text>
+<text x="1404" y="1190" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ completedAt: Instant</text>
+<text x="1404" y="1213" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ outcome: Outcome</text>
+<text x="1404" y="1236" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ roomsCleared: int</text>
+<text x="1404" y="1259" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ remainingHp: int</text>
+<text x="1404" y="1282" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ deckSize: int</text>
+<line x1="1390" y1="1298" x2="1910" y2="1298" stroke="#9eacc0" stroke-width="1"/>
+<rect x="1390" y="1357" width="340" height="125" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1391" y="1358" width="338" height="45" fill="#FEF3C7" stroke="none"/>
+<line x1="1390" y1="1402" x2="1730" y2="1402" stroke="#9eacc0" stroke-width="1"/>
+<text x="1404" y="1387" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«enum» RunSummary.Outcome</text>
+<text x="1404" y="1429" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">VICTORY</text>
+<text x="1404" y="1452" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">DEFEAT</text>
+<line x1="1390" y1="1468" x2="1730" y2="1468" stroke="#9eacc0" stroke-width="1"/>
+<rect x="1390" y="1527" width="520" height="127" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1391" y="1528" width="518" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1390" y1="1572" x2="1910" y2="1572" stroke="#9eacc0" stroke-width="1"/>
+<text x="1404" y="1557" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">~ DeckDialog</text>
+<line x1="1390" y1="1588" x2="1910" y2="1588" stroke="#9eacc0" stroke-width="1"/>
+<text x="1404" y="1615" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">~ {static} show(owner: Window,</text>
+<text x="1404" y="1638" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    snapshots: Supplier&lt;DeckOverview&gt;): void</text>
+<rect x="80" y="1754" width="670" height="269" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="81" y="1755" width="668" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="80" y1="1799" x2="750" y2="1799" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="1784" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">RunHistory</text>
+<text x="94" y="1826" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- store: RunHistoryStore {final}</text>
+<text x="94" y="1849" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- worker: ExecutorService {final}</text>
+<text x="94" y="1872" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- session: Map&lt;UUID, RunSummary&gt; {final}</text>
+<text x="94" y="1895" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- unsaved: Map&lt;UUID, RunSummary&gt; {final}</text>
+<line x1="80" y1="1911" x2="750" y2="1911" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="1938" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ RunHistory(store: RunHistoryStore)</text>
+<text x="94" y="1961" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ record(run: RunSummary): CompletableFuture&lt;HistorySnapshot&gt;</text>
+<text x="94" y="1984" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ snapshot(): CompletableFuture&lt;HistorySnapshot&gt;</text>
+<text x="94" y="2007" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ close(): void</text>
+<rect x="880" y="1754" width="440" height="127" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="881" y="1755" width="438" height="45" fill="#E5F5ED" stroke="none"/>
+<line x1="880" y1="1799" x2="1320" y2="1799" stroke="#9eacc0" stroke-width="1"/>
+<text x="894" y="1784" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«interface» RunHistoryStore</text>
+<line x1="880" y1="1815" x2="1320" y2="1815" stroke="#9eacc0" stroke-width="1"/>
+<text x="894" y="1842" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ load(): HistorySnapshot</text>
+<text x="894" y="1865" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ append(run: RunSummary): void</text>
+<rect x="880" y="1941" width="440" height="200" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="881" y="1942" width="438" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="880" y1="1986" x2="1320" y2="1986" stroke="#9eacc0" stroke-width="1"/>
+<text x="894" y="1971" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">FileRunHistoryStore</text>
+<text x="894" y="2013" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- file: Path {final}</text>
+<line x1="880" y1="2029" x2="1320" y2="2029" stroke="#9eacc0" stroke-width="1"/>
+<text x="894" y="2056" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ FileRunHistoryStore(file: Path)</text>
+<text x="894" y="2079" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} defaultPath(): Path</text>
+<text x="894" y="2102" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ load(): HistorySnapshot</text>
+<text x="894" y="2125" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ append(run: RunSummary): void</text>
+<rect x="80" y="2078" width="460" height="125" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="81" y="2079" width="458" height="45" fill="#F3E8FF" stroke="none"/>
+<line x1="80" y1="2123" x2="540" y2="2123" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="2108" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«record» HistorySnapshot</text>
+<text x="94" y="2150" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ runs: List&lt;RunSummary&gt;</text>
+<text x="94" y="2173" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ status: String</text>
+<line x1="80" y1="2189" x2="540" y2="2189" stroke="#9eacc0" stroke-width="1"/>
+<polyline points="520,195 580,195" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="568,201.5 580,195 568,188.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="524" y="185" width="52" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="530" y="200" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">starts</text>
+<polyline points="80,225 32,225 32,1864 80,1864" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="68,1870.5 80,1864 68,1857.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="7" y="550" width="50" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="13" y="565" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">owns</text>
+<polyline points="860,150 860,92 2500,92 2500,150" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1558" y="82" width="45" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1564" y="97" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">uses</text>
+<text x="870" y="142" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="2510" y="142" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<polyline points="1200,215 1290,215" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1278,221.5 1290,215 1278,208.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1214" y="205" width="62" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1220" y="220" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">creates</text>
+<polyline points="1200,425 1290,425" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1278,431.5 1290,425 1278,418.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1214" y="415" width="63" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1220" y="430" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">current</text>
+<polyline points="1150,150 1150,128 1935,128 1935,955 1910,955" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1922,948.5 1910,955 1922,961.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1912" y="640" width="45" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1918" y="655" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">uses</text>
+<polyline points="1100,150 1100,110 1982,110 1982,1190 1910,1190" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1922,1183.5 1910,1190 1922,1196.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1956" y="850" width="52" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1962" y="865" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">emits</text>
+<polyline points="1560,327 1560,395" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1553.5,383 1560,395 1566.5,383" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1529" y="351" width="62" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1535" y="366" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">creates</text>
+<polyline points="1560,656 1560,618" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1560,618 1568.5,634 1551.5,634" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="360,656 1560,656" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="360,695 360,656" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="960,695 960,656" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="1560,695 1560,656" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="360,918 360,995" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="353.5,983 360,995 366.5,983" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="308" y="946" width="104" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="314" y="961" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">creates / runs</text>
+<polyline points="960,822 960,955 1390,955" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1378,961.5 1390,955 1378,948.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1138" y="945" width="45" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1144" y="960" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">uses</text>
+<polyline points="640,1225 720,1225" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="708,1231.5 720,1225 708,1218.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="650" y="1215" width="60" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="656" y="1230" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">throws</text>
+<polyline points="975,1155 975,1090" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="975,1090 983.5,1106 966.5,1106" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1560,1312 1560,1357" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1553.5,1345 1560,1357 1566.5,1345" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1540" y="1324" width="39" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1546" y="1339" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">has</text>
+<polyline points="2070,1592 1910,1592" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1922,1585.5 1910,1592 1922,1598.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1962" y="1582" width="56" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1968" y="1597" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">opens</text>
+<polyline points="2020,485 2500,485 2500,442" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="2500,442 2508.5,458 2491.5,458" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="2020,485 2020,1110" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2070,700 2020,700" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2070,1110 2020,1110" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2225,1765 2225,1835" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2218.5,1823 2225,1835 2231.5,1823" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="2192" y="1790" width="65" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2198" y="1805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">renders</text>
+<polyline points="2659.5,1765 2659.5,1835" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2653,1823 2659.5,1835 2666,1823" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="2627" y="1790" width="65" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2633" y="1805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">renders</text>
+<polyline points="2890,1765 2890,1800 3141.5,1800 3141.5,1835" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="3135,1823 3141.5,1835 3148,1823" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="2991" y="1790" width="50" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2997" y="1805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">plays</text>
+<polyline points="2380,1930 2415,1930" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2403,1936.5 2415,1930 2403,1923.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="2070,1704 710,1704 710,1754" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1560" y="1694" width="60" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1566" y="1709" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">history</text>
+<text x="2025" y="1694" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">0..1</text>
+<text x="720" y="1746" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">0..1</text>
+<polyline points="2930,790 3399,790 3399,2196 660,2196 660,2143 540,2143" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="552,2136.5 540,2143 552,2149.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1766" y="2186" width="68" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1772" y="2201" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">displays</text>
+<polyline points="750,1829 880,1829" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="750,1829 759,1835 768,1829 759,1823" fill="#52647a" stroke="#52647a" stroke-width="2"/>
+<rect x="788" y="1801" width="55" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="794" y="1816" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">stores</text>
+<text x="764" y="1849" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="862" y="1849" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<polyline points="1100,1941 1100,1881" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="1100,1881 1108.5,1897 1091.5,1897" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="310,2023 310,2078" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="303.5,2066 310,2078 316.5,2066" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="279" y="2040" width="62" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="285" y="2055" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">returns</text>
+<polyline points="560,1754 560,1649 1355,1649 1355,1205 1390,1205" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1378,1211.5 1390,1205 1378,1198.5" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="993" y="1639" width="54" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="999" y="1654" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">tracks</text>
+<line x1="80" y1="2278" x2="3380" y2="2278" stroke="#cbd5e1" stroke-width="2"/>
+<text x="80" y="2313" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="bold" font-style="normal" fill="#203047">RUNTIME &amp; COMBAT EXECUTION FLOW</text>
+<rect x="80" y="2363" width="390" height="140" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 81 2397 L 81 2373 Q 81 2364 90 2364 L 460 2364 Q 469 2364 469 2373 L 469 2397 Z" fill="#E0F2FE"/>
+<line x1="80" y1="2397" x2="470" y2="2397" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="2386" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">1. Startup (Main)</text>
+<text x="94" y="2417" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Parse [--console | --history | --seed N]</text>
+<text x="94" y="2438" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Invalid args/seed -&gt; stderr &amp; exit(2)</text>
+<text x="94" y="2459" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">--history -&gt; print RunHistory &amp; exit</text>
+<text x="94" y="2480" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Default -&gt; SwingView(history) on EDT</text>
+<rect x="545" y="2363" width="410" height="140" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 546 2397 L 546 2373 Q 546 2364 555 2364 L 945 2364 Q 954 2364 954 2373 L 954 2397 Z" fill="#E0F2FE"/>
+<line x1="545" y1="2397" x2="955" y2="2397" stroke="#9eacc0" stroke-width="1"/>
+<text x="559" y="2386" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">2. Title &amp; Run Setup</text>
+<text x="559" y="2417" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Swing: showTitleScreen() + playTitle()</text>
+<text x="559" y="2438" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  (Exit Game / close -&gt; Quit cleanly)</text>
+<text x="559" y="2459" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">GameController.start():</text>
+<text x="559" y="2480" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  Player(60 HP, 3 MP, 12 cards), Room #1</text>
+<rect x="1030" y="2363" width="420" height="161" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 1031 2397 L 1031 2373 Q 1031 2364 1040 2364 L 1440 2364 Q 1449 2364 1449 2373 L 1449 2397 Z" fill="#E8F0FE"/>
+<line x1="1030" y1="2397" x2="1450" y2="2397" stroke="#9eacc0" stroke-width="1"/>
+<text x="1044" y="2386" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">3. Enter Current Room</text>
+<text x="1044" y="2417" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">clearBattleState(); view.beginRoom()</text>
+<text x="1044" y="2438" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">CombatRoom -&gt; BattleController.run()</text>
+<text x="1044" y="2459" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">ChestRoom -&gt; +10 HP/+1 MP or rareChoices()</text>
+<text x="1044" y="2480" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">RestRoom -&gt; heal(10) &amp; view.showRest()</text>
+<text x="1044" y="2501" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">finally: player.clearBattleState()</text>
+<rect x="1530" y="2363" width="410" height="140" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 1531 2397 L 1531 2373 Q 1531 2364 1540 2364 L 1930 2364 Q 1939 2364 1939 2373 L 1939 2397 Z" fill="#FEF3C7"/>
+<line x1="1530" y1="2397" x2="1940" y2="2397" stroke="#9eacc0" stroke-width="1"/>
+<text x="1544" y="2386" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">4. RoomResult Branch</text>
+<text x="1544" y="2417" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">COMPLETED:</text>
+<text x="1544" y="2438" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  if NORMAL_ENEMY -&gt; CardRewards.offer()</text>
+<text x="1544" y="2459" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  RoomFactory.nextOptions() (2 types)</text>
+<text x="1544" y="2480" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  Menus.choose() -&gt; next room (loop)</text>
+<rect x="2025" y="2363" width="410" height="140" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 2026 2397 L 2026 2373 Q 2026 2364 2035 2364 L 2425 2364 Q 2434 2364 2434 2373 L 2434 2397 Z" fill="#DCFCE7"/>
+<line x1="2025" y1="2397" x2="2435" y2="2397" stroke="#9eacc0" stroke-width="1"/>
+<text x="2039" y="2386" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">5. VICTORY / DEFEAT</text>
+<text x="2039" y="2417" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">VICTORY: Boss (Hydra) defeated</text>
+<text x="2039" y="2438" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">DEFEAT: Player HP == 0</text>
+<text x="2039" y="2459" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">completedRun -&gt; RunHistory.record()</text>
+<text x="2039" y="2480" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">FileRunHistoryStore.append() (async)</text>
+<rect x="2520" y="2363" width="430" height="140" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 2521 2397 L 2521 2373 Q 2521 2364 2530 2364 L 2940 2364 Q 2949 2364 2949 2373 L 2949 2397 Z" fill="#FEE2E2"/>
+<line x1="2520" y1="2397" x2="2950" y2="2397" stroke="#9eacc0" stroke-width="1"/>
+<text x="2534" y="2386" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">6. Finish / Quit</text>
+<text x="2534" y="2417" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Swing: finish() / Console: showHistory()</text>
+<text x="2534" y="2438" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">AudioManager.stopMusic(); close history</text>
+<text x="2534" y="2459" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">QUIT / window close -&gt; exit cleanly</text>
+<text x="2534" y="2480" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">(no RunSummary recorded on quit paths)</text>
+<polyline points="470,2428 545,2428" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="545,2428 529,2436.5 529,2419.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<polyline points="955,2428 1030,2428" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="1030,2428 1014,2436.5 1014,2419.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<polyline points="1450,2428 1530,2428" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="1530,2428 1514,2436.5 1514,2419.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<polyline points="1735,2503 1735,2566 1240,2566 1240,2524" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="1240,2524 1248.5,2540 1231.5,2540" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<rect x="1446" y="2556" width="83" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1452" y="2571" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">next room</text>
+<polyline points="1940,2428 2025,2428" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="2025,2428 2009,2436.5 2009,2419.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<rect x="1962" y="2403" width="41" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1968" y="2418" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">end</text>
+<polyline points="2435,2428 2520,2428" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="2520,2428 2504,2436.5 2504,2419.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<polyline points="750,2363 750,2331 2735,2331 2735,2363" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2728.5,2351 2735,2363 2741.5,2351" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="1240,2363 1240,2331" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="1735,2363 1735,2331" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="1965" y="2321" width="150" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1971" y="2336" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">QUIT / window close</text>
+<rect x="80" y="2681" width="360" height="119" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 81 2715 L 81 2691 Q 81 2682 90 2682 L 430 2682 Q 439 2682 439 2691 L 439 2715 Z" fill="#E0F2FE"/>
+<line x1="80" y1="2715" x2="440" y2="2715" stroke="#9eacc0" stroke-width="1"/>
+<text x="94" y="2704" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">Battle Start</text>
+<text x="94" y="2735" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">clearBattleState() all combatants</text>
+<text x="94" y="2756" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Deck.startBattle() -&gt; copy &amp; shuffle</text>
+<text x="94" y="2777" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">checkResult() before first turn</text>
+<rect x="510" y="2681" width="355" height="119" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 511 2715 L 511 2691 Q 511 2682 520 2682 L 855 2682 Q 864 2682 864 2691 L 864 2715 Z" fill="#E8F0FE"/>
+<line x1="510" y1="2715" x2="865" y2="2715" stroke="#9eacc0" stroke-width="1"/>
+<text x="524" y="2704" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">PLAYER_TURN Start</text>
+<text x="524" y="2735" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">round++; player.onTurnStart()</text>
+<text x="524" y="2756" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">if alive: resetMana() &amp; draw(5)</text>
+<text x="524" y="2777" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">checkResult() -&gt; if ONGOING continue</text>
+<rect x="935" y="2681" width="450" height="161" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 936 2715 L 936 2691 Q 936 2682 945 2682 L 1375 2682 Q 1384 2682 1384 2691 L 1384 2715 Z" fill="#FEF3C7"/>
+<line x1="935" y1="2715" x2="1385" y2="2715" stroke="#9eacc0" stroke-width="1"/>
+<text x="949" y="2704" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">Player Action / Inspect</text>
+<text x="949" y="2735" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">view.showBattle() -&gt; Audio playBattle/Boss</text>
+<text x="949" y="2756" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">view.chooseCard(hand) (or QUIT -&gt; exit)</text>
+<text x="949" y="2777" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">ENEMY -&gt; view.chooseTarget() (null=cancel)</text>
+<text x="949" y="2798" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">SELF / ALL_ENEMIES -&gt; skip target prompt</text>
+<text x="949" y="2819" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">END_TURN (-1) -&gt; endPlayerTurn()</text>
+<rect x="1470" y="2681" width="450" height="140" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 1471 2715 L 1471 2691 Q 1471 2682 1480 2682 L 1910 2682 Q 1919 2682 1919 2691 L 1919 2715 Z" fill="#E0F2FE"/>
+<line x1="1470" y1="2715" x2="1920" y2="2715" stroke="#9eacc0" stroke-width="1"/>
+<text x="1484" y="2704" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">playCard() &amp; Resolution</text>
+<text x="1484" y="2735" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Validate phase/hand/target/MP (or throw)</text>
+<text x="1484" y="2756" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">spendMana -&gt; applyToTargets -&gt; discard</text>
+<text x="1484" y="2777" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">spawnReplacements() on Slime death</text>
+<text x="1484" y="2798" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">checkResult(): ONGOING -&gt; loop, else FINISHED</text>
+<rect x="2000" y="2681" width="450" height="161" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 2001 2715 L 2001 2691 Q 2001 2682 2010 2682 L 2440 2682 Q 2449 2682 2449 2691 L 2449 2715 Z" fill="#FEE2E2"/>
+<line x1="2000" y1="2715" x2="2450" y2="2715" stroke="#9eacc0" stroke-width="1"/>
+<text x="2014" y="2704" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">ENEMY_TURN Loop</text>
+<text x="2014" y="2735" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">discardHand(); player.onTurnEnd()</text>
+<text x="2014" y="2756" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">For each alive Enemy: onTurnStart()</text>
+<text x="2014" y="2777" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  if killed -&gt; spawnReplacements()</text>
+<text x="2014" y="2798" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  if alive -&gt; takeTurn(player) &amp; onTurnEnd()</text>
+<text x="2014" y="2819" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">checkResult() -&gt; ONGOING or FINISHED</text>
+<rect x="2525" y="2681" width="470" height="161" rx="10" fill="#ffffff" stroke="#52647a" stroke-width="1.6"/>
+<path d="M 2526 2715 L 2526 2691 Q 2526 2682 2535 2682 L 2985 2682 Q 2994 2682 2994 2691 L 2994 2715 Z" fill="#F3E8FF"/>
+<line x1="2525" y1="2715" x2="2995" y2="2715" stroke="#9eacc0" stroke-width="1"/>
+<text x="2539" y="2704" font-family="Consolas,monospace" font-size="15" font-weight="bold" font-style="normal" fill="#203047">Non-Blocking Modals (Any Prompt)</text>
+<text x="2539" y="2735" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Deck ('d' / View deck):</text>
+<text x="2539" y="2756" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  Reads Deck.getOwnedCards() -&gt; DeckOverview</text>
+<text x="2539" y="2777" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">History ('History' / Alt+H):</text>
+<text x="2539" y="2798" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">  RunHistory.snapshot() updates JTable (EDT)</text>
+<text x="2539" y="2819" font-family="Consolas,monospace" font-size="14" font-weight="normal" font-style="normal" fill="#203047">Closing modal restores pending prompt intact</text>
+<polyline points="1075,2524 1075,2623 260,2623 260,2681" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="253.5,2669 260,2681 266.5,2669" fill="none" stroke="#334155" stroke-width="2"/>
+<rect x="515" y="2613" width="290" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="521" y="2628" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">CombatRoom enters BattleController.run()</text>
+<polyline points="440,2746 510,2746" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="510,2746 494,2754.5 494,2737.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<polyline points="865,2746 935,2746" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="935,2746 919,2754.5 919,2737.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<polyline points="1385,2746 1470,2746" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="1470,2746 1454,2754.5 1454,2737.5" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<rect x="1405" y="2721" width="45" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1411" y="2736" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">card</text>
+<polyline points="1695,2821 1695,2884 1160,2884 1160,2842" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="1160,2842 1168.5,2858 1151.5,2858" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<rect x="1383" y="2874" width="89" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1389" y="2889" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">more cards</text>
+<polyline points="1160,2681 1160,2649 2225,2649 2225,2681" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="2225,2681 2216.5,2665 2233.5,2665" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<rect x="1756" y="2639" width="89" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1762" y="2654" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">END_TURN</text>
+<polyline points="2225,2842 2225,2924 687.5,2924 687.5,2800" fill="none" stroke="#334155" stroke-width="2"/>
+<polygon points="687.5,2800 696,2816 679,2816" fill="#334155" stroke="#52647a" stroke-width="2"/>
+<rect x="1416" y="2914" width="168" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="1422" y="2929" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">ONGOING (next round)</text>
+<polyline points="1120,2681 1120,2599 2760,2599 2760,2681" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2753.5,2669 2760,2681 2766.5,2669" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="1999" y="2589" width="302" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2005" y="2604" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">modal view &amp; return without mutating state</text>
+<rect x="80" y="2969" width="920" height="160" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="96" y="2997" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">ENUMS &amp; STATE CONSTANTS</text>
+<text x="96" y="3023" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">BattlePhase: NOT_STARTED, PLAYER_TURN, ENEMY_TURN, FINISHED</text>
+<text x="96" y="3045" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">BattleResult: ONGOING, PLAYER_WON, PLAYER_LOST, PLAYER_QUIT</text>
+<text x="96" y="3067" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">RoomType: NORMAL_ENEMY, CHEST, REST, BOSS</text>
+<text x="96" y="3089" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">RoomResult: COMPLETED, VICTORY, DEFEAT, QUIT</text>
+<text x="96" y="3111" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">RunSummary.Outcome: VICTORY, DEFEAT</text>
+<rect x="1036" y="2969" width="960" height="138" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1052" y="2997" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">UI, THREADING &amp; AUDIO BOUNDARIES</text>
+<text x="1052" y="3023" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">SwingView uses CompletableFuture prompts on game thread; EDT builds UI &amp; DeckDialog/History.</text>
+<text x="1052" y="3045" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">RunHistory queues record()/snapshot() on a single daemon worker; FileRunHistoryStore uses</text>
+<text x="1052" y="3067" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">FileChannel + FileLock for UTF-8 TSV rows at &lt;user.home&gt;/.javadungeon/run-history.tsv.</text>
+<text x="1052" y="3089" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">AudioManager loops title.wav, battle.wav, or boss.wav and stops on finish()/windowClosed().</text>
+<rect x="2032" y="2969" width="960" height="138" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="2048" y="2997" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">PLAY-CARD &amp; EXCEPTION CONTRACT</text>
+<text x="2048" y="3023" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">1. Validate phase, hand membership, target category/living/battle membership &amp; MP.</text>
+<text x="2048" y="3045" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">2. Throw InvalidActionException before mutating MP, deck or combatant state.</text>
+<text x="2048" y="3067" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">3. Spend MP once, applyToTargets() once (including AOE), discard card, check result.</text>
+<text x="2048" y="3089" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">4. GameView implementations handle menu syntax; controllers validate semantic choices.</text>
+<text x="50" y="3164" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#63758a">JavaDungeon | Implemented code UML &amp; flow (03/03) | Generated from source (feature/rare-card-pool @ 2562f03)</text>
+</svg>

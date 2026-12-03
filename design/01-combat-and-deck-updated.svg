@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3080" height="2140" viewBox="0 0 3080 2140">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="50" y="48" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="bold" font-style="normal" fill="#203047">01  Combatants, enemies, deck and overview</text>
+<text x="50" y="80" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="normal" font-style="normal" fill="#203047">Implemented JavaDungeon model | Italic = abstract | - private  + public  # protected  ~ package | Hollow triangle = inheritance | Filled diamond = composition | Dashed arrow = dependency</text>
+<rect x="50" y="115" width="673" height="226" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="66" y="143" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">COMBATANT &amp; ENEMY RULES</text>
+<text x="66" y="169" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Combatant owns HP, maxHp (upgradeable), block and active StatusEffects.</text>
+<text x="66" y="191" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Player adds MP, maxMp (upgradeable) and one persistent Deck.</text>
+<text x="66" y="213" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Goblin attacks every turn. Guard alternates +6 block and attack.</text>
+<text x="66" y="235" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Slime alternates Weak-inflicting bite (2t big / 1t small) &amp; heavy;</text>
+<text x="66" y="257" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  big Slime splits into two small Slimes via spawnOnDeath().</text>
+<text x="66" y="279" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Hydra (450 HP, 9 heads) is the active dungeon boss in RoomFactory:</text>
+<text x="66" y="301" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  loses 1 head per 50 HP lost; rejects debuffs; alternates bites/fortify.</text>
+<text x="66" y="323" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Boss cycles attack -&gt; +8 blk -&gt; 2x heavy (used in BattleTests).</text>
+<rect x="773" y="115" width="580" height="706" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="774" y="116" width="578" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="773" y1="160" x2="1353" y2="160" stroke="#9eacc0" stroke-width="1"/>
+<text x="787" y="145" font-family="Consolas,monospace" font-size="19" font-weight="normal" font-style="italic" fill="#203047">Combatant</text>
+<text x="787" y="187" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- name: String {final}</text>
+<text x="787" y="210" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- maxHp: int</text>
+<text x="787" y="233" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- hp: int</text>
+<text x="787" y="256" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- block: int</text>
+<text x="787" y="279" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- effects: List&lt;StatusEffect&gt; {final}</text>
+<line x1="773" y1="295" x2="1353" y2="295" stroke="#9eacc0" stroke-width="1"/>
+<text x="787" y="322" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># Combatant(name: String, maxHp: int)</text>
+<text x="787" y="345" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getName(): String {final}</text>
+<text x="787" y="368" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getMaxHp(): int {final}</text>
+<text x="787" y="391" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getHp(): int {final}</text>
+<text x="787" y="414" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getBlock(): int {final}</text>
+<text x="787" y="437" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ isAlive(): boolean {final}</text>
+<text x="787" y="460" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ increaseMaxHp(amount: int): void {final}</text>
+<text x="787" y="483" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeDamage(amount: int): void {final}</text>
+<text x="787" y="506" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeDirectDamage(amount: int): void {final}</text>
+<text x="787" y="529" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ heal(amount: int): void {final}</text>
+<text x="787" y="552" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ addBlock(amount: int): void {final}</text>
+<text x="787" y="575" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># clearBlock(): void {final}</text>
+<text x="787" y="598" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># onHpLost(amount: int): void</text>
+<text x="787" y="621" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># acceptsStatus(effect: StatusEffect): boolean</text>
+<text x="787" y="644" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ addStatus(effect: StatusEffect): void {final}</text>
+<text x="787" y="667" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getStatusDescriptions(): List&lt;String&gt; {final}</text>
+<text x="787" y="690" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ consumeAttackDamage(baseDamage: int): int {final}</text>
+<text x="787" y="713" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ previewAttackDamage(baseDamage: int): int {final}</text>
+<text x="787" y="736" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ onTurnStart(): void</text>
+<text x="787" y="759" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ onTurnEnd(): void</text>
+<text x="787" y="782" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ clearBattleState(): void</text>
+<text x="787" y="805" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} requireNonNegative(amount: int): void</text>
+<rect x="1408" y="115" width="1380" height="138" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1424" y="143" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">CROSS-PAGE TYPES &amp; PHYSICAL CARD IDENTITY</text>
+<text x="1424" y="169" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Card, Card.Definition, CardCategory and StatusEffect: see page 02. Views (SwingView, DeckDialog, ConsoleView): see page 03.</text>
+<text x="1424" y="191" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Deck checks identity (== / IdentityHashMap) so identical card copies stay distinct objects in drawPile, hand &amp; discardPile.</text>
+<text x="1424" y="213" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">DeckOverview takes List&lt;? extends Card&gt; (from Deck.getOwnedCards() via views); it holds no Deck, Player or Random reference.</text>
+<text x="1424" y="235" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Slime.takeTurn(Player) creates WeakEffect (page 02); Combatant holds active StatusEffect instances (page 02).</text>
+<rect x="50" y="1370" width="355" height="173" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="51" y="1371" width="353" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="50" y1="1415" x2="405" y2="1415" stroke="#9eacc0" stroke-width="1"/>
+<text x="64" y="1400" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Goblin</text>
+<line x1="50" y1="1431" x2="405" y2="1431" stroke="#9eacc0" stroke-width="1"/>
+<text x="64" y="1458" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ Goblin(name: String,</text>
+<text x="64" y="1481" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    maxHp: int, baseDamage: int)</text>
+<text x="64" y="1504" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<text x="64" y="1527" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getIntent(): String</text>
+<rect x="437" y="1370" width="397" height="246" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="438" y="1371" width="395" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="437" y1="1415" x2="834" y2="1415" stroke="#9eacc0" stroke-width="1"/>
+<text x="451" y="1400" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Guard</text>
+<text x="451" y="1442" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} BLOCK_AMOUNT: int = 6</text>
+<text x="451" y="1465" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- turnCount: int</text>
+<line x1="437" y1="1481" x2="834" y2="1481" stroke="#9eacc0" stroke-width="1"/>
+<text x="451" y="1508" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ Guard(name: String,</text>
+<text x="451" y="1531" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    maxHp: int, baseDamage: int)</text>
+<text x="451" y="1554" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<text x="451" y="1577" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getIntent(): String</text>
+<text x="451" y="1600" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ clearBattleState(): void</text>
+<rect x="866" y="1370" width="397" height="269" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="867" y="1371" width="395" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="866" y1="1415" x2="1263" y2="1415" stroke="#9eacc0" stroke-width="1"/>
+<text x="880" y="1400" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Boss</text>
+<text x="880" y="1442" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} BLOCK_AMOUNT: int = 8</text>
+<text x="880" y="1465" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- heavyDamage: int {final}</text>
+<text x="880" y="1488" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- patternStep: int</text>
+<line x1="866" y1="1504" x2="1263" y2="1504" stroke="#9eacc0" stroke-width="1"/>
+<text x="880" y="1531" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ Boss(name: String,</text>
+<text x="880" y="1554" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">    maxHp: int, baseDamage: int)</text>
+<text x="880" y="1577" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<text x="880" y="1600" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getIntent(): String</text>
+<text x="880" y="1623" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ clearBattleState(): void</text>
+<rect x="1295" y="1370" width="375" height="269" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1296" y="1371" width="373" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1295" y1="1415" x2="1670" y2="1415" stroke="#9eacc0" stroke-width="1"/>
+<text x="1309" y="1400" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Slime</text>
+<text x="1309" y="1442" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- big: boolean {final}</text>
+<text x="1309" y="1465" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- heavyAttack: boolean</text>
+<line x1="1295" y1="1481" x2="1670" y2="1481" stroke="#9eacc0" stroke-width="1"/>
+<text x="1309" y="1508" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- Slime(name: String, big: boolean)</text>
+<text x="1309" y="1531" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ {static} big(): Slime</text>
+<text x="1309" y="1554" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getIntent(): String</text>
+<text x="1309" y="1577" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<text x="1309" y="1600" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- heavyDamage(): int</text>
+<text x="1309" y="1623" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ spawnOnDeath(): List&lt;Enemy&gt;</text>
+<rect x="1702" y="1370" width="461" height="338" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1703" y="1371" width="459" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1702" y1="1415" x2="2163" y2="1415" stroke="#9eacc0" stroke-width="1"/>
+<text x="1716" y="1400" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Hydra</text>
+<text x="1716" y="1442" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} HP_PER_HEAD: int = 50</text>
+<text x="1716" y="1465" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- heads: int = 9</text>
+<text x="1716" y="1488" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- damageTowardNextHead: int</text>
+<text x="1716" y="1511" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- bonusDamage: int</text>
+<text x="1716" y="1534" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- fortifying: boolean</text>
+<line x1="1702" y1="1550" x2="2163" y2="1550" stroke="#9eacc0" stroke-width="1"/>
+<text x="1716" y="1577" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ Hydra()</text>
+<text x="1716" y="1600" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getHeadCount(): int</text>
+<text x="1716" y="1623" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># onHpLost(amount: int): void</text>
+<text x="1716" y="1646" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># acceptsStatus(effect: StatusEffect): boolean</text>
+<text x="1716" y="1669" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getIntent(): String</text>
+<text x="1716" y="1692" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ takeTurn(target: Player): void</text>
+<rect x="680" y="925" width="520" height="269" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="681" y="926" width="518" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="680" y1="970" x2="1200" y2="970" stroke="#9eacc0" stroke-width="1"/>
+<text x="694" y="955" font-family="Consolas,monospace" font-size="19" font-weight="normal" font-style="italic" fill="#203047">Enemy</text>
+<text x="694" y="997" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- baseDamage: int {final}</text>
+<line x1="680" y1="1013" x2="1200" y2="1013" stroke="#9eacc0" stroke-width="1"/>
+<text x="694" y="1040" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># Enemy(name: String, maxHp: int, baseDamage: int)</text>
+<text x="694" y="1063" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># getBaseDamage(): int {final}</text>
+<text x="694" y="1086" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047"># attack(target: Player): void {final}</text>
+<text x="694" y="1109" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ onTurnStart(): void</text>
+<text x="694" y="1132" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="italic" fill="#203047">+ takeTurn(target: Player): void</text>
+<text x="694" y="1155" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="italic" fill="#203047">+ getIntent(): String</text>
+<text x="694" y="1178" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ spawnOnDeath(): List&lt;Enemy&gt;</text>
+<rect x="1380" y="925" width="572" height="315" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="1381" y="926" width="570" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="1380" y1="970" x2="1952" y2="970" stroke="#9eacc0" stroke-width="1"/>
+<text x="1394" y="955" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Player</text>
+<text x="1394" y="997" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- maxMp: int</text>
+<text x="1394" y="1020" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- mp: int</text>
+<text x="1394" y="1043" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- deck: Deck {final}</text>
+<line x1="1380" y1="1059" x2="1952" y2="1059" stroke="#9eacc0" stroke-width="1"/>
+<text x="1394" y="1086" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ Player(name: String, maxHp: int, maxMp: int, deck: Deck)</text>
+<text x="1394" y="1109" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getMaxMp(): int</text>
+<text x="1394" y="1132" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getMp(): int</text>
+<text x="1394" y="1155" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getDeck(): Deck</text>
+<text x="1394" y="1178" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ resetMana(): void</text>
+<text x="1394" y="1201" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ increaseMaxMp(amount: int): void</text>
+<text x="1394" y="1224" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ spendMana(amount: int): void</text>
+<rect x="2238" y="275" width="650" height="522" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2239" y="276" width="648" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="2238" y1="320" x2="2888" y2="320" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="305" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Deck</text>
+<text x="2252" y="347" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- ownedCards: List&lt;Card&gt; {final}</text>
+<text x="2252" y="370" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- drawPile: List&lt;Card&gt; {final}</text>
+<text x="2252" y="393" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- hand: List&lt;Card&gt; {final}</text>
+<text x="2252" y="416" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- discardPile: List&lt;Card&gt; {final}</text>
+<text x="2252" y="439" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- random: Random {final}</text>
+<line x1="2238" y1="455" x2="2888" y2="455" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="482" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ Deck(initialCards: List&lt;Card&gt;, random: Random)</text>
+<text x="2252" y="505" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ startBattle(): void</text>
+<text x="2252" y="528" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ draw(count: int): void</text>
+<text x="2252" y="551" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getHand(): List&lt;Card&gt;</text>
+<text x="2252" y="574" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getDrawPileSize(): int</text>
+<text x="2252" y="597" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getDiscardPileSize(): int</text>
+<text x="2252" y="620" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getOwnedCardCount(): int</text>
+<text x="2252" y="643" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getOwnedCards(): List&lt;Card&gt;</text>
+<text x="2252" y="666" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ addCard(card: Card): void</text>
+<text x="2252" y="689" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ containsInHand(card: Card): boolean</text>
+<text x="2252" y="712" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ discard(card: Card): void</text>
+<text x="2252" y="735" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ discardHand(): void</text>
+<text x="2252" y="758" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- reshuffleDiscard(): void</text>
+<text x="2252" y="781" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static} indexOfIdentity(cards: List&lt;Card&gt;, sought: Card): int</text>
+<rect x="2238" y="925" width="650" height="338" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2239" y="926" width="648" height="45" fill="#E8F0FE" stroke="none"/>
+<line x1="2238" y1="970" x2="2888" y2="970" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="955" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">DeckOverview</text>
+<text x="2252" y="997" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- entries: List&lt;Entry&gt; {final}</text>
+<text x="2252" y="1020" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- total: int {final}</text>
+<text x="2252" y="1043" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- average: double {final}</text>
+<text x="2252" y="1066" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- composition: List&lt;Composition&gt; {final}</text>
+<line x1="2238" y1="1082" x2="2888" y2="1082" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="1109" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ DeckOverview(cards: List&lt;? extends Card&gt;)</text>
+<text x="2252" y="1132" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ totalCards(): int</text>
+<text x="2252" y="1155" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ averageCost(): double</text>
+<text x="2252" y="1178" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ composition(): List&lt;Composition&gt;</text>
+<text x="2252" y="1201" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ entries(category: CardCategory, sort: Sort): List&lt;Entry&gt;</text>
+<text x="2252" y="1224" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ summary(): String</text>
+<text x="2252" y="1247" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ compositionText(): String</text>
+<rect x="2238" y="1365" width="340" height="177" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2239" y="1366" width="338" height="45" fill="#FEF3C7" stroke="none"/>
+<line x1="2238" y1="1410" x2="2578" y2="1410" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="1395" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«enum» DeckOverview.Sort</text>
+<text x="2252" y="1437" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">NAME</text>
+<text x="2252" y="1460" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">MP</text>
+<text x="2252" y="1483" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- label: String {final}</text>
+<line x1="2238" y1="1499" x2="2578" y2="1499" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="1526" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ toString(): String</text>
+<rect x="2238" y="1582" width="480" height="125" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2239" y="1583" width="478" height="45" fill="#F3E8FF" stroke="none"/>
+<line x1="2238" y1="1627" x2="2718" y2="1627" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="1612" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«record» DeckOverview.Entry</text>
+<text x="2252" y="1654" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ definition: Card.Definition</text>
+<text x="2252" y="1677" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ count: long</text>
+<line x1="2238" y1="1693" x2="2718" y2="1693" stroke="#9eacc0" stroke-width="1"/>
+<rect x="2238" y="1742" width="480" height="148" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
+<rect x="2239" y="1743" width="478" height="45" fill="#F3E8FF" stroke="none"/>
+<line x1="2238" y1="1787" x2="2718" y2="1787" stroke="#9eacc0" stroke-width="1"/>
+<text x="2252" y="1772" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">«record» DeckOverview.Composition</text>
+<text x="2252" y="1814" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ category: CardCategory</text>
+<text x="2252" y="1837" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ count: long</text>
+<text x="2252" y="1860" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ percent: double</text>
+<line x1="2238" y1="1876" x2="2718" y2="1876" stroke="#9eacc0" stroke-width="1"/>
+<rect x="50" y="1890" width="1019" height="160" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="66" y="1918" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">TURN &amp; STATUS LIFECYCLE CONTRACT</text>
+<text x="66" y="1944" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Enemy.onTurnStart() clears old enemy block, then Combatant.onTurnStart() runs active StatusEffects (e.g. Poison).</text>
+<text x="66" y="1966" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Player block persists across turns until damage consumes it or clearBattleState() runs between rooms.</text>
+<text x="66" y="1988" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">previewAttackDamage() evaluates modifiers for UI intent display without consuming DoubleAttackEffect.</text>
+<text x="66" y="2010" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">consumeAttackDamage() evaluates modifiers and notifies onAttackUsed() on real attacks only.</text>
+<text x="66" y="2032" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">onTurnEnd() runs effect end hooks (WeakEffect decrements) and removes expired effects.</text>
+<rect x="1105" y="1890" width="995" height="138" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1121" y="1918" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">DECK &amp; OVERVIEW CONTRACT</text>
+<text x="1121" y="1944" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">startBattle() resets drawPile/hand/discardPile, copies ownedCards into drawPile, and shuffles with random.</text>
+<text x="1121" y="1966" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">draw(n) pops from drawPile; when empty, reshuffleDiscard() moves discardPile back and shuffles.</text>
+<text x="1121" y="1988" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">addCard(card) appends rewards between fights; duplicate physical references are rejected.</text>
+<text x="1121" y="2010" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">DeckOverview calculates copy-weighted average MP &amp; exclusive category % across every owned card.</text>
+<polyline points="940,925 940,849 963,849 963,821" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="963,821 971.5,837 954.5,837" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="1666,925 1666,849 1163,849 1163,821" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1163,821 1171.5,837 1154.5,837" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="940,1266 940,1194" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="940,1194 948.5,1210 931.5,1210" fill="#ffffff" stroke="#52647a" stroke-width="2"/>
+<polyline points="227.5,1266 1932.5,1266" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="227.5,1370 227.5,1266" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="635.5,1370 635.5,1266" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="1064.5,1370 1064.5,1266" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="1482.5,1370 1482.5,1266" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="1932.5,1370 1932.5,1266" fill="none" stroke="#52647a" stroke-width="2"/>
+<polyline points="1952,1005 2173,1005 2173,560 2238,560" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="1952,1005 1961,1011 1970,1005 1961,999" fill="#52647a" stroke="#52647a" stroke-width="2"/>
+<rect x="2148" y="775" width="50" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2154" y="790" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">owns</text>
+<text x="1966" y="995" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="2218" y="550" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<polyline points="2408,1263 2408,1365" fill="none" stroke="#52647a" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline points="2401.5,1353 2408,1365 2414.5,1353" fill="none" stroke="#52647a" stroke-width="2"/>
+<rect x="2386" y="1304" width="45" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2392" y="1319" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">uses</text>
+<polyline points="2793,1263 2793,1647 2718,1647" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="2793,1263 2787,1272 2793,1281 2799,1272" fill="#52647a" stroke="#52647a" stroke-width="2"/>
+<rect x="2763" y="1475" width="60" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2769" y="1490" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">entries</text>
+<text x="2805" y="1283" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="2728" y="1666" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">0..*</text>
+<polyline points="2888,1140 2978,1140 2978,1817 2718,1817" fill="none" stroke="#52647a" stroke-width="2"/>
+<polygon points="2888,1140 2897,1146 2906,1140 2897,1134" fill="#52647a" stroke="#52647a" stroke-width="2"/>
+<rect x="2930" y="1510" width="97" height="20" rx="3" fill="#f8fafc" opacity="0.95"/>
+<text x="2936" y="1525" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">composition</text>
+<text x="2898" y="1130" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">1</text>
+<text x="2728" y="1836" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#203047">0..*</text>
+<text x="50" y="2120" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#63758a">JavaDungeon | Implemented code UML (01/03) | Generated from source (feature/rare-card-pool @ 2562f03)</text>
+</svg>
