@@ -179,18 +179,17 @@ public final class SwingView implements GameView {
                     "<html><center>"
                     + "<font color='#F3EDD9'>"
                     + escape(card.getName()) + "</font><br>"
-                    + "<span style='color:" + costColor + "; font-weight:bold;'>"
-                    + card.getCost() + " MP</span><br>"
+                    + "<font color='" + costColor + "'>"
                     + card.getCost() + " MP</font><br>"
                     + "<div style='width:72pt; text-align:center; "
                     + "font-size:9pt; font-weight:normal; color:#F3EDD9'>"
                     + escape(card.getDescription())
                     + "</div></center></html>",
                     art, 2, () -> {
-                        if (!aiming && enoughMp) {
-                            done.accept(index);
-                        }
-                    });
+                    if (!aiming && enoughMp) {
+                        done.accept(index);
+                    }
+                });
             
             play.setName("card-" + i);
             play.setToolTipText(card.getDescription());
@@ -214,8 +213,21 @@ public final class SwingView implements GameView {
             
             cards.add(play);
         }
-        JButton action = button(aiming ? "Cancel" : "End turn", null, 1, () -> done.accept(END_TURN));
+        JButton action = button(aiming ? "Cancel" : "End turn",
+        null, 1, () -> done.accept(END_TURN));
+
         action.setName(aiming ? "cancel" : "end-turn");
+        
+        // Highlight the End turn button when no MP remains.
+        if (!aiming && player.getMp() == 0) {
+            action.setBackground(new Color(0x287D46));
+            action.setForeground(Color.WHITE);
+            action.setOpaque(true);
+            action.setContentAreaFilled(true);
+            action.setBorder(BorderFactory.createLineBorder(
+                    new Color(0x65C785), 2));
+        }
+        
         footer(cards, action);
     }
 
