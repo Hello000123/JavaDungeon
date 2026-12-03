@@ -27,10 +27,7 @@ public final class CardRewards {
             new WeakAttackCard(),
             new HealCard("Divine Healing", 2, 15),
             new AreaAttackCard("Meteor Strike", 3, 25),
-            new BlockCard("Iron Wall", 2, 35),
-            new PoisonCard("Deadly Venom", 2, 8, 4),
-            new DoubleAttackCard("Battle Fury", 0),
-            new AttackCard("Assassinate", 3, 40)
+            new BlockCard("Iron Wall", 2, 35)
         );
     }
 
