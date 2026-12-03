@@ -173,13 +173,14 @@ public final class SwingView implements GameView {
             boolean selected = aiming && i == selectedCard;
             boolean inactive = aiming && !selected;
             
-            String costColor = enoughMp ? "#F3EDD9" : "#EF6461";
+            String costColor = enoughMp ? "#F3EDD9" : "#FF4444";
             
             JButton play = button(
                     "<html><center>"
                     + "<font color='#F3EDD9'>"
                     + escape(card.getName()) + "</font><br>"
-                    + "<font color='" + costColor + "'>"
+                    + "<span style='color:" + costColor + "; font-weight:bold;'>"
+                    + card.getCost() + " MP</span><br>"
                     + card.getCost() + " MP</font><br>"
                     + "<div style='width:72pt; text-align:center; "
                     + "font-size:9pt; font-weight:normal; color:#F3EDD9'>"
