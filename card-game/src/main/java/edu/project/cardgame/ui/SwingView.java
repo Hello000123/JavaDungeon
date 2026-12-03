@@ -81,6 +81,57 @@ public final class SwingView implements GameView {
         return answer.join();
     }
 
+    // Display the title screen before starting the game.
+    public boolean showTitleScreen() {
+        return prompt(done -> {
+            root.removeAll();
+    
+            JPanel titleScreen = new DungeonBackdrop();
+            titleScreen.setBorder(new EmptyBorder(60, 80, 60, 80));
+    
+            JPanel content = transparent(new GridBagLayout());
+            JPanel menu = transparent(new GridLayout(0, 1, 0, 18));
+    
+            JLabel title = label("JavaDungeon", 48, GOLD);
+            JLabel subtitle = label(
+                    "A Card-Based Dungeon Adventure", 16, LIGHT);
+    
+            JLabel hero = label("", 16, LIGHT);
+            attachIcon(hero, PixelArt.HERO, 8);
+    
+            JButton start = button("Start Game", null, 1,
+                    () -> done.accept(0));
+    
+            start.setName("start-game");
+            start.setBackground(new Color(0x287D46));
+            start.setOpaque(true);
+            start.setContentAreaFilled(true);
+    
+            JButton exit = button("Exit Game", null, 1,
+                    () -> done.accept(QUIT));
+    
+            exit.setName("exit-game");
+    
+            menu.add(title);
+            menu.add(subtitle);
+            menu.add(hero);
+            menu.add(start);
+    
+            if (history != null) {
+                JButton historyButton = button(
+                        "History", null, 1, this::showHistory);
+                historyButton.setName("title-history");
+                menu.add(historyButton);
+            }
+    
+            menu.add(exit);
+            content.add(menu);
+            titleScreen.add(content, BorderLayout.CENTER);
+            root.add(titleScreen, BorderLayout.CENTER);
+    
+        }) != QUIT;
+    }
+    
     @Override public void beginRoom(Player current, int number, String name) {
         player = current;
         room = "Room " + number + "   /   " + name;
