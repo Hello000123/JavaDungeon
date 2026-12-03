@@ -1,9 +1,11 @@
 name: DeepSeek PR review
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+  # Run trusted default-branch code after the unprivileged PR tests finish.
+  # Never download their artifacts, caches, scripts or dependencies.
+  workflow_run:
+    workflows: [Java CI]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr_number:
@@ -15,16 +17,17 @@ permissions:
   contents: read
   pull-requests: read
   checks: write
+  actions: read
 
 concurrency:
-  group: ai-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  group: ai-review-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || inputs.pr_number }}
   cancel-in-progress: true
 
 jobs:
   review:
     name: Run trusted AI reviewer
     # Manual dispatch must also use the trusted default branch.
-    if: github.event_name == 'pull_request_target' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -40,5 +43,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         run: python -I .github/ai-review/review.py

@@ -109,6 +109,14 @@ Linux also runs Swing navigation tests against the packaged classes under Xvfb.
 The existing **Java build and tests** check succeeds only when both platform
 jobs pass. Require that check in the branch protection/ruleset for `main`.
 
+The gate also requires Maven packaging and reviewer safety tests. Rare-card
+regression coverage compares complete offer sequences for identical seeds and
+actions. Packaged-audio checks run against Linux, Windows, and Maven JARs: when
+audio source or packaged audio is present, `title.wav`, `battle.wav`, and `boss.wav`
+must all be included and readable without a sound device. Revisions with no audio
+feature report an explicit skip. These tests detect feature defects; they do not
+change reward generation or fix resource packaging automatically.
+
 For every bug fix, add a test for the triggering scenario to the relevant suite
 and register it in its runner. Verify that it fails with the buggy behavior and
 passes with the fix. The PR template records that evidence; CI executes the
@@ -135,6 +143,9 @@ human-review outcomes. It reads PR code without executing it and reports concret
 findings and suggested regression tests. Sensitive changes require an explicit
 maintainer review; API failures or incomplete output never count as approval.
 Its offline safety tests are included in **Java build and tests**.
+
+Automatic AI review starts after Java CI completes, using trusted code from `main`.
+It does not require enabling GitHub's restricted `pull_request_target` event.
 
 Setup requires the `DEEPSEEK_API_KEY` repository Actions secret and the workflow
 merged into `main`. Keep human approvals during the initial trial; requiring the
