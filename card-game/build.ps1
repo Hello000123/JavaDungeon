@@ -56,9 +56,11 @@ Write-Host 'Compiling for Java 21...'
 & $compiler --release 21 -encoding UTF-8 -Xlint:all -Werror -d $classes @sources
 if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed.' }
 
-$resourcesSource = Join-Path $projectRoot 'src/main/resources'
-if (Test-Path -LiteralPath $resourcesSource) {
-    Copy-Item -Path (Join-Path $resourcesSource '*') -Destination $classes -Recurse -Force
+$audioSource = Join-Path $projectRoot 'src/main/java/edu/project/cardgame/audio'
+if (Test-Path -LiteralPath $audioSource) {
+    $audioDest = Join-Path $classes 'edu/project/cardgame/audio'
+    New-Item -ItemType Directory -Force -Path $audioDest | Out-Null
+    Copy-Item (Join-Path $audioSource '*.wav') -Destination $audioDest -Force
 }
 
 if (-not $SkipTests) {
