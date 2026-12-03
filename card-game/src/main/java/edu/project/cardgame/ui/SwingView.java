@@ -5,6 +5,7 @@ import edu.project.cardgame.character.*;
 import edu.project.cardgame.combat.BattleResult;
 import edu.project.cardgame.history.RunHistory;
 import edu.project.cardgame.history.RunSummary;
+import edu.project.cardgame.audio.AudioManager;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -52,6 +53,7 @@ public final class SwingView implements GameView {
         frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
+                AudioManager.stopMusic();
                 closed = true;
                 if (pending != null) { pending.complete(QUIT); }
             }
@@ -83,6 +85,9 @@ public final class SwingView implements GameView {
 
     // Display the title screen before starting the game.
     public boolean showTitleScreen() {
+        // Play the title screen background music.
+        AudioManager.playTitle();
+        
         return prompt(done -> {
             root.removeAll();
     
@@ -167,6 +172,16 @@ public final class SwingView implements GameView {
     @Override public void showBattle(Player current, List<Enemy> encounter) {
         player = current;
         enemies = List.copyOf(encounter);
+    
+        // Switch music according to the enemy type.
+        boolean bossBattle = encounter.stream()
+                .anyMatch(enemy -> enemy instanceof Hydra);
+    
+        if (bossBattle) {
+            AudioManager.playBoss();
+        } else {
+            AudioManager.playBattle();
+        }
     }
 
     @Override public int chooseCard(List<Card> cards) {
@@ -334,6 +349,8 @@ public final class SwingView implements GameView {
     }
 
     public void finish(BattleResult result) {
+        // Stop background music when the adventure ends.
+        AudioManager.stopMusic();
         if (result == BattleResult.PLAYER_QUIT) {
             SwingUtilities.invokeLater(frame::dispose);
             return;
