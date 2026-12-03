@@ -29,7 +29,8 @@ jobs:
     # Manual dispatch must also use the trusted default branch.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Up to 12 detail requests plus synthesis, each with a 180-second API timeout.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
