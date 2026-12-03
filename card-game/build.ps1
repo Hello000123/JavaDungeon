@@ -56,21 +56,17 @@ Write-Host 'Compiling for Java 21...'
 & $compiler --release 21 -encoding UTF-8 -Xlint:all -Werror -d $classes @sources
 if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed.' }
 
+$resourcesSource = Join-Path $projectRoot 'src/main/resources'
+if (Test-Path -LiteralPath $resourcesSource) {
+    Copy-Item -Path (Join-Path $resourcesSource '*') -Destination $classes -Recurse -Force
+}
+
 if (-not $SkipTests) {
     $tests = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src/test/java') -Recurse -Filter '*.java' | Sort-Object FullName | ForEach-Object { $_.FullName })
     & $compiler --release 21 -encoding UTF-8 -Xlint:all -Werror -cp $classes -d $testClasses @tests
     if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed.' }
     & $javaTool -cp "$classes;$testClasses" edu.project.cardgame.BattleTests
     if ($LASTEXITCODE -ne 0) { throw 'Behavioral tests failed.' }
-}
-
-# Copy background music files into the compiled audio package.
-$audioSource = Join-Path $projectRoot 'src/main/java/edu/project/cardgame/audio'
-$audioDest = Join-Path $classes 'edu/project/cardgame/audio'
-
-if (Test-Path -LiteralPath $audioSource) {
-    New-Item -ItemType Directory -Force -Path $audioDest | Out-Null
-    Copy-Item "$audioSource\*.wav" -Destination $audioDest -Force
 }
 
 $jarPath = Join-Path $buildRoot 'card-game-adventure.jar'

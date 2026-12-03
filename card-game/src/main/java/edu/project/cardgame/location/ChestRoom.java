@@ -12,6 +12,10 @@ import java.util.Objects;
 public final class ChestRoom extends Location {
     private final Random random;
 
+    public ChestRoom() {
+        this(new Random());
+    }
+
     public ChestRoom(Random random) {
         super("Chest room", RoomType.CHEST);
         this.random = Objects.requireNonNull(random, "random");

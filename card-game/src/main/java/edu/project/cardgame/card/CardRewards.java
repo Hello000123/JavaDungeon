@@ -6,6 +6,7 @@ import edu.project.cardgame.ui.Menus;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 public final class CardRewards {
@@ -24,6 +25,7 @@ public final class CardRewards {
     }
     
     public static List<Card> rareChoices(Random random) {
+        Objects.requireNonNull(random, "random");
         List<Card> pool = new ArrayList<>(List.of(
                 new HealCard("Divine Healing", 2, 15),
                 new AreaAttackCard("Meteor Strike", 3, 25),
