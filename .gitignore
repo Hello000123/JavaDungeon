@@ -9,6 +9,8 @@ target/
 dist/
 out/
 .gradle/
+__pycache__/
+*.pyc
 
 # Local workspace references and intermediate artifacts
 /Lecture_Notes/
