@@ -32,6 +32,7 @@ public final class SwingSmoke {
         try {
             historyNavigation();
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
+            clickNamed("start-game");
             JButton strike = clickNamedCard("Strike");
             if (!strike.getText().contains("Deal 50 damage")) { throw new AssertionError("Missing visible Strike rules"); }
             clickNamed("cancel");
