@@ -13,3 +13,4 @@ Test name and reproduction steps (or explain why this is not a bug fix):
 ## Validation
 
 - [ ] Java build and tests passes (Linux, Windows, packaged JAR, and Swing).
+- [ ] Reviewed the AI review report, if enabled, and addressed findings or obtained an explicit maintainer review.

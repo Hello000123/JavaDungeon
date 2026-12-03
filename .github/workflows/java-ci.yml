@@ -71,10 +71,24 @@ jobs:
           & "$env:JAVA_HOME/bin/java.exe" -ea -cp build/test-classes edu.project.cardgame.PackagedJarSmoke build/card-game-adventure.jar
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-  # Keep the existing required check name and include every platform in its result.
+  reviewer-tests:
+    name: AI reviewer safety tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test review validation, policy and failure handling without API access
+        run: python -I -m unittest discover -s .github/ai-review -p 'test_*.py' -v
+
+  # Keep the existing required check name and include every test job in its result.
   build-test:
     name: Java build and tests
-    needs: [linux-tests, windows-tests]
+    needs: [linux-tests, windows-tests, reviewer-tests]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -83,6 +97,8 @@ jobs:
         env:
           LINUX_RESULT: ${{ needs.linux-tests.result }}
           WINDOWS_RESULT: ${{ needs.windows-tests.result }}
+          REVIEWER_RESULT: ${{ needs.reviewer-tests.result }}
         run: |
           test "$LINUX_RESULT" = success
           test "$WINDOWS_RESULT" = success
+          test "$REVIEWER_RESULT" = success

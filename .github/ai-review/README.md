@@ -1,0 +1,114 @@
+# DeepSeek PR review
+
+The reviewer publishes an **AI review** check on the exact PR head commit. Its
+Details page contains the result, findings with file/line references, and suggested
+regression tests. It uses `deepseek-flash` with thinking enabled. It does not merge
+PRs, submit a formal GitHub approval, run the game's tests, or modify code.
+
+## Set up
+
+1. Add a **repository Actions secret** named `DEEPSEEK_API_KEY` at
+   [New repository secret](https://github.com/Hello000123/JavaDungeon/settings/secrets/actions/new).
+   Paste the DeepSeek API key in **Secret**, not in a file, PR, or chat.
+2. Merge the reviewed implementation into `main`. The privileged workflow always
+   uses the trusted default-branch code; it cannot review its own installation PR.
+3. Open/update a PR, or select **Actions → DeepSeek PR review → Run workflow**,
+   use branch **main**, and enter the open PR number. This also reruns review after
+   adding the secret or after a maintainer approves a human-review case.
+4. During the pilot, keep existing human approvals and the required
+   **Java build and tests** check. Compare AI findings with human reviews.
+5. Once satisfied, require **AI review** from **GitHub Actions**, alongside
+   **Java build and tests**, in the `main` branch rule. Require branches to be up
+   to date before merging. You may then remove the blanket human-approval
+   requirement for routine PRs. Protected changes still need a human via this
+   reviewer's policy. This implementation does not change repository rules itself.
+
+Adding the secret alone does not trigger a review. Missing/invalid keys, exhausted
+quota, network errors, malformed output, and incomplete responses never pass.
+The account needs API credit; each routine review sends code to DeepSeek and may
+incur usage charges. There is one model request per run, with no automatic retries
+or automatic fix loops. Cancellation leaves any unfinished check non-passing.
+
+## Outcomes
+
+| Outcome | Check | Next step |
+| --- | --- | --- |
+| Pass | Success | Merge only after the other required checks pass. |
+| Changes needed | Failure | Fix the concrete findings and push; review runs again. |
+| Human review needed | Failure | Ask a different maintainer to review the current commit. |
+| Review unavailable | Failure | Resolve configuration/API errors and rerun. |
+| Human approved (AI did not approve) | Success | A qualifying maintainer explicitly accepted the current change. |
+
+Human review is mandatory for `.github/`, `scripts/`, build configuration,
+run-history implementation, `GameController`, `BattleController`, `RoomFactory`,
+course requirements, and deletion/replacement of existing test code. This is a
+conservative policy: even a small edit in these areas may need a human. The model
+can also escalate major gameplay changes, uncertain behavior, or missing context.
+Binary assets, linked/executable files, oversized changes, and branches behind
+`main` are not automatically approved.
+
+For a legitimate exception or a false positive, a different human with write,
+maintain, or admin access must submit an **Approve** review for the current PR
+head commit. Start its body with:
+
+```text
+AI-REVIEW-OVERRIDE: I checked the triggering scenario and verified the regression test.
+```
+
+The explanation after the prefix must contain at least 20 characters. Then rerun
+the workflow from Actions on `main`. The check records who accepted the change.
+The author's own approval, bot reviews, stale/dismissed approvals, and approvals
+without that explicit explanation do not qualify. Outstanding changes-requested
+reviews prevent an override. An override does not bypass Java CI or any GitHub
+branch rule. API/configuration failures require repair rather than an override.
+
+Approval submission alone does not rerun this workflow. A new commit invalidates
+the override. Review results also verify that head and base are unchanged before
+publishing success. Keep GitHub's up-to-date branch rule enabled so a later merge
+to `main` cannot leave an old passing review sufficient for merging.
+
+## Review input and limits
+
+The model receives the full PR diff, all current Java production/test sources,
+changed supported text files, deleted-file contents, and the base branch's README,
+detailed game rules, and course requirements. PR descriptions/comments are not
+used as instructions. Repository content is explicitly treated as untrusted data.
+Credentials are only HTTP authorization headers, never model input.
+
+Limits are 60 changed files, 100 KB per file, 100 KB of diff, and 600 KB of complete
+serialized context. Oversized context is escalated, not silently truncated. Model
+output must be complete JSON, name every changed file exactly once, use valid
+file/line locations, and have a verdict consistent with its findings. These checks
+validate the response format; they cannot prove that the model understood every
+line or found every bug. Prompt injection and inaccurate model judgments remain
+reasons to retain human review for consequential changes.
+
+## Trust boundary and maintenance
+
+`pull_request_target` runs the default-branch workflow. Checkout has credentials
+disabled. The reviewer fetches PR Git objects and reads blobs/diffs; it never
+checks out or executes PR code, installs its dependencies, or gives the model
+tools. The review token has read access to contents/PRs and write access to checks;
+it has no contents-write permission. The separate ordinary Java CI runs code
+without the DeepSeek secret.
+
+Review feedback appears in the check report, not as a formal approving review or
+a stream of PR comments. Do not grant the model an API key with repository-write
+permissions. Users with repository administration or workflow-writing access
+still control the surrounding GitHub configuration; this is not protection
+against a malicious repository administrator.
+
+Run the offline tests (no key or network calls required):
+
+```text
+python -I -m unittest discover -s .github/ai-review -p 'test_*.py' -v
+```
+
+They are included in the required `Java build and tests` aggregate. They test
+response validation, coverage declarations, protected paths, overrides, stale
+commits, missing credentials, failure handling, and real Git snapshot collection.
+
+References: [DeepSeek JSON output](https://api-docs.deepseek.com/guides/json_mode/),
+[DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/),
+[GitHub pull_request_target](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_target),
+[GitHub check runs](https://docs.github.com/en/rest/checks/runs).
