@@ -87,10 +87,12 @@ public final class SwingView implements GameView {
             root.removeAll();
     
             JPanel titleScreen = new DungeonBackdrop();
-            titleScreen.setBorder(new EmptyBorder(60, 80, 60, 80));
+            titleScreen.setBorder(new EmptyBorder(20, 40, 20, 40));
     
             JPanel content = transparent(new GridBagLayout());
-            JPanel menu = transparent(new GridLayout(0, 1, 0, 18));
+            JPanel menu = new JPanel();
+            menu.setOpaque(false);
+            menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
     
             JLabel title = label("JavaDungeon", 48, GOLD);
             JLabel subtitle = label(
@@ -112,18 +114,37 @@ public final class SwingView implements GameView {
     
             exit.setName("exit-game");
     
+            title.setAlignmentX(Component.CENTER_ALIGNMENT);
+            subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+            hero.setAlignmentX(Component.CENTER_ALIGNMENT);
+            
+            start.setAlignmentX(Component.CENTER_ALIGNMENT);
+            exit.setAlignmentX(Component.CENTER_ALIGNMENT);
+            
+            start.setMaximumSize(new Dimension(320, 50));
+            exit.setMaximumSize(new Dimension(320, 50));
+            
             menu.add(title);
+            menu.add(Box.createVerticalStrut(8));
             menu.add(subtitle);
+            menu.add(Box.createVerticalStrut(20));
             menu.add(hero);
+            menu.add(Box.createVerticalStrut(24));
             menu.add(start);
-    
+            menu.add(Box.createVerticalStrut(12));
+            
             if (history != null) {
                 JButton historyButton = button(
                         "History", null, 1, this::showHistory);
+            
                 historyButton.setName("title-history");
+                historyButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+                historyButton.setMaximumSize(new Dimension(320, 50));
+            
                 menu.add(historyButton);
+                menu.add(Box.createVerticalStrut(12));
             }
-    
+            
             menu.add(exit);
             content.add(menu);
             titleScreen.add(content, BorderLayout.CENTER);
