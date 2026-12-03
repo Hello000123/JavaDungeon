@@ -127,3 +127,17 @@ enforce process timeouts, and use a temporary user home to protect personal hist
 The `.gitignore` excludes compiled classes, JARs, distribution ZIPs, temporary files,
 IDE settings, local configuration, and local lecture-note PDFs. Build the executable
 from the source after cloning.
+
+## AI pull request review
+
+The DeepSeek reviewer adds an **AI review** check with pass, changes-needed, or
+human-review outcomes. It reads PR code without executing it and reports concrete
+findings and suggested regression tests. Sensitive changes require an explicit
+maintainer review; API failures or incomplete output never count as approval.
+Its offline safety tests are included in **Java build and tests**.
+
+Setup requires the `DEEPSEEK_API_KEY` repository Actions secret and the workflow
+merged into `main`. Keep human approvals during the initial trial; requiring the
+AI check and changing approval rules is a separate repository-setting step.
+See [AI review setup and policy](.github/ai-review/README.md) for activation,
+human overrides, data sent to DeepSeek, and limitations.
