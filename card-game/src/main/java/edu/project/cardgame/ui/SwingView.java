@@ -164,14 +164,36 @@ public final class SwingView implements GameView {
             PixelArt art = card instanceof BlockCard ? PixelArt.SHIELD
                     : card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard
                     ? PixelArt.SWORD : PixelArt.MAGIC;
-            JButton play = button("<html><center>" + escape(card.getName()) + "<br>" + card.getCost() + " MP<br><div style='width:72pt; text-align:center; font-size:9pt; font-weight:normal'>"
-                    + escape(card.getDescription()) + "</div></center></html>",
+            boolean enoughMp = card.getCost() <= player.getMp();
+            // Highlight card selection and indicate insufficient MP using different colors.
+            boolean selected = aiming && i == selectedCard;
+            
+            String costColor = enoughMp ? "#F3EDD9" : "#EF6461";
+            String textColor = selected ? "#E8BA75" : "#F3EDD9";
+            
+            JButton play = button(
+                    "<html><center>"
+                    + "<font color='" + textColor + "'>"
+                    + escape(card.getName()) + "</font><br>"
+                    + "<font color='" + costColor + "'>"
+                    + card.getCost() + " MP</font><br>"
+                    + "<div style='width:72pt; text-align:center; "
+                    + "font-size:9pt; font-weight:normal; color:#F3EDD9'>"
+                    + escape(card.getDescription())
+                    + "</div></center></html>",
                     art, 2, () -> done.accept(index));
+            
             play.setName("card-" + i);
             play.setToolTipText(card.getDescription());
             play.getAccessibleContext().setAccessibleDescription(card.getDescription());
-            play.setEnabled(!aiming && card.getCost() <= player.getMp());
-            if (aiming && i == selectedCard) { play.setBorder(BorderFactory.createLineBorder(GOLD, 3)); }
+            play.setEnabled(!aiming && enoughMp);
+            
+            if (selected) {
+                play.setBorder(BorderFactory.createLineBorder(GOLD, 3));
+            } else if (!enoughMp) {
+                play.setBorder(BorderFactory.createLineBorder(new Color(0xEF6461), 2));
+            }
+            
             cards.add(play);
         }
         JButton action = button(aiming ? "Cancel" : "End turn", null, 1, () -> done.accept(END_TURN));
