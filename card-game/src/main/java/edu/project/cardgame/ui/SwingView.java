@@ -164,16 +164,20 @@ public final class SwingView implements GameView {
             PixelArt art = card instanceof BlockCard ? PixelArt.SHIELD
                     : card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard
                     ? PixelArt.SWORD : PixelArt.MAGIC;
+            // Card button states:
+            // Available: normal background with white MP text.
+            // Insufficient MP: red MP text and disabled button.
+            // Selected: gold border with normal background.
+            // Unselected during targeting: grey background and disabled button.
             boolean enoughMp = card.getCost() <= player.getMp();
-            // Highlight card selection and indicate insufficient MP using different colors.
             boolean selected = aiming && i == selectedCard;
+            boolean inactive = aiming && !selected;
             
             String costColor = enoughMp ? "#F3EDD9" : "#EF6461";
-            String textColor = selected ? "#E8BA75" : "#F3EDD9";
             
             JButton play = button(
                     "<html><center>"
-                    + "<font color='" + textColor + "'>"
+                    + "<font color='#F3EDD9'>"
                     + escape(card.getName()) + "</font><br>"
                     + "<font color='" + costColor + "'>"
                     + card.getCost() + " MP</font><br>"
@@ -185,13 +189,22 @@ public final class SwingView implements GameView {
             
             play.setName("card-" + i);
             play.setToolTipText(card.getDescription());
-            play.getAccessibleContext().setAccessibleDescription(card.getDescription());
+            play.getAccessibleContext().setAccessibleDescription(
+                    card.getDescription());
+            
             play.setEnabled(!aiming && enoughMp);
             
+            // Highlight the selected card and grey out other cards.
+            play.setOpaque(true);
+            play.setContentAreaFilled(true);
+            
             if (selected) {
+                play.setBackground(PANEL);
                 play.setBorder(BorderFactory.createLineBorder(GOLD, 3));
-            } else if (!enoughMp) {
-                play.setBorder(BorderFactory.createLineBorder(new Color(0xEF6461), 2));
+            } else if (inactive) {
+                play.setBackground(new Color(0x606060));
+            } else {
+                play.setBackground(PANEL);
             }
             
             cards.add(play);
