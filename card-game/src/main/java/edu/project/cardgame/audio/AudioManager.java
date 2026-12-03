@@ -36,8 +36,7 @@ public final class AudioManager {
         stopMusic();
 
         try {
-            URL url = AudioManager.class.getResource(
-                    "/audio/" + filename);
+            URL url = AudioManager.class.getResource(filename);
 
             if (url == null) {
                 System.err.println("Audio file not found: " + filename);
