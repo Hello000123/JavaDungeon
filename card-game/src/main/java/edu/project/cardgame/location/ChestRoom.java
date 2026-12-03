@@ -1,8 +1,7 @@
 package edu.project.cardgame.location;
 
-import edu.project.cardgame.card.AttackCard;
 import edu.project.cardgame.card.Card;
-import edu.project.cardgame.card.WeakAttackCard;
+import edu.project.cardgame.card.CardRewards;
 import edu.project.cardgame.character.Player;
 import edu.project.cardgame.ui.GameView;
 import edu.project.cardgame.ui.Menus;
@@ -22,7 +21,7 @@ public final class ChestRoom extends Location {
             view.showMessage("Upgrade applied. HP: " + player.getHp() + "/" + player.getMaxHp()
                     + ", maximum MP: " + player.getMaxMp());
         } else {
-            List<Card> cards = List.of(new AttackCard("Crushing Blow", 2, 20), new WeakAttackCard());
+            List<Card> cards = CardRewards.rareChoices();
             int choice = Menus.choose(view, "CHEST RARE CARD", cards.stream().map(Menus::cardLabel).toList());
             if (choice == GameView.QUIT) { return RoomResult.QUIT; }
             player.getDeck().addCard(cards.get(choice));
