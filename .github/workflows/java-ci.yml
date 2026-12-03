@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test:
-    name: Java build and tests
+  linux-tests:
+    name: Linux build and regression tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -27,7 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Compile, run behavioral tests, and package
+      - name: Compile and package
         working-directory: card-game
         shell: bash
         run: |
@@ -37,8 +37,52 @@ jobs:
           find src/test/java -name '*.java' | sort > build/test-sources.txt
           javac --release 21 -encoding UTF-8 -Xlint:all -Werror -d build/classes @build/main-sources.txt
           javac --release 21 -encoding UTF-8 -Xlint:all -Werror -cp build/classes -d build/test-classes @build/test-sources.txt
-          java -ea -cp build/classes:build/test-classes edu.project.cardgame.BattleTests
           jar --create --file build/card-game-adventure.jar --main-class edu.project.cardgame.app.Main -C build/classes .
+      - name: Behavioral regression tests
+        working-directory: card-game
+        run: java -ea -cp build/card-game-adventure.jar:build/test-classes edu.project.cardgame.BattleTests
+      - name: Packaged JAR launch tests
+        working-directory: card-game
+        run: java -ea -cp build/test-classes edu.project.cardgame.PackagedJarSmoke build/card-game-adventure.jar
       - name: Swing navigation smoke tests
         working-directory: card-game
-        run: xvfb-run -a java -ea -cp build/classes:build/test-classes edu.project.cardgame.SwingSmoke
+        run: xvfb-run -a java -ea -cp build/card-game-adventure.jar:build/test-classes edu.project.cardgame.SwingSmoke
+
+  windows-tests:
+    name: Windows build and regression tests
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: PowerShell build and behavioral regression tests
+        working-directory: card-game
+        shell: powershell
+        run: .\build.ps1
+      - name: Packaged JAR launch tests
+        working-directory: card-game
+        shell: powershell
+        run: |
+          & "$env:JAVA_HOME/bin/java.exe" -ea -cp build/test-classes edu.project.cardgame.PackagedJarSmoke build/card-game-adventure.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  # Keep the existing required check name and include every platform in its result.
+  build-test:
+    name: Java build and tests
+    needs: [linux-tests, windows-tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all test jobs to pass
+        env:
+          LINUX_RESULT: ${{ needs.linux-tests.result }}
+          WINDOWS_RESULT: ${{ needs.windows-tests.result }}
+        run: |
+          test "$LINUX_RESULT" = success
+          test "$WINDOWS_RESULT" = success

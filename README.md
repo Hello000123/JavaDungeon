@@ -102,6 +102,28 @@ are described in the detailed README.
 
 ## Version control
 
+Every PR to `main` runs Java 21 checks on Linux and Windows. Windows uses the
+documented `card-game/build.ps1` build; both platforms run the behavioral
+regression suites and launch the packaged JAR in isolated temporary folders.
+Linux also runs Swing navigation tests against the packaged classes under Xvfb.
+The existing **Java build and tests** check succeeds only when both platform
+jobs pass. Require that check in the branch protection/ruleset for `main`.
+
+For every bug fix, add a test for the triggering scenario to the relevant suite
+and register it in its runner. Verify that it fails with the buggy behavior and
+passes with the fix. The PR template records that evidence; CI executes the
+tests, but cannot determine whether each fix has adequate regression coverage.
+
+After building, run the packaged JAR checks locally from `card-game`:
+
+```powershell
+java -ea -cp build/test-classes edu.project.cardgame.PackagedJarSmoke build/card-game-adventure.jar
+```
+
+These checks cover history-only startup, console startup with quit or EOF,
+invalid/missing seeds, and unknown options. They check exit codes and output,
+enforce process timeouts, and use a temporary user home to protect personal history.
+
 The `.gitignore` excludes compiled classes, JARs, distribution ZIPs, temporary files,
 IDE settings, local configuration, and local lecture-note PDFs. Build the executable
 from the source after cloning.
