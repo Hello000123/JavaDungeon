@@ -1,0 +1,5 @@
+AI review end-to-end validation
+
+This temporary documentation-only change exercises the Java CI completion trigger
+and the DeepSeek reviewer on a current PR commit. It changes no game behavior.
+The validation PR will be closed without merging after its check is inspected.
