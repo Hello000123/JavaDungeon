@@ -35,6 +35,7 @@ public final class BattleTests {
         test("Next turn restores MP, draws cards and retains unused block", BattleTests::nextTurn);
         test("Already finished initial states need no input", BattleTests::initialResults);
         test("Cancelling a target spends no card or MP", BattleTests::cancelTarget);
+        test("Cancel then retry preserves Empower and consumes it exactly once", BattleTests::cancelThenRetry);
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
         test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
         passed += RewardStatusTests.runAll();
@@ -282,6 +283,44 @@ public final class BattleTests {
         };
         view.target = enemies -> null;
         new BattleController(player, List.of(enemy), view).run();
+    }
+
+    private static void cancelThenRetry() {
+        Card empower = new DoubleAttackCard("Empower", 1);
+        Card first = new AttackCard("First", 1, 6);
+        Card second = new AttackCard("Second", 1, 6);
+        Player player = player(List.of(empower, first, second));
+        CountingEnemy enemy = new CountingEnemy("Target", 100, 2);
+        TestView view = new TestView();
+        int[] choices = {0};
+        int[] targets = {0};
+        view.target = enemies -> targets[0]++ == 0 ? null : enemy;
+        view.choose = hand -> {
+            switch (choices[0]++) {
+                case 0: return hand.indexOf(empower);
+                case 1: return hand.indexOf(first);
+                case 2:
+                    check(player.getMp() == 2 && hand.contains(first) && hand.contains(second)
+                            && player.getDeck().getDiscardPileSize() == 1 && enemy.getHp() == 100
+                            && player.getStatusDescriptions().size() == 1 && enemy.actions == 0,
+                            "Cancellation preserves resources, Empower and the current turn");
+                    return hand.indexOf(first);
+                case 3:
+                    check(player.getMp() == 1 && !hand.contains(first) && enemy.getHp() == 88
+                            && player.getDeck().getDiscardPileSize() == 2
+                            && player.getStatusDescriptions().isEmpty(),
+                            "Retry pays once and doubles exactly one attack");
+                    return hand.indexOf(second);
+                default:
+                    check(hand.isEmpty() && player.getMp() == 0 && enemy.getHp() == 82
+                            && player.getDeck().getDiscardPileSize() == 3 && enemy.actions == 0,
+                            "Following attack has normal damage and no extra turn was taken");
+                    return GameView.QUIT;
+            }
+        };
+        check(new BattleController(player, List.of(enemy), view).run() == BattleResult.PLAYER_QUIT,
+                "Cancel/retry scenario exits normally");
+        check(choices[0] == 5 && targets[0] == 3, "Every regression step was exercised");
     }
 
     private static void consoleInput() {
