@@ -20,6 +20,12 @@ public interface GameView {
     }
     void showBattle(Player player, List<Enemy> enemies);
 
+    default void onPlayerAttack() { }
+    default void onPlayerHurt() { }
+    /** Show one enemy action. Return false if the view was closed, which cancels the battle. */
+    default boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                    int hpLost, int blockLost, boolean attacked) { return true; }
+
     /** Return a zero-based hand index, END_TURN, or QUIT. */
     int chooseCard(List<Card> hand);
 

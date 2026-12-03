@@ -27,7 +27,7 @@ public final class RoomFactory {
                     ? new CombatRoom("Slime encounter", List.of(Slime.big()))
                     : new CombatRoom("Forest encounter", List.of(
                     new Goblin("Goblin A", 14, 4), new Goblin("Goblin B", 16, 4), new Guard("Guard", 24, 7)));
-            case CHEST -> new ChestRoom();
+            case CHEST -> new ChestRoom(random);
             case REST -> new RestRoom();
             case BOSS -> new CombatRoom("Hydra", List.of(new Hydra()), true);
         };

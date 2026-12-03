@@ -55,6 +55,11 @@ public final class Main {
             FutureTask<SwingView> window = new FutureTask<>(() -> new SwingView(history));
             SwingUtilities.invokeAndWait(window);
             SwingView view = window.get();
+            // Wait for the player to press Start Game.
+            if (!view.showTitleScreen()) {
+                view.finish(edu.project.cardgame.combat.BattleResult.PLAYER_QUIT);
+                return;
+            }
             view.finish(new GameController(view, random, history::record).start());
         }
     }

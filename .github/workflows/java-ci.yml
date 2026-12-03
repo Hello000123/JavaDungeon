@@ -37,6 +37,7 @@ jobs:
           find src/main/java -name '*.java' | sort > build/main-sources.txt
           find src/test/java -name '*.java' | sort > build/test-sources.txt
           javac --release 21 -encoding UTF-8 -Xlint:all -Werror -d build/classes @build/main-sources.txt
+          if [ -d src/main/resources ]; then cp -R src/main/resources/. build/classes/; fi
           javac --release 21 -encoding UTF-8 -Xlint:all -Werror -cp build/classes -d build/test-classes @build/test-sources.txt
           jar --create --file build/card-game-adventure.jar --main-class edu.project.cardgame.app.Main -C build/classes .
       - name: Behavioral regression tests
