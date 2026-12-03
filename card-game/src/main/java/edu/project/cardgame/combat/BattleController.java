@@ -86,7 +86,9 @@ public final class BattleController {
                     result = checkResult();
                 }
                 if (phase == BattlePhase.ENEMY_TURN && result == BattleResult.ONGOING) {
-                    runEnemyTurns();
+                    if (!runEnemyTurns()) {
+                        return BattleResult.PLAYER_QUIT;
+                    }
                     result = checkResult();
                 }
             }
@@ -169,7 +171,8 @@ public final class BattleController {
         phase = BattlePhase.ENEMY_TURN;
     }
 
-    private void runEnemyTurns() {
+    /** Returns false if the view cancelled (was closed) during an enemy action. */
+    private boolean runEnemyTurns() {
         view.showMessage("\n--- Enemy turn ---");
         // Enemies born during this phase act from the next enemy phase onward.
         for (Enemy enemy : getEnemies()) {
@@ -209,9 +212,12 @@ public final class BattleController {
             if (attacked) {
                 view.onPlayerHurt();
             }
-            view.showEnemyAction(player, getEnemies(), enemy, intent, hpLost, blockLost, attacked);
+            if (!view.showEnemyAction(player, getEnemies(), enemy, intent, hpLost, blockLost, attacked)) {
+                return false; // View closed during the animation: stop all remaining enemy actions.
+            }
             enemy.onTurnEnd();
         }
+        return true;
     }
 
     private void spawnReplacements(Enemy defeated) {

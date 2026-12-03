@@ -39,6 +39,7 @@ public final class BattleTests {
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
         test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
         test("Combat notifies attack and hurt sound callbacks accurately", BattleTests::combatSoundCallbacks);
+        test("Closing during an enemy animation quits without defeat or history", BattleTests::closeDuringEnemyAnimation);
         passed += RewardStatusTests.runAll();
         passed += RareCardSeedTests.runAll();
         passed += AdventureTests.runAll();
@@ -390,9 +391,10 @@ public final class BattleTests {
         TestView view = new TestView() {
             @Override public void onPlayerAttack() { attacks[0]++; }
             @Override public void onPlayerHurt() { hurts[0]++; }
-            @Override public void showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
-                                                  int hpLost, int blockLost, boolean attacked) {
+            @Override public boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                     int hpLost, int blockLost, boolean attacked) {
                 animated.add(actor.getName() + ":" + attacked + ":" + hpLost + ":" + blockLost);
+                return true;
             }
         };
         view.choose = hand -> switch (step[0]++) {
@@ -410,6 +412,41 @@ public final class BattleTests {
                 "Goblin:true:0:4", "Guard:false:0:0",
                 "Goblin:true:3:1", "Guard:true:7:0")),
                 "Enemies animate one by one in order with exact damage/block deltas: " + animated);
+    }
+
+    private static void closeDuringEnemyAnimation() {
+        // Battle level: closing during the first enemy's animation stops the remaining enemies.
+        Player p = new Player("Player", 5, 3, new Deck(List.of(new AttackCard("Strike", 1, 1)), new Random(1)));
+        CountingEnemy first = new CountingEnemy("First", 30, 4);
+        CountingEnemy second = new CountingEnemy("Second", 30, 4);
+        int[] animations = {0};
+        TestView view = new TestView() {
+            @Override public boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                     int hpLost, int blockLost, boolean attacked) {
+                animations[0]++;
+                return false; // Window closed during this animation.
+            }
+        };
+        view.choose = hand -> GameView.END_TURN;
+        BattleResult result = new BattleController(p, List.of(first, second), view).run();
+        check(result == BattleResult.PLAYER_QUIT, "Closing during an enemy animation quits instead of losing");
+        check(first.actions == 1 && second.actions == 0 && animations[0] == 1 && p.getHp() == 1,
+                "Remaining enemies do not act after the window closes");
+
+        // Full run: the window closes while the player is alive; no history entry may be created.
+        List<edu.project.cardgame.history.RunSummary> runs = new ArrayList<>();
+        int[] enemyTurns = {0};
+        TestView closing = new TestView() {
+            @Override public boolean showEnemyAction(Player player, List<Enemy> enemies, Enemy actor, String intent,
+                                                     int hpLost, int blockLost, boolean attacked) {
+                return ++enemyTurns[0] < 6; // Close during the sixth enemy action.
+            }
+            @Override public int chooseOption(String title, List<String> options) { return QUIT; }
+        };
+        closing.choose = hand -> GameView.END_TURN;
+        BattleResult full = new edu.project.cardgame.app.GameController(closing, new Random(4096), runs::add).start();
+        check(full == BattleResult.PLAYER_QUIT && runs.isEmpty(),
+                "Closing during an animation records no run history: " + full + " " + runs);
     }
 
     private static int indexOf(List<Card> hand, String name) {

@@ -56,7 +56,7 @@ public final class SwingView implements GameView {
     private CompletableFuture<Integer> pending;
     private CompletableFuture<Void> activeAnimation;
     private Timer activeTimer;
-    private boolean closed;
+    private volatile boolean closed;
     private final RunHistory history;
 
     // Game-thread state. The EDT reads it only while the controller waits for input or animation.
@@ -228,8 +228,8 @@ public final class SwingView implements GameView {
     }
 
     /** Animate each enemy's action one by one; blocks the game thread until finished. */
-    @Override public void showEnemyAction(Player current, List<Enemy> encounter, Enemy actor, String intent,
-                                          int hpLost, int blockLost, boolean attacked) {
+    @Override public boolean showEnemyAction(Player current, List<Enemy> encounter, Enemy actor, String intent,
+                                             int hpLost, int blockLost, boolean attacked) {
         CompletableFuture<Void> done = new CompletableFuture<>();
         int postHp = current.getHp();
         int maxHp = current.getMaxHp();
@@ -353,6 +353,7 @@ public final class SwingView implements GameView {
             timer.start();
         });
         done.join();
+        return !closed; // A window closed during the animation cancels the whole battle.
     }
 
     @Override public int chooseCard(List<Card> cards) {
