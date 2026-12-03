@@ -1,12 +1,16 @@
 package edu.project.cardgame.ui;
 
+import edu.project.cardgame.audio.AudioManager;
 import edu.project.cardgame.card.*;
 import edu.project.cardgame.character.*;
 import edu.project.cardgame.combat.BattleResult;
 import edu.project.cardgame.history.RunHistory;
 import edu.project.cardgame.history.RunSummary;
-import edu.project.cardgame.audio.AudioManager;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayDeque;
@@ -15,6 +19,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javax.swing.*;
+import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
@@ -22,16 +27,30 @@ import javax.swing.table.DefaultTableModel;
 public final class SwingView implements GameView {
     private static final Color NIGHT = new Color(0x121925);
     private static final Color PANEL = new Color(0x263344);
+    private static final Color PANEL_BORDER = new Color(0x586675);
     private static final Color LIGHT = new Color(0xf3edd9);
     private static final Color GOLD = new Color(0xe8ba75);
     private static final Color MINT = new Color(0xa9d3b5);
+
+    private static final Color ATTACK_BG = new Color(0x4b242d);
+    private static final Color ATTACK_BORDER = new Color(0xd96b6b);
+    private static final Color DEFENSE_BG = new Color(0x1e3b4e);
+    private static final Color DEFENSE_BORDER = new Color(0x5ca9d6);
+    private static final Color HEAL_BG = new Color(0x1e4437);
+    private static final Color HEAL_BORDER = new Color(0x5ec496);
+    private static final Color SKILL_BG = new Color(0x34294a);
+    private static final Color SKILL_BORDER = new Color(0x9e84d6);
+    private static final Color DISABLED_MP_BG = new Color(0x2e1f23);
+    private static final Color DISABLED_MP_BORDER = new Color(0x6e3a3e);
+    private static final Color INACTIVE_BG = new Color(0x2b323d);
+    private static final Color TARGET_BG = new Color(0x3d222b);
 
     // This mouse-driven game has no text entry and does not need a native IME context.
     private final JFrame frame = new JFrame("JavaDungeon") {
         private static final long serialVersionUID = 1L;
         @Override public java.awt.im.InputContext getInputContext() { return null; }
     };
-    private final JPanel root = new JPanel(new BorderLayout(0, 12));
+    private final JPanel root = new JPanel(new BorderLayout(0, 8));
     private CompletableFuture<Integer> pending;
     private boolean closed;
     private final RunHistory history;
@@ -59,7 +78,7 @@ public final class SwingView implements GameView {
             }
         });
         root.setBackground(NIGHT);
-        root.setBorder(new EmptyBorder(16, 20, 16, 20));
+        root.setBorder(new EmptyBorder(10, 14, 10, 14));
         frame.setContentPane(root);
         frame.setMinimumSize(new Dimension(840, 600));
         frame.setSize(1080, 750);
@@ -72,6 +91,7 @@ public final class SwingView implements GameView {
         SwingUtilities.invokeLater(() -> {
             if (closed) { answer.complete(QUIT); return; }
             pending = answer;
+            clearShortcuts();
             try {
                 draw.accept(answer::complete);
                 root.revalidate();
@@ -83,52 +103,70 @@ public final class SwingView implements GameView {
         return answer.join();
     }
 
+    private void clearShortcuts() {
+        root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).clear();
+        root.getActionMap().clear();
+    }
+
+    private void bindShortcut(int keyCode, String actionKey, Runnable action) {
+        root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(keyCode, 0), actionKey);
+        root.getActionMap().put(actionKey, new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+            @Override public void actionPerformed(ActionEvent e) {
+                action.run();
+            }
+        });
+    }
+
+    private void bindDigitShortcut(int index, Runnable action) {
+        if (index < 0 || index > 8) { return; }
+        String key = "digit-" + index;
+        bindShortcut(KeyEvent.VK_1 + index, key, action);
+        bindShortcut(KeyEvent.VK_NUMPAD1 + index, key + "-num", action);
+    }
+
     // Display the title screen before starting the game.
     public boolean showTitleScreen() {
         // Play the title screen background music.
         AudioManager.playTitle();
-        
+
         return prompt(done -> {
             root.removeAll();
-    
+
             JPanel titleScreen = new DungeonBackdrop();
             titleScreen.setBorder(new EmptyBorder(20, 40, 20, 40));
-    
+
             JPanel content = transparent(new GridBagLayout());
             JPanel menu = new JPanel();
             menu.setOpaque(false);
             menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
-    
+
             JLabel title = label("JavaDungeon", 48, GOLD);
-            JLabel subtitle = label(
-                    "A Card-Based Dungeon Adventure", 16, LIGHT);
-    
+            JLabel subtitle = label("A Card-Based Dungeon Adventure", 16, LIGHT);
+
             JLabel hero = label("", 16, LIGHT);
             attachIcon(hero, PixelArt.HERO, 8);
-    
-            JButton start = button("Start Game", null, 1,
-                    () -> done.accept(0));
-    
+
+            JButton start = button("Start Game", null, 1, () -> done.accept(0));
             start.setName("start-game");
-            start.setBackground(new Color(0x287D46));
-            start.setOpaque(true);
-            start.setContentAreaFilled(true);
-    
-            JButton exit = button("Exit Game", null, 1,
-                    () -> done.accept(QUIT));
-    
+            styleButton(start, new Color(0x287D46), new Color(0x65C785), 2, 10, 18);
+
+            JButton exit = button("Exit Game", null, 1, () -> done.accept(QUIT));
             exit.setName("exit-game");
-    
+
             title.setAlignmentX(Component.CENTER_ALIGNMENT);
             subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
             hero.setAlignmentX(Component.CENTER_ALIGNMENT);
-            
             start.setAlignmentX(Component.CENTER_ALIGNMENT);
             exit.setAlignmentX(Component.CENTER_ALIGNMENT);
-            
-            start.setMaximumSize(new Dimension(320, 50));
-            exit.setMaximumSize(new Dimension(320, 50));
-            
+
+            Dimension buttonSize = new Dimension(300, 46);
+            start.setPreferredSize(buttonSize);
+            start.setMaximumSize(buttonSize);
+            exit.setPreferredSize(buttonSize);
+            exit.setMaximumSize(buttonSize);
+
             menu.add(title);
             menu.add(Box.createVerticalStrut(8));
             menu.add(subtitle);
@@ -137,30 +175,28 @@ public final class SwingView implements GameView {
             menu.add(Box.createVerticalStrut(24));
             menu.add(start);
             menu.add(Box.createVerticalStrut(12));
-            
+
             if (history != null) {
-                JButton historyButton = button(
-                        "History", null, 1, this::showHistory);
-            
+                JButton historyButton = button("History", null, 1, this::showHistory);
                 historyButton.setName("title-history");
                 historyButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-                historyButton.setMaximumSize(new Dimension(320, 50));
-            
+                historyButton.setPreferredSize(buttonSize);
+                historyButton.setMaximumSize(buttonSize);
+
                 menu.add(historyButton);
                 menu.add(Box.createVerticalStrut(12));
             }
-            
+
             menu.add(exit);
             content.add(menu);
             titleScreen.add(content, BorderLayout.CENTER);
             root.add(titleScreen, BorderLayout.CENTER);
-    
         }) != QUIT;
     }
-    
+
     @Override public void beginRoom(Player current, int number, String name) {
         player = current;
-        room = "Room " + number + "   /   " + name;
+        room = "Room " + number + "  /  " + name;
         messages.clear();
     }
 
@@ -172,16 +208,24 @@ public final class SwingView implements GameView {
     @Override public void showBattle(Player current, List<Enemy> encounter) {
         player = current;
         enemies = List.copyOf(encounter);
-    
+
         // Switch music according to the enemy type.
         boolean bossBattle = encounter.stream()
                 .anyMatch(enemy -> enemy instanceof Hydra);
-    
+
         if (bossBattle) {
             AudioManager.playBoss();
         } else {
             AudioManager.playBattle();
         }
+    }
+
+    @Override public void onPlayerAttack() {
+        AudioManager.playAttack();
+    }
+
+    @Override public void onPlayerHurt() {
+        AudioManager.playHurt();
     }
 
     @Override public int chooseCard(List<Card> cards) {
@@ -197,24 +241,35 @@ public final class SwingView implements GameView {
 
     private void battle(List<Enemy> targets, IntConsumer done) {
         boolean aiming = !targets.isEmpty();
-        JPanel stage = scene(aiming ? "Choose a target for " + hand.get(selectedCard).getName() : "Your turn");
-        JPanel row = transparent(new GridLayout(1, 0, 10, 0));
+        String targetKeys = targets.size() == 1 ? "press 1" : "1-" + targets.size();
+        String headerTitle = aiming
+                ? "Select target for " + hand.get(selectedCard).getName() + " (click enemy, " + targetKeys + ", or Esc)"
+                : "Your turn — click Attack / Defense card (keys 1-" + hand.size() + ", E to end)";
+        JPanel stage = scene(headerTitle);
+        JPanel row = transparent(new GridLayout(1, 0, 12, 0));
         for (Enemy enemy : enemies) {
             if (!enemy.isAlive()) { continue; }
             JPanel tile = transparent(new BorderLayout(0, 3));
-            JLabel intent = label("<html><center>" + escape(enemy.getIntent()) + "</center></html>", 14, GOLD);
+            JLabel intent = label("<html><center>" + escape(enemy.getIntent()) + "</center></html>", 13, GOLD);
             tile.add(intent, BorderLayout.NORTH);
             int target = targets.indexOf(enemy);
             PixelArt sprite = enemy instanceof Hydra ? PixelArt.HYDRA : enemy instanceof Slime ? PixelArt.SLIME
                     : enemy instanceof Guard ? PixelArt.GUARD : PixelArt.GOBLIN;
-            int scale = enemy instanceof Slime && enemy.getMaxHp() == 10 ? 4 : 6;
+            int scale = enemy instanceof Slime && enemy.getMaxHp() == 10 ? 4 : 5;
             JComponent portrait;
             if (target >= 0) {
-                JButton pick = button(enemy.getName(), sprite, scale, () -> done.accept(target));
+                String targetLabel = "<html><center><font color='#F3EDD9'>[" + (target + 1) + "] "
+                        + escape(enemy.getName())
+                        + "</font><br><font color='#E8BA75' size='2'>CLICK TO ATTACK</font></center></html>";
+                JButton pick = button(targetLabel, sprite, scale, () -> done.accept(target));
                 pick.setName("target-" + target);
+                int padV = enemy instanceof Hydra ? 2 : 5;
+                int padH = enemy instanceof Hydra ? 8 : 12;
+                styleButton(pick, TARGET_BG, GOLD, 2, padV, padH);
+                bindDigitShortcut(target, () -> done.accept(target));
                 portrait = pick;
             } else {
-                JLabel idle = label(enemy.getName(), 16, LIGHT);
+                JLabel idle = label(enemy.getName(), 15, LIGHT);
                 attachIcon(idle, sprite, scale);
                 portrait = idle;
             }
@@ -225,17 +280,18 @@ public final class SwingView implements GameView {
             }
             tile.add(portrait, BorderLayout.CENTER);
             String effects = String.join(" / ", enemy.getStatusDescriptions());
-            JPanel vitals = transparent(new BorderLayout(0, 4));
+            JPanel vitals = transparent(new BorderLayout(8, 3));
             JProgressBar hp = new JProgressBar(0, enemy.getMaxHp());
             hp.setValue(enemy.getHp());
             hp.setStringPainted(true);
             hp.setString("HP " + enemy.getHp() + "/" + enemy.getMaxHp());
             hp.setForeground(new Color(0x83b493));
             hp.setBackground(PANEL);
+            hp.setBorderPainted(false);
             vitals.add(hp, BorderLayout.CENTER);
-            vitals.add(label("Block " + enemy.getBlock(), 13, MINT), BorderLayout.EAST);
+            vitals.add(label("Block " + enemy.getBlock(), 12, enemy.getBlock() > 0 ? GOLD : MINT), BorderLayout.EAST);
             if (!effects.isEmpty()) {
-                vitals.add(label("<html><center>" + escape(effects) + "</center></html>", 12, GOLD), BorderLayout.SOUTH);
+                vitals.add(label("<html><center>" + escape(effects) + "</center></html>", 11, GOLD), BorderLayout.SOUTH);
             }
             tile.add(vitals, BorderLayout.SOUTH);
             JPanel slot = transparent(new GridBagLayout());
@@ -244,72 +300,82 @@ public final class SwingView implements GameView {
         }
         stage.add(row, BorderLayout.CENTER);
 
-        JPanel cards = transparent(new GridLayout(1, 0, 6, 0));
+        JPanel cards = transparent(new GridLayout(1, 0, 8, 0));
+        boolean anyPlayable = false;
         for (int i = 0; i < hand.size(); i++) {
             int index = i;
             Card card = hand.get(i);
-            PixelArt art = card instanceof BlockCard ? PixelArt.SHIELD
-                    : card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard
-                    ? PixelArt.SWORD : PixelArt.MAGIC;
-            // Card button states:
-            // Available: normal dark blue background.
-            // Insufficient MP: dark red background and disabled.
-            // Selected: normal background with a gold border.
-            // Unselected during targeting: grey background and disabled.
+            boolean isDefense = card instanceof BlockCard;
+            boolean isAttack = card instanceof AttackCard || card instanceof AreaAttackCard || card instanceof WeakAttackCard;
+            boolean isHeal = card instanceof HealCard;
+            PixelArt art = isDefense ? PixelArt.SHIELD : isAttack ? PixelArt.SWORD
+                    : isHeal ? PixelArt.HEART : PixelArt.MAGIC;
+            String roleTag = isDefense ? "DEFENSE"
+                    : card instanceof AreaAttackCard ? "AOE ATTACK"
+                    : isAttack ? "ATTACK"
+                    : isHeal ? "HEAL" : "SKILL";
+            String roleColor = isDefense ? "#7FD0FA"
+                    : isAttack ? "#FF9494"
+                    : isHeal ? "#7FE3B2" : "#C9B3FF";
+
             boolean enoughMp = card.getCost() <= player.getMp();
+            if (enoughMp) { anyPlayable = true; }
             boolean selected = aiming && i == selectedCard;
             boolean inactive = aiming && !selected;
-            
+
+            String mpColor = enoughMp ? "#E8BA75" : "#FF7B7B";
+            String textColor = inactive ? "#9AA5B4" : enoughMp ? "#F3EDD9" : "#BCA3A6";
+            String descColor = inactive ? "#8B95A3" : enoughMp ? "#D8E1EC" : "#9E8487";
+
             JButton play = button(
                     "<html><center>"
-                    + "<font color='#F3EDD9'>"
-                    + escape(card.getName()) + "</font><br>"
-                    + card.getCost() + " MP<br>"
-                    + "<div style='width:72pt; text-align:center; "
-                    + "font-size:9pt; font-weight:normal; color:#F3EDD9'>"
+                    + "<span style='font-size:8pt; color:" + roleColor + "'>[" + (i + 1) + "] " + roleTag + "</span><br>"
+                    + "<b style='font-size:10pt; color:" + textColor + "'>" + escape(card.getName()) + "</b><br>"
+                    + "<b style='font-size:9pt; color:" + mpColor + "'>" + card.getCost() + " MP</b><br>"
+                    + "<div style='width:90pt; text-align:center; font-size:8pt; font-weight:normal; color:" + descColor + "'>"
                     + escape(card.getDescription())
                     + "</div></center></html>",
                     art, 2, () -> done.accept(index));
-            
-            play.setName("card-" + i);
-            play.setToolTipText(card.getDescription());
-            play.getAccessibleContext().setAccessibleDescription(
-                    card.getDescription());
 
+            play.setName("card-" + i);
+            play.setToolTipText(card.getName() + " (" + card.getCost() + " MP) - " + card.getDescription());
+            play.getAccessibleContext().setAccessibleDescription(card.getDescription());
             play.setEnabled(!aiming && enoughMp);
-            
-            // Highlight the selected card and grey out other cards.
-            play.setOpaque(true);
-            play.setContentAreaFilled(true);
-            
+
+            Color baseBg = isDefense ? DEFENSE_BG : isAttack ? ATTACK_BG : isHeal ? HEAL_BG : SKILL_BG;
+            Color baseBorder = isDefense ? DEFENSE_BORDER : isAttack ? ATTACK_BORDER : isHeal ? HEAL_BORDER : SKILL_BORDER;
+
             if (selected) {
-                play.setBackground(PANEL);
-                play.setBorder(BorderFactory.createLineBorder(GOLD, 3));
+                styleButton(play, baseBg, GOLD, 3, 6, 6);
             } else if (inactive) {
-                play.setBackground(new Color(0x606060));
+                styleButton(play, INACTIVE_BG, new Color(0x47515E), 1, 6, 6);
             } else if (!enoughMp) {
-                play.setBackground(new Color(0x702828));
+                styleButton(play, DISABLED_MP_BG, DISABLED_MP_BORDER, 1, 6, 6);
             } else {
-                play.setBackground(PANEL);
+                styleButton(play, baseBg, baseBorder, 2, 6, 6);
+                bindDigitShortcut(index, () -> done.accept(index));
             }
-            
+
             cards.add(play);
         }
-        JButton action = button(aiming ? "Cancel" : "End turn",
-        null, 1, () -> done.accept(END_TURN));
 
+        String actionText = aiming ? "<html><center>Cancel<br><font size='2' color='#E8BA75'>[Esc]</font></center></html>"
+                : "<html><center>End turn<br><font size='2' color='#A9D3B5'>[E]</font></center></html>";
+        JButton action = button(actionText, null, 1, () -> done.accept(END_TURN));
         action.setName(aiming ? "cancel" : "end-turn");
-        
-        // Highlight the End turn button when no MP remains.
-        if (!aiming && player.getMp() == 0) {
-            action.setBackground(new Color(0x287D46));
-            action.setForeground(Color.WHITE);
-            action.setOpaque(true);
-            action.setContentAreaFilled(true);
-            action.setBorder(BorderFactory.createLineBorder(
-                    new Color(0x65C785), 2));
+        action.setPreferredSize(new Dimension(112, 120));
+
+        if (aiming) {
+            styleButton(action, new Color(0x4A3326), GOLD, 2, 8, 10);
+            bindShortcut(KeyEvent.VK_ESCAPE, "cancel-target", () -> done.accept(END_TURN));
+        } else {
+            bindShortcut(KeyEvent.VK_E, "end-turn", () -> done.accept(END_TURN));
+            if (!anyPlayable) {
+                styleButton(action, new Color(0x287D46), new Color(0x65C785), 2, 8, 10);
+                action.setForeground(Color.WHITE);
+            }
         }
-        
+
         footer(cards, action);
     }
 
@@ -317,32 +383,92 @@ public final class SwingView implements GameView {
         return prompt(done -> {
             boolean route = title.startsWith("NEXT ROOM");
             JPanel stage = scene(route ? "Choose your route" : title);
-            JPanel choices = transparent(new GridLayout(1, 0, 18, 0));
+            JPanel choices = transparent(new GridLayout(1, 0, 14, 0));
+            int textWidthPt = options.size() >= 4 ? 105 : 135;
+            int cardHeight = route ? 200 : 210;
+
             for (int i = 0; i < options.size(); i++) {
                 int index = i;
                 String option = options.get(i);
-                PixelArt icon = switch (option) {
-                    case "Normal enemy" -> PixelArt.GOBLIN;
-                    case "Chest room" -> PixelArt.CHEST;
-                    case "Rest room" -> PixelArt.FIRE;
-                    case "Boss room" -> PixelArt.HYDRA;
-                    default -> title.startsWith("CHEST") ? PixelArt.CHEST : PixelArt.MAGIC;
-                };
-                JButton pick = button("<html><center>" + escape(option) + "</center></html>", icon, route ? 6 : 4,
-                        () -> done.accept(index));
+                OptionStyle style = optionStyle(title, option);
+                String formatted = formatOptionHtml(i, option, style.tagColor, style.tag, textWidthPt);
+                JButton pick = button(formatted, style.icon, route ? 5 : 4, () -> done.accept(index));
                 pick.setName("option-" + i);
+                pick.setPreferredSize(new Dimension(10, cardHeight));
+                styleButton(pick, style.bg, style.border, 2, 12, 10);
+                bindDigitShortcut(index, () -> done.accept(index));
                 choices.add(pick);
             }
-            stage.add(choices, BorderLayout.CENTER);
+            JPanel centered = transparent(new GridBagLayout());
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            gbc.weightx = 1.0;
+            int sideMargin = options.size() <= 2 ? 120 : 12;
+            gbc.insets = new Insets(0, sideMargin, 0, sideMargin);
+            centered.add(choices, gbc);
+            stage.add(centered, BorderLayout.CENTER);
             footer(null, null);
         });
+    }
+
+    private record OptionStyle(PixelArt icon, Color bg, Color border, String tag, String tagColor) { }
+
+    private static OptionStyle optionStyle(String title, String option) {
+        String lower = option.toLowerCase();
+        if (option.equals("Normal enemy")) {
+            return new OptionStyle(PixelArt.GOBLIN, ATTACK_BG, ATTACK_BORDER, "BATTLE", "#FF9494");
+        }
+        if (option.equals("Chest room")) {
+            return new OptionStyle(PixelArt.CHEST, new Color(0x3D3422), GOLD, "TREASURE", "#E8BA75");
+        }
+        if (option.equals("Rest room")) {
+            return new OptionStyle(PixelArt.FIRE, HEAL_BG, HEAL_BORDER, "RECOVER", "#7FE3B2");
+        }
+        if (option.equals("Boss room")) {
+            return new OptionStyle(PixelArt.HYDRA, new Color(0x4A1D28), new Color(0xF06A6A), "BOSS", "#FF8585");
+        }
+        if (option.equals("Not choose")) {
+            return new OptionStyle(PixelArt.MAGIC, INACTIVE_BG, PANEL_BORDER, "SKIP", "#A8B5C4");
+        }
+        if (lower.contains("block")) {
+            return new OptionStyle(PixelArt.SHIELD, DEFENSE_BG, DEFENSE_BORDER, "DEFENSE", "#7FD0FA");
+        }
+        if (lower.contains("restore") || lower.contains("hp/mp") || lower.contains("maximum hp")) {
+            return new OptionStyle(PixelArt.HEART, HEAL_BG, HEAL_BORDER, "UPGRADE / HEAL", "#7FE3B2");
+        }
+        if (lower.contains("maximum mp")) {
+            return new OptionStyle(PixelArt.GEM, DEFENSE_BG, DEFENSE_BORDER, "UPGRADE", "#7FD0FA");
+        }
+        if (lower.contains("damage") || lower.contains("attack")) {
+            return new OptionStyle(PixelArt.SWORD, ATTACK_BG, ATTACK_BORDER, "ATTACK", "#FF9494");
+        }
+        if (title.startsWith("CHEST")) {
+            return new OptionStyle(PixelArt.CHEST, new Color(0x3B3224), GOLD, "REWARD", "#E8BA75");
+        }
+        return new OptionStyle(PixelArt.MAGIC, SKILL_BG, SKILL_BORDER, "SKILL", "#C9B3FF");
+    }
+
+    private static String formatOptionHtml(int index, String option, String tagColor, String tag, int widthPt) {
+        int split = option.indexOf(": ");
+        String badge = "<span style='font-size:9pt; color:" + tagColor + "'>[" + (index + 1) + "] " + tag + "</span><br>";
+        if (split > 0) {
+            String head = option.substring(0, split);
+            String desc = option.substring(split + 2);
+            return "<html><div style='width:" + widthPt + "pt; text-align:center'>" + badge
+                    + "<b style='font-size:11pt; color:#FFFFFF'>" + escape(head) + "</b><br><br>"
+                    + "<span style='font-size:9pt; font-weight:normal; color:#DCE6F2'>"
+                    + escape(desc) + "</span></div></html>";
+        }
+        return "<html><div style='width:" + widthPt + "pt; text-align:center'>" + badge
+                + "<b style='font-size:11pt; color:#FFFFFF'>"
+                + escape(option) + "</b></div></html>";
     }
 
     @Override public boolean showRest(Player current, int healed) {
         return prompt(done -> {
             JPanel stage = scene("Rest room");
             JLabel fire = label("Recovered " + healed + " HP", 18, GOLD);
-            attachIcon(fire, PixelArt.FIRE, 8);
+            attachIcon(fire, PixelArt.FIRE, 7);
             stage.add(fire, BorderLayout.CENTER);
             footer(null, button("Continue", null, 1, () -> done.accept(0)));
         }) != QUIT;
@@ -374,10 +500,13 @@ public final class SwingView implements GameView {
 
     private JPanel scene(String title) {
         root.removeAll();
-        JPanel header = transparent(new BorderLayout());
-        header.add(label(title, 21, LIGHT), BorderLayout.WEST);
-        JPanel tools = transparent(new FlowLayout(FlowLayout.RIGHT, 12, 0));
-        tools.add(label(room, 14, GOLD));
+        JPanel header = transparent(new BorderLayout(12, 0));
+        int titleSize = title.length() > 38 ? 16 : 19;
+        JLabel titleLabel = label(title, titleSize, LIGHT);
+        titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        header.add(titleLabel, BorderLayout.CENTER);
+        JPanel tools = transparent(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        tools.add(label(room, 13, GOLD));
         if (history != null) {
             JButton historyButton = button("History", null, 1, this::showHistory);
             historyButton.setName("history");
@@ -396,9 +525,9 @@ public final class SwingView implements GameView {
         header.add(tools, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
         JPanel stage = new DungeonBackdrop();
-        stage.setBorder(new EmptyBorder(18, 24, 8, 24));
-        JLabel hero = label("Adventurer", 14, LIGHT);
-        attachIcon(hero, PixelArt.HERO, 5);
+        stage.setBorder(new EmptyBorder(10, 16, 6, 16));
+        JLabel hero = label("Adventurer", 13, LIGHT);
+        attachIcon(hero, PixelArt.HERO, 4);
         stage.add(hero, BorderLayout.SOUTH);
         root.add(stage, BorderLayout.CENTER);
         return stage;
@@ -454,7 +583,7 @@ public final class SwingView implements GameView {
     }
 
     private void footer(JPanel cards, JButton action) {
-        JPanel footer = transparent(new BorderLayout(12, 8));
+        JPanel footer = transparent(new BorderLayout(10, 6));
         JPanel stats = transparent(new GridLayout(3, 1, 0, 2));
         stats.add(stat(PixelArt.HEART, "HP " + player.getHp() + "/" + player.getMaxHp()));
         stats.add(stat(PixelArt.GEM, "MP " + player.getMp() + "/" + player.getMaxMp()));
@@ -472,7 +601,7 @@ public final class SwingView implements GameView {
     }
 
     private static JLabel stat(PixelArt icon, String text) {
-        JLabel label = label(text, 15, MINT);
+        JLabel label = label(text, 14, MINT);
         label.setIcon(icon.icon(2));
         label.setHorizontalAlignment(SwingConstants.LEFT);
         return label;
@@ -490,8 +619,9 @@ public final class SwingView implements GameView {
 
     private static JLabel label(String text, int size, Color colour) {
         JLabel label = new JLabel(text, SwingConstants.CENTER);
-        label.setFont(new Font(Font.MONOSPACED, Font.BOLD, size));
+        label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
         label.setForeground(colour);
+        label.setBorder(new EmptyBorder(0, 2, 0, 4));
         return label;
     }
 
@@ -501,25 +631,64 @@ public final class SwingView implements GameView {
         label.setVerticalTextPosition(SwingConstants.BOTTOM);
     }
 
+    private static void styleButton(JButton button, Color bg, Color borderColor, int thickness, int padV, int padH) {
+        button.setBackground(bg);
+        Border normal = BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(borderColor, thickness),
+                new EmptyBorder(padV, padH, padV, padH));
+        Border hover = BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(GOLD, thickness),
+                new EmptyBorder(padV, padH, padV, padH));
+        button.setBorder(normal);
+        button.putClientProperty("baseBg", bg);
+        button.putClientProperty("hoverBg", brighten(bg));
+        button.putClientProperty("normalBorder", normal);
+        button.putClientProperty("hoverBorder", hover);
+    }
+
+    private static Color brighten(Color c) {
+        return new Color(
+                Math.min(255, c.getRed() + 24),
+                Math.min(255, c.getGreen() + 24),
+                Math.min(255, c.getBlue() + 24));
+    }
+
     private static JButton button(String title, PixelArt art, int scale, Runnable action) {
         JButton button = new JButton(title);
-        button.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
-        button.setBackground(PANEL);
+        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         button.setForeground(LIGHT);
-        button.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(0x586675), 2),
-                new EmptyBorder(8, 8, 8, 8)));
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        styleButton(button, PANEL, PANEL_BORDER, 2, 8, 10);
         if (art != null) {
             button.setIcon(art.icon(scale));
             button.setHorizontalTextPosition(SwingConstants.CENTER);
             button.setVerticalTextPosition(SwingConstants.BOTTOM);
         }
+        button.addMouseListener(new MouseAdapter() {
+            @Override public void mouseEntered(MouseEvent e) {
+                if (!button.isEnabled()) { return; }
+                Color hoverBg = (Color) button.getClientProperty("hoverBg");
+                Border hoverBorder = (Border) button.getClientProperty("hoverBorder");
+                if (hoverBg != null) { button.setBackground(hoverBg); }
+                if (hoverBorder != null) { button.setBorder(hoverBorder); }
+            }
+            @Override public void mouseExited(MouseEvent e) {
+                Color baseBg = (Color) button.getClientProperty("baseBg");
+                Border normalBorder = (Border) button.getClientProperty("normalBorder");
+                if (baseBg != null) { button.setBackground(baseBg); }
+                if (normalBorder != null) { button.setBorder(normalBorder); }
+            }
+        });
         button.addActionListener(event -> action.run());
         return button;
     }
 
     private static final class DungeonBackdrop extends JPanel {
         private static final long serialVersionUID = 1L;
-        DungeonBackdrop() { super(new BorderLayout(0, 12)); }
+        DungeonBackdrop() { super(new BorderLayout(0, 8)); }
         @Override protected void paintComponent(Graphics g) {
             super.paintComponent(g);
             int floor = getHeight() * 3 / 4;

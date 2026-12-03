@@ -20,6 +20,9 @@ public interface GameView {
     }
     void showBattle(Player player, List<Enemy> enemies);
 
+    default void onPlayerAttack() { }
+    default void onPlayerHurt() { }
+
     /** Return a zero-based hand index, END_TURN, or QUIT. */
     int chooseCard(List<Card> hand);
 

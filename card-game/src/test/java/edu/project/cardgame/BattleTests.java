@@ -38,6 +38,7 @@ public final class BattleTests {
         test("Cancel then retry preserves Empower and consumes it exactly once", BattleTests::cancelThenRetry);
         test("Console handles invalid input, cancel, quit and EOF", BattleTests::consoleInput);
         test("Console clears accepted actions and keeps current prompts and results", BattleTests::consoleRefresh);
+        test("Combat notifies attack and hurt sound callbacks accurately", BattleTests::combatSoundCallbacks);
         passed += RewardStatusTests.runAll();
         passed += RareCardSeedTests.runAll();
         passed += AdventureTests.runAll();
@@ -378,6 +379,36 @@ public final class BattleTests {
         return new Player("Player", 30, 3, new Deck(cards, new Random(1)));
     }
 
+    private static void combatSoundCallbacks() {
+        Player p = player(List.of(new BlockCard("Defend", 1, 5), new AttackCard("Strike", 1, 6)));
+        Goblin goblin = new Goblin("Goblin", 20, 4);
+        int[] attacks = {0};
+        int[] hurts = {0};
+        int[] step = {0};
+        TestView view = new TestView() {
+            @Override public void onPlayerAttack() { attacks[0]++; }
+            @Override public void onPlayerHurt() { hurts[0]++; }
+        };
+        view.choose = hand -> switch (step[0]++) {
+            case 0 -> indexOf(hand, "Defend"); // Defense should not trigger attack SFX; blocks Goblin's 4 dmg (no hurt SFX)
+            case 1 -> GameView.END_TURN;
+            case 2 -> indexOf(hand, "Strike"); // Attack triggers attack SFX
+            case 3 -> GameView.END_TURN;       // Block (1) + 4 dmg -> player takes 3 HP dmg (triggers hurt SFX)
+            default -> GameView.QUIT;
+        };
+        BattleResult result = new BattleController(p, List.of(goblin), view).run();
+        check(result == BattleResult.PLAYER_QUIT, "Test run ended by quit");
+        check(attacks[0] == 1, "Attack callback fires once for Strike and not for Defend");
+        check(hurts[0] == 1, "Hurt callback fires only when player loses HP");
+    }
+
+    private static int indexOf(List<Card> hand, String name) {
+        for (int i = 0; i < hand.size(); i++) {
+            if (hand.get(i).getName().equals(name)) { return i; }
+        }
+        throw new AssertionError("Missing card in hand: " + name);
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) { throw new AssertionError(message); }
     }
@@ -408,7 +439,7 @@ public final class BattleTests {
         @Override public String getIntent() { return "Attack for " + getBaseDamage(); }
     }
 
-    private static final class TestView implements GameView {
+    private static class TestView implements GameView {
         private Function<List<Card>, Integer> choose = hand -> QUIT;
         private Function<List<Enemy>, Enemy> target = enemies -> enemies.get(0);
         private final List<String> messages = new ArrayList<>();

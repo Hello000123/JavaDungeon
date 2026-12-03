@@ -130,6 +130,9 @@ public final class BattleController {
         player.spendMana(card.getCost());
         card.applyToTargets(player, targets); // One cost and one effect dispatch, even for AOE.
         player.getDeck().discard(card);
+        if (card.getTargetType() == TargetType.ENEMY || card.getTargetType() == TargetType.ALL_ENEMIES) {
+            view.onPlayerAttack();
+        }
         view.showMessage("Played " + card.getName() + ".");
         for (int i = 0; i < targets.size(); i++) {
             Combatant victim = targets.get(i);
@@ -197,6 +200,9 @@ public final class BattleController {
             int oldHp = player.getHp();
             int oldBlock = player.getBlock();
             enemy.takeTurn(player); // Dynamic dispatch: Goblin and Guard differ.
+            if (player.getHp() < oldHp) {
+                view.onPlayerHurt();
+            }
             view.showMessage(enemy.getName() + ": " + intent + ". Player HP " + oldHp
                     + " -> " + player.getHp() + ", block " + oldBlock + " -> " + player.getBlock() + ".");
             enemy.onTurnEnd();
