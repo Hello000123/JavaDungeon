@@ -60,7 +60,10 @@ public final class Main {
                 view.finish(edu.project.cardgame.combat.BattleResult.PLAYER_QUIT);
                 return;
             }
-            view.finish(new GameController(view, random, history::record).start());
+            boolean playAgain;
+            do {
+                playAgain = view.finish(new GameController(view, random, history::record).start());
+            } while (playAgain);
         }
     }
 }

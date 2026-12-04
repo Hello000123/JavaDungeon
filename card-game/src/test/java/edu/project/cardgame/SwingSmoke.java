@@ -33,6 +33,7 @@ public final class SwingSmoke {
             optionReadability();
             cardReadability();
             historyNavigation();
+            replayAdventure();
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
             clickNamed("start-game");
             JButton strike = clickNamedCard("Strike");
@@ -95,12 +96,42 @@ public final class SwingSmoke {
             FutureTask<Boolean> rest = background(() -> restView.showRest(p, 0));
             click(button -> button.getText().equals("Continue"));
             if (!rest.get(5, TimeUnit.SECONDS)) { throw new AssertionError("Rest cancelled"); }
-            FutureTask<Void> finish = background(() -> { restView.finish(BattleResult.PLAYER_WON); return null; });
+            FutureTask<Boolean> finish = background(() -> restView.finish(BattleResult.PLAYER_WON));
             waitForText("The Hydra has fallen.");
+            clickNamed("play-again");
+            if (!finish.get(5, TimeUnit.SECONDS)) { throw new AssertionError("Victory replay refused"); }
+            restView.beginRoom(p, 1, "New adventure");
+            FutureTask<Boolean> defeat = background(() -> restView.finish(BattleResult.PLAYER_LOST));
+            waitForText("Your adventure has ended.");
             click(button -> button.getText().equals("Close"));
-            finish.get(5, TimeUnit.SECONDS);
+            if (defeat.get(5, TimeUnit.SECONDS)) { throw new AssertionError("Close requested replay"); }
             System.out.println("PASS Swing card, cancel, target, split, end turn, reward, route, close, area attack, rest and victory");
         } finally { closeWindow(); }
+    }
+
+    private static void replayAdventure() throws Exception {
+        FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
+        clickNamed("start-game");
+        for (int adventure = 0; adventure < 2; adventure++) {
+            waitForText("HP 60/60");
+            waitForText("MP 3/3");
+            waitForText("Block 0");
+            waitForText("Room 1");
+            for (int turn = 0; turn < 100; turn++) {
+                JButton action = clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName())
+                        || "play-again".equals(b.getName()));
+                if ("play-again".equals(action.getName())) { break; }
+                if (turn == 99) { throw new AssertionError("Run did not end"); }
+            }
+        }
+        waitForText("HP 60/60");
+        clickNamed("history");
+        waitForText("Completed runs, newest first");
+        assertHistoryRows(2);
+        clickNamed("history-back");
+        closeWindow();
+        run.get(5, TimeUnit.SECONDS);
+        System.out.println("PASS repeated defeat replay resets stats and room, preserves history, and exits on close");
     }
 
     private static void optionReadability() throws Exception {
@@ -330,10 +361,10 @@ public final class SwingSmoke {
 
     // The controller redraws asynchronously after a choice. The old buttons can
     // remain enabled briefly, even though their prompt is already complete.
-    private static void clickAndWaitForSceneChange(Predicate<JButton> match) throws Exception {
+    private static JButton clickAndWaitForSceneChange(Predicate<JButton> match) throws Exception {
         JButton clicked = click(match);
         for (int i = 0; i < 250; i++) {
-            if (!onEdt(clicked::isShowing)) { return; }
+            if (!onEdt(clicked::isShowing)) { return clicked; }
             Thread.sleep(20);
         }
         throw new AssertionError("Scene did not change after clicking " + clicked.getName());
