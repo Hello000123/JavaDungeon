@@ -36,22 +36,19 @@ public final class SwingSmoke {
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
             clickNamed("start-game");
             JButton strike = clickNamedCard("Strike");
-            if (!strike.getText().contains("Deal 50 damage")) { throw new AssertionError("Missing visible Strike rules"); }
+            if (!strike.getText().contains("Deal 6 damage")) { throw new AssertionError("Missing visible Strike rules"); }
             clickNamed("cancel");
             waitForButton(b -> "card-0".equals(b.getName()) && b != strike);
             waitForText("MP 3/3");
             clickNamedCard("Defend");
             waitForText("Block 5");
-            clickNamedCard("Strike");
-            clickNamed("target-0");
-            waitForText("Slime (small) A");
-            clickNamedCard("Strike");
-            clickNamed("target-0");
-            clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName()));
-            for (int turn = 0; turn < 12; turn++) {
+            boolean sawSplit = false;
+            for (int action = 0; action < 60; action++) {
                 JButton choice = waitForButton(b -> "option-0".equals(b.getName()) || isCard(b, "Strike")
                         || "end-turn".equals(b.getName()));
                 if ("option-0".equals(choice.getName())) { break; }
+                sawSplit |= onEdt(() -> elements().stream().anyMatch(c -> c instanceof JLabel l
+                        && l.getText().contains("Slime (small) A")));
                 if (hasPlayableStrike()) {
                     clickAndWaitForSceneChange(b -> isCard(b, "Strike"));
                     clickAndWaitForSceneChange(b -> "target-0".equals(b.getName()));
@@ -59,6 +56,7 @@ public final class SwingSmoke {
                     clickAndWaitForSceneChange(b -> "end-turn".equals(b.getName()));
                 }
             }
+            if (!sawSplit) { throw new AssertionError("Missing small slime after split"); }
             waitForText("LEVEL REWARD");
             clickNamed("option-2");
             waitForText("Choose your route");
@@ -78,14 +76,15 @@ public final class SwingSmoke {
                     || p.getMp() != 2) { throw new AssertionError("Area attack did not resolve once"); }
             var hydra = new edu.project.cardgame.character.Hydra();
             Player tester = new Player("Adventurer", 60, 3, new Deck(List.of(
-                    new edu.project.cardgame.card.AttackCard("Strike", 0, 50)), new Random(2)));
+                    new edu.project.cardgame.card.AttackCard("Strike", 1, 6)), new Random(2)));
+            hydra.takeDamage(34); // One normal Strike now crosses the first 40-HP threshold.
             view.beginRoom(tester, 2, "Hydra");
             FutureTask<BattleResult> bossFight = background(() -> new BattleController(tester, List.of(hydra), view).run());
             clickNamedCard("Strike");
             JButton boss = waitForButton(bn -> "target-0".equals(bn.getName()));
             if (!boss.getIcon().toString().equals("9-headed Hydra")) { throw new AssertionError("Full Hydra portrait"); }
             clickNamed("target-0");
-            waitForText("Attack for 3 x 8");
+            waitForText("Attack for 1 x 8");
             boolean eightHeads = onEdt(() -> elements().stream().anyMatch(c -> c instanceof JLabel l
                     && l.getIcon() != null && l.getIcon().toString().equals("8-headed Hydra")));
             if (!eightHeads) { throw new AssertionError("Damaged Hydra portrait"); }

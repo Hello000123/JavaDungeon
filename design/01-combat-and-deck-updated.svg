@@ -9,8 +9,8 @@
 <text x="66" y="213" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Goblin attacks every turn. Guard alternates +6 block and attack.</text>
 <text x="66" y="235" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Slime alternates Weak-inflicting bite (2t big / 1t small) &amp; heavy;</text>
 <text x="66" y="257" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  big Slime splits into two small Slimes via spawnOnDeath().</text>
-<text x="66" y="279" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Hydra (450 HP, 9 heads) is the active dungeon boss in RoomFactory:</text>
-<text x="66" y="301" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  loses 1 head per 50 HP lost; rejects debuffs; alternates bites/fortify.</text>
+<text x="66" y="279" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Hydra (360 HP, 9 heads) is the active dungeon boss in RoomFactory:</text>
+<text x="66" y="301" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  loses 1 head per 40 HP lost; rejects debuffs; alternates bites/fortify.</text>
 <text x="66" y="323" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Boss cycles attack -&gt; +8 blk -&gt; 2x heavy (used in BattleTests).</text>
 <rect x="773" y="115" width="580" height="706" fill="#ffffff" stroke="#52647a" stroke-width="1.5"/>
 <rect x="774" y="116" width="578" height="45" fill="#E8F0FE" stroke="none"/>
@@ -101,7 +101,7 @@
 <rect x="1703" y="1371" width="459" height="45" fill="#E8F0FE" stroke="none"/>
 <line x1="1702" y1="1415" x2="2163" y2="1415" stroke="#9eacc0" stroke-width="1"/>
 <text x="1716" y="1400" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">Hydra</text>
-<text x="1716" y="1442" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} HP_PER_HEAD: int = 50</text>
+<text x="1716" y="1442" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} HP_PER_HEAD: int = 40</text>
 <text x="1716" y="1465" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- heads: int = 9</text>
 <text x="1716" y="1488" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- damageTowardNextHead: int</text>
 <text x="1716" y="1511" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- bonusDamage: int</text>

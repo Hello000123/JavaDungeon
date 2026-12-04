@@ -4,8 +4,9 @@ A Java Swing deck-building dungeon game for the EE3206 group project.
 
 ## How to win
 
-**Defeat the boss, the 450 HP Hydra, to win.** Each surviving head attacks once,
-and its bites grow stronger every other turn. You can pass up any boss offer.
+**Defeat the boss, the 360 HP Hydra, to win.** Each surviving head attacks once,
+starting at 1 damage per bite. On even turns it gains 20 block and adds 3 damage
+to each future bite. Every 40 HP lost costs it one head. You can pass up any boss offer.
 Choose normal fights to build your deck, visit chests to increase maximum HP or
 MP or take a rare card, and use rest rooms to recover. When you have enough HP
 to survive its bites and enough damage to knock off heads, choose the boss room.
@@ -14,9 +15,7 @@ A normal combat victory lets you take or skip a card. Rest rooms heal up to 10 H
 and return you directly to route selection. Each chest offers one reward of your
 choice, either a stat upgrade or a rare card. Defeating the boss ends the run.
 
-**Temporary playtest setting:** Each starting Strike costs 1 MP and deals **50**
-base damage. Its normal damage is **6**. Restore `STARTING_STRIKE_DAMAGE` in
-`GameController.java` to 6 after testing. The route advice above describes normal balance.
+Each starting Strike costs 1 MP and deals 6 base damage.
 
 ## Build and play
 

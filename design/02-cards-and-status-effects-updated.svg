@@ -193,7 +193,7 @@
 <text x="1786" y="1485" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">+ getDescription(): String</text>
 <rect x="1772" y="1545" width="760" height="226" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
 <text x="1788" y="1573" font-family="Consolas,monospace" font-size="16" font-weight="bold" font-style="normal" fill="#203047">CARD &amp; REWARD POOLS</text>
-<text x="1788" y="1599" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Starter deck (12): 6x Strike (1 MP, 50/6 dmg), 4x Defend (1 MP, 5 blk),</text>
+<text x="1788" y="1599" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Starter deck (12): 6x Strike (1 MP, 6 dmg), 4x Defend (1 MP, 5 blk),</text>
 <text x="1788" y="1621" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  Empower (DoubleAttackCard, 1 MP), Poison (1 MP, 3 dmg x 3 turns).</text>
 <text x="1788" y="1643" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">Standard reward pool (pick 2): Whirlwind (1 MP, 5 AOE), Firestorm (2 MP,</text>
 <text x="1788" y="1665" font-family="Consolas,monospace" font-size="15" font-weight="normal" font-style="normal" fill="#203047">  12 AOE), Shield (1 MP, 10 blk), Fortress (2 MP, 25 blk).</text>
