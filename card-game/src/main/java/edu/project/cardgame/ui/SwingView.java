@@ -635,14 +635,15 @@ public final class SwingView implements GameView {
         }) != QUIT;
     }
 
-    public void finish(BattleResult result) {
+    /** Returns true when the player requests a fresh adventure in this window. */
+    public boolean finish(BattleResult result) {
         // Stop background music when the adventure ends.
         AudioManager.stopMusic();
         if (result == BattleResult.PLAYER_QUIT) {
             SwingUtilities.invokeLater(frame::dispose);
-            return;
+            return false;
         }
-        prompt(done -> {
+        int choice = prompt(done -> {
             JPanel stage = scene(result == BattleResult.PLAYER_WON ? "Victory" : "Defeat");
             stage.add(label(result == BattleResult.PLAYER_WON ? "The Hydra has fallen." : "Your adventure has ended.",
                     24, GOLD), BorderLayout.CENTER);
@@ -654,9 +655,23 @@ public final class SwingView implements GameView {
                             ? "Run saved. Open History to view completed runs." : snapshot.status()) + "</html>");
                 }));
             }
-            footer(null, button("Close", null, 1, () -> done.accept(0)));
+            JButton replay = button("Play again", null, 1, () -> done.accept(0));
+            replay.setName("play-again");
+            JPanel actions = transparent(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+            actions.add(replay);
+            actions.add(button("Close", null, 1, () -> done.accept(QUIT)));
+            stage.add(actions, BorderLayout.SOUTH);
+            footer(null, null);
         });
+        if (choice == 0) {
+            enemies = List.of();
+            hand = List.of();
+            selectedCard = 0;
+            messages.clear();
+            return true;
+        }
         SwingUtilities.invokeLater(frame::dispose);
+        return false;
     }
 
     private JPanel scene(String title) {

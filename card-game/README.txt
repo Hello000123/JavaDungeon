@@ -23,6 +23,9 @@ runtime libraries or data files. Double-click the JAR to launch Swing if Java
 21+ handles JAR files on your system. Add --console for the terminal version.
 
 RUN HISTORY
+After victory or defeat in Swing, click Play again for a fresh adventure in
+the same window, or Close to exit. Completed runs remain in History.
+
 Click History (Alt+H) during play or on the result screen. Back to game, Escape,
 or closing the history dialog returns to the same prompt, including targeting.
 The read-only table shows newest runs first: local completion time, victory or

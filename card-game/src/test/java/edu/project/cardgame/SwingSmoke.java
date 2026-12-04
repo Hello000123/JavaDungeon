@@ -33,6 +33,8 @@ public final class SwingSmoke {
             optionReadability();
             cardReadability();
             historyNavigation();
+            replayAdventure();
+            replayVictory();
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
             clickNamed("start-game");
             JButton strike = clickNamedCard("Strike");
@@ -101,6 +103,49 @@ public final class SwingSmoke {
             finish.get(5, TimeUnit.SECONDS);
             System.out.println("PASS Swing card, cancel, target, split, end turn, reward, route, close, area attack, rest and victory");
         } finally { closeWindow(); }
+    }
+
+    private static void replayAdventure() throws Exception {
+        FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
+        clickNamed("start-game");
+        for (int adventure = 0; adventure < 2; adventure++) {
+            waitForText("HP 60/60");
+            waitForText("MP 3/3");
+            waitForText("Block 0");
+            waitForText("Room 1");
+            for (int turn = 0; turn < 100; turn++) {
+                JButton action = waitForButton(b -> "end-turn".equals(b.getName())
+                        || "play-again".equals(b.getName()));
+                clickAndWaitForSceneChange(b -> b == action);
+                if ("play-again".equals(action.getName())) { break; }
+                if (turn == 99) { throw new AssertionError("Run did not end"); }
+            }
+        }
+        waitForText("HP 60/60");
+        clickNamed("history");
+        waitForText("Completed runs, newest first");
+        assertHistoryRows(2);
+        clickNamed("history-back");
+        closeWindow();
+        run.get(5, TimeUnit.SECONDS);
+        System.out.println("PASS repeated defeat replay resets stats and room, preserves history, and exits on close");
+    }
+
+    private static void replayVictory() throws Exception {
+        SwingView view = onEdt(SwingView::new);
+        Player player = new Player("Adventurer", 60, 3,
+                new Deck(List.of(new AreaAttackCard("Sweep", 1, 10)), new Random(1)));
+        view.beginRoom(player, 3, "Victory replay test");
+        FutureTask<Boolean> victory = background(() -> view.finish(BattleResult.PLAYER_WON));
+        waitForText("The Hydra has fallen.");
+        clickNamed("play-again");
+        if (!victory.get(5, TimeUnit.SECONDS)) { throw new AssertionError("Victory replay refused"); }
+        view.beginRoom(player, 1, "New adventure");
+        FutureTask<Boolean> defeat = background(() -> view.finish(BattleResult.PLAYER_LOST));
+        waitForText("Your adventure has ended.");
+        click(button -> button.getText().equals("Close"));
+        if (defeat.get(5, TimeUnit.SECONDS)) { throw new AssertionError("Close requested replay"); }
+        System.out.println("PASS victory replay and defeat Close choices");
     }
 
     private static void optionReadability() throws Exception {
