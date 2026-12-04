@@ -73,6 +73,14 @@ public final class SwingView implements GameView {
 
     public SwingView(RunHistory history) {
         this.history = history;
+        // Use the same readable baseline for native Swing controls and dialogs.
+        for (String key : List.of("Label.font", "Button.font", "Table.font", "TableHeader.font",
+                "TextArea.font", "ComboBox.font", "ProgressBar.font", "ToolTip.font")) {
+            Font font = UIManager.getFont(key);
+            if (font != null && font.getSize() < 14) {
+                UIManager.put(key, new javax.swing.plaf.FontUIResource(font.deriveFont(14f)));
+            }
+        }
         frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
@@ -451,10 +459,10 @@ public final class SwingView implements GameView {
 
         JButton play = button(
                 "<html><center>"
-                + "<span style='font-size:8pt; color:" + roleColor + "'>" + roleTag + "</span><br>"
-                + "<b style='font-size:10pt; color:" + textColor + "'>" + escape(card.getName()) + "</b><br>"
-                + "<b style='font-size:9pt; color:" + mpColor + "'>" + card.getCost() + " MP</b><br>"
-                + "<div style='width:90pt; text-align:center; font-size:8pt; font-weight:normal; color:" + descColor + "'>"
+                + "<span style='font-size:14pt; color:" + roleColor + "'>" + roleTag + "</span><br>"
+                + "<b style='font-size:18pt; color:" + textColor + "'>" + escape(card.getName()) + "</b><br>"
+                + "<b style='font-size:14pt; color:" + mpColor + "'>" + card.getCost() + " MP</b><br>"
+                + "<div style='width:120pt; text-align:center; font-size:14pt; font-weight:normal; color:" + descColor + "'>"
                 + escape(card.getDescription())
                 + "</div></center></html>",
                 art, 2, action);
@@ -488,7 +496,7 @@ public final class SwingView implements GameView {
         if (targetIndex >= 0 && done != null) {
             String targetLabel = "<html><center><font color='#F3EDD9'>"
                     + escape(enemy.getName())
-                    + "</font><br><font color='#E8BA75' size='2'>CLICK TO ATTACK</font></center></html>";
+                    + "</font><br><span style='color:#E8BA75; font-size:14pt'>CLICK TO ATTACK</span></center></html>";
             JButton pick = button(targetLabel, sprite, scale, () -> done.accept(targetIndex));
             pick.setName("target-" + targetIndex);
             int padV = enemy instanceof Hydra ? 2 : 5;
@@ -537,7 +545,7 @@ public final class SwingView implements GameView {
             boolean route = title.startsWith("NEXT ROOM");
             JPanel stage = scene(route ? "Choose your route" : title);
             JPanel choices = transparent(new GridLayout(1, 0, 14, 0));
-            int textWidthPt = options.size() >= 4 ? 105 : 135;
+            int textWidthPt = options.size() >= 4 ? 140 : 180;
             int cardHeight = route ? 200 : 210;
 
             for (int i = 0; i < options.size(); i++) {
@@ -547,8 +555,9 @@ public final class SwingView implements GameView {
                 String formatted = formatOptionHtml(option, style.tagColor, style.tag, textWidthPt);
                 JButton pick = button(formatted, style.icon, route ? 5 : 4, () -> done.accept(index));
                 pick.setName("option-" + i);
-                pick.setPreferredSize(new Dimension(10, cardHeight));
                 styleButton(pick, style.bg, style.border, 2, 12, 10);
+                Dimension naturalSize = pick.getPreferredSize();
+                pick.setPreferredSize(new Dimension(naturalSize.width, Math.max(cardHeight, naturalSize.height)));
                 choices.add(pick);
             }
             JPanel centered = transparent(new GridBagLayout());
@@ -602,17 +611,17 @@ public final class SwingView implements GameView {
 
     private static String formatOptionHtml(String option, String tagColor, String tag, int widthPt) {
         int split = option.indexOf(": ");
-        String badge = "<span style='font-size:9pt; color:" + tagColor + "'>" + tag + "</span><br>";
+        String badge = "<span style='font-size:14pt; color:" + tagColor + "'>" + tag + "</span><br>";
         if (split > 0) {
             String head = option.substring(0, split);
             String desc = option.substring(split + 2);
             return "<html><div style='width:" + widthPt + "pt; text-align:center'>" + badge
-                    + "<b style='font-size:11pt; color:#FFFFFF'>" + escape(head) + "</b><br><br>"
-                    + "<span style='font-size:9pt; font-weight:normal; color:#DCE6F2'>"
+                    + "<b style='font-size:18pt; color:#FFFFFF'>" + escape(head) + "</b><br><br>"
+                    + "<span style='font-size:14pt; font-weight:normal; color:#DCE6F2'>"
                     + escape(desc) + "</span></div></html>";
         }
         return "<html><div style='width:" + widthPt + "pt; text-align:center'>" + badge
-                + "<b style='font-size:11pt; color:#FFFFFF'>"
+                + "<b style='font-size:18pt; color:#FFFFFF'>"
                 + escape(option) + "</b></div></html>";
     }
 
@@ -681,7 +690,7 @@ public final class SwingView implements GameView {
         deck.setName("view-deck");
         deck.setEnabled(toolsEnabled && player != null);
         tools.add(deck);
-        header.add(tools, BorderLayout.EAST);
+        header.add(tools, BorderLayout.SOUTH);
         root.add(header, BorderLayout.NORTH);
         JPanel stage = new DungeonBackdrop();
         stage.setBorder(new EmptyBorder(10, 16, 6, 16));
@@ -754,7 +763,17 @@ public final class SwingView implements GameView {
         stats.add(mpStat);
         stats.add(blockStat);
         footer.add(stats, BorderLayout.WEST);
-        if (cards != null) { footer.add(cards, BorderLayout.CENTER); }
+        if (cards != null) {
+            // Keep text at its natural size; scroll instead of squeezing narrow hands.
+            JScrollPane handScroll = new JScrollPane(cards,
+                    ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
+                    ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            handScroll.setBorder(null);
+            handScroll.setOpaque(false);
+            handScroll.getViewport().setOpaque(false);
+            handScroll.getHorizontalScrollBar().setUnitIncrement(32);
+            footer.add(handScroll, BorderLayout.CENTER);
+        }
         if (action != null) { footer.add(action, BorderLayout.EAST); }
         String status = String.join(" / ", player.getStatusDescriptions());
         String recent = String.join("   •   ", messages);
@@ -784,7 +803,7 @@ public final class SwingView implements GameView {
 
     private static JLabel label(String text, int size, Color colour) {
         JLabel label = new JLabel(text, SwingConstants.CENTER);
-        label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
+        label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(14, size)));
         label.setForeground(colour);
         label.setBorder(new EmptyBorder(0, 2, 0, 4));
         return label;
@@ -826,7 +845,7 @@ public final class SwingView implements GameView {
 
     private static JButton button(String title, PixelArt art, int scale, Runnable action) {
         JButton button = new JButton(title);
-        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
         button.setForeground(LIGHT);
         button.setFocusPainted(false);
         button.setOpaque(true);

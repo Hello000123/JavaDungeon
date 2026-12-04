@@ -30,6 +30,8 @@ public final class SwingSmoke {
 
     public static void main(String[] args) throws Exception {
         try {
+            optionReadability();
+            cardReadability();
             historyNavigation();
             FutureTask<Void> run = background(() -> { Main.playSwing(new Random(42)); return null; });
             clickNamed("start-game");
@@ -99,6 +101,146 @@ public final class SwingSmoke {
             finish.get(5, TimeUnit.SECONDS);
             System.out.println("PASS Swing card, cancel, target, split, end turn, reward, route, close, area attack, rest and victory");
         } finally { closeWindow(); }
+    }
+
+    private static void optionReadability() throws Exception {
+        SwingView view = onEdt(SwingView::new);
+        Player player = new Player("Adventurer", 60, 3,
+                new Deck(List.of(new AreaAttackCard("Whirlwind", 1, 5)), new Random(1)));
+        view.beginRoom(player, 1, "Normal enemy - Forest encounter");
+        List<List<String>> menus = List.of(
+                List.of("Fortress (2 MP): Gain 25 block for this fight.",
+                        "Whirlwind (1 MP): Deal 5 damage to ALL living enemies.", "Not choose"),
+                List.of("Poison (1 MP): Poison an enemy: 3 damage for 3 turns, ignores block. Reapply to refresh.",
+                        "Empower (1 MP): Double your next attack. Lasts until used this fight; does not stack.",
+                        "Heal (1 MP): Restore 8 HP.", "Not choose"),
+                List.of("Normal enemy", "Boss room"),
+                List.of("Increase maximum HP by 10", "Increase maximum MP by 1", "Rare card"));
+        try {
+            for (List<String> options : menus) {
+                FutureTask<Integer> choice = background(() -> view.chooseOption("LEVEL REWARD - add one card to your deck", options));
+                JButton first = waitForButton(b -> "option-0".equals(b.getName()));
+                for (var size : List.of(new java.awt.Dimension(1080, 750), new java.awt.Dimension(840, 600))) {
+                    onEdt(() -> {
+                        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(first);
+                        frame.setSize(size);
+                        frame.validate();
+                        assertUiText();
+                        String previewDirectory = System.getProperty("cardgame.previews");
+                        if (previewDirectory != null) {
+                            var directory = java.nio.file.Path.of(previewDirectory);
+                            java.nio.file.Files.createDirectories(directory);
+                            var image = new java.awt.image.BufferedImage(frame.getWidth(), frame.getHeight(),
+                                    java.awt.image.BufferedImage.TYPE_INT_RGB);
+                            var graphics = image.createGraphics();
+                            try { frame.printAll(graphics); } finally { graphics.dispose(); }
+                            javax.imageio.ImageIO.write(image, "png", directory.resolve(
+                                    "options-" + menus.indexOf(options) + "-" + size.width + ".png").toFile());
+                        }
+                        for (Component c : elements()) {
+                            if (c instanceof JButton option && option.getName() != null
+                                    && option.getName().startsWith("option-")) {
+                                var html = (javax.swing.text.View) option.getClientProperty("html");
+                                var insets = option.getInsets();
+                                if (html.getPreferredSpan(javax.swing.text.View.X_AXIS) > option.getWidth() - insets.left - insets.right
+                                        || html.getPreferredSpan(javax.swing.text.View.Y_AXIS) + option.getIcon().getIconHeight()
+                                        + option.getIconTextGap() > option.getHeight() - insets.top - insets.bottom) {
+                                    throw new AssertionError("Clipped reward text at " + size);
+                                }
+                                java.awt.Rectangle bounds = SwingUtilities.convertRectangle(option.getParent(), option.getBounds(), frame.getContentPane());
+                                if (!frame.getContentPane().getBounds().contains(bounds)) {
+                                    throw new AssertionError("Reward outside window at " + size);
+                                }
+                            }
+                        }
+                        return null;
+                    });
+                }
+                clickNamed("option-0");
+                choice.get(5, TimeUnit.SECONDS);
+                onEdt(() -> { ((JFrame) SwingUtilities.getWindowAncestor(first)).getContentPane().removeAll(); return null; });
+            }
+            System.out.println("PASS Readable reward, chest and route options at default and minimum sizes");
+        } finally { closeWindow(); }
+    }
+
+    private static void assertUiText() {
+        for (Component c : elements()) {
+            if (c instanceof JLabel || c instanceof AbstractButton || c instanceof JTable
+                    || c instanceof javax.swing.table.JTableHeader || c instanceof JTextArea
+                    || c instanceof JComboBox<?> || c instanceof JProgressBar) {
+                if (c.getFont().getSize() < 14) { throw new AssertionError("Small UI font: " + c); }
+                if (c instanceof JComponent jc && jc.getClientProperty("html") instanceof javax.swing.text.View html) {
+                    assertReadable(html);
+                }
+            }
+        }
+    }
+
+    private static void cardReadability() throws Exception {
+        SwingView view = onEdt(SwingView::new);
+        try {
+            onEdt(() -> {
+                var factory = SwingView.class.getDeclaredMethod("buildCardButton",
+                        edu.project.cardgame.card.Card.class, boolean.class, boolean.class, Runnable.class);
+                factory.setAccessible(true);
+                for (boolean disabled : new boolean[] {false, true}) {
+                    JButton card = (JButton) factory.invoke(view,
+                            new edu.project.cardgame.card.PoisonCard("Poison", 1, 3, 3),
+                            disabled, false, (Runnable) () -> { });
+                    assertReadable((javax.swing.text.View) card.getClientProperty("html"));
+                }
+                return null;
+            });
+            List<edu.project.cardgame.card.Card> hand = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                hand.add(new edu.project.cardgame.card.PoisonCard("Poison", 1, 3, 3));
+            }
+            Player player = new Player("Adventurer", 60, 3, new Deck(hand, new Random(1)));
+            view.beginRoom(player, 1, "Readability test");
+            view.showBattle(player, List.of(new Goblin("Goblin", 10, 1)));
+            FutureTask<Integer> choice = background(() -> view.chooseCard(hand));
+            waitForButton(b -> "card-0".equals(b.getName()));
+            for (var size : List.of(new java.awt.Dimension(1080, 750), new java.awt.Dimension(840, 600))) {
+                onEdt(() -> {
+                    JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(
+                            elements().stream().filter(c -> "card-0".equals(c.getName())).findFirst().orElseThrow());
+                    frame.setSize(size);
+                    frame.validate();
+                    JButton first = (JButton) elements().stream()
+                            .filter(c -> "card-0".equals(c.getName())).findFirst().orElseThrow();
+                    JScrollPane scroll = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, first);
+                    if (size.width == 1080 && scroll.getHorizontalScrollBar().isVisible()) {
+                        throw new AssertionError("Unnecessary scrollbar when all five cards fit");
+                    }
+                    for (Component component : elements()) {
+                        if (component instanceof JButton card && card.getName() != null
+                                && card.getName().startsWith("card-")) {
+                            if (card.getWidth() < card.getPreferredSize().width
+                                    || card.getHeight() < card.getPreferredSize().height) {
+                                throw new AssertionError("Clipped card at " + size + ": " + card.getSize());
+                            }
+                        }
+                    }
+                    return null;
+                });
+            }
+            clickNamed("view-deck");
+            waitForButton(b -> "deck-close".equals(b.getName()));
+            clickNamed("deck-close");
+            clickNamed("end-turn");
+            choice.get(5, TimeUnit.SECONDS);
+            System.out.println("PASS Readable card fonts and unclipped hands at default and minimum window sizes");
+        } finally { closeWindow(); }
+    }
+
+    private static void assertReadable(javax.swing.text.View view) {
+        if (view instanceof javax.swing.text.GlyphView glyph
+                && glyph.getEndOffset() - glyph.getStartOffset() > 1
+                && glyph.getFont().getSize() < 14) {
+            throw new AssertionError("Card text must render at least 14px: " + glyph.getFont());
+        }
+        for (int i = 0; i < view.getViewCount(); i++) { assertReadable(view.getView(i)); }
     }
 
     private static void historyNavigation() throws Exception {
@@ -203,7 +345,7 @@ public final class SwingSmoke {
     private static JButton click(Predicate<JButton> match) throws Exception {
         JButton button = waitForButton(match);
         onEdt(() -> {
-            if ("history".equals(button.getName())) { SwingUtilities.invokeLater(() -> button.doClick(0)); }
+            if ("history".equals(button.getName()) || "view-deck".equals(button.getName())) { SwingUtilities.invokeLater(() -> button.doClick(0)); }
             else { button.doClick(0); }
             return null;
         });
@@ -214,7 +356,7 @@ public final class SwingSmoke {
         for (int i = 0; i < 250; i++) {
             JButton button = onEdt(() -> elements().stream().filter(JButton.class::isInstance)
                     .map(JButton.class::cast).filter(JButton::isEnabled).filter(match).findFirst().orElse(null));
-            if (button != null) { return button; }
+            if (button != null) { onEdt(() -> { assertUiText(); return null; }); return button; }
             Thread.sleep(20);
         }
         throw new AssertionError("Timed out waiting for a button");
@@ -233,7 +375,7 @@ public final class SwingSmoke {
         List<Component> found = new ArrayList<>();
         for (Window window : Window.getWindows()) {
             if (window.isShowing() && (window instanceof JFrame frame && frame.getTitle().equals("JavaDungeon")
-                    || window instanceof JDialog dialog && dialog.getTitle().equals("Run history"))) {
+                    || window instanceof JDialog dialog && (dialog.getTitle().equals("Run history") || dialog.getTitle().equals("Whole deck")))) {
                 collect(window, found);
             }
         }
