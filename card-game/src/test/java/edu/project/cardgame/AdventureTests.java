@@ -39,7 +39,7 @@ public final class AdventureTests {
         test("Weak duration stacks and defensive turns count", AdventureTests::weakRefresh);
         test("Boss intents and heavy attack follow Weak duration", AdventureTests::weakBoss);
         test("Hydra alternates multi-hit attacks and stacking fortification", AdventureTests::hydraPattern);
-        test("Hydra loses one head per 50 HP of damage after block", AdventureTests::hydraHeads);
+        test("Hydra loses one head per 40 HP of damage after block", AdventureTests::hydraHeads);
         test("Hydra rejects Poison and Weak while taking attack damage", AdventureTests::hydraImmunity);
         test("Slimes alternate heavy attacks and stack Weak duration", AdventureTests::slimeWeak);
         test("Lethal area damage spawns two fresh, targetable slimes", AdventureTests::slimeAreaSplit);
@@ -240,8 +240,8 @@ public final class AdventureTests {
         CombatRoom room = (CombatRoom) new RoomFactory(new Random(0)).create(RoomType.BOSS);
         Enemy hydra = room.getEnemies().get(0);
         Player p = new Player("Tester", 300, 3, new Deck(List.of(), new Random(1)));
-        check(hydra instanceof Hydra && hydra.getHp() == 450, "Boss room contains the full-health Hydra");
-        for (int bite : List.of(3, 8, 13)) {
+        check(hydra instanceof Hydra && hydra.getHp() == 360, "Boss room contains the full-health Hydra");
+        for (int bite : List.of(1, 4, 7)) {
             hydra.onTurnStart();
             p.addBlock(4);
             int hp = p.getHp();
@@ -250,6 +250,7 @@ public final class AdventureTests {
             check(p.getHp() == hp - bite * 9 + 4 && p.getBlock() == 0, "Nine bites consume block");
             hydra.onTurnStart();
             hp = p.getHp();
+            check(hydra.getIntent().contains("20 block and +3 damage"), "Intent previews fortification");
             hydra.takeTurn(p);
             check(hydra.getBlock() == 20 && p.getHp() == hp, "Fortification grants block without attacking");
         }
@@ -259,16 +260,16 @@ public final class AdventureTests {
         Hydra hydra = new Hydra();
         Player p = player(List.of());
         hydra.addBlock(20);
-        hydra.takeDamage(69);
-        check(hydra.getHp() == 401 && hydra.getIntent().contains("3 x 9"), "Block absorbs 20");
+        hydra.takeDamage(59);
+        check(hydra.getHp() == 321 && hydra.getIntent().contains("1 x 9"), "Block absorbs 20");
         hydra.takeDamage(1);
-        check(hydra.getIntent().contains("3 x 8"), "First head drops at exactly 400 HP");
+        check(hydra.getIntent().contains("1 x 8"), "First head drops at exactly 320 HP");
         hydra.takeDamage(1);
         hydra.takeTurn(p);
-        check(p.getHp() == 6, "At 399 HP the Hydra hits eight times for three");
-        hydra.takeDamage(398);
+        check(p.getHp() == 22, "At 319 HP the Hydra hits eight times for one");
+        hydra.takeDamage(318);
         hydra.takeTurn(p);
-        check(hydra.getIntent().contains("8 x 1"), "Crossing multiple thresholds leaves one head at 1 HP");
+        check(hydra.getIntent().contains("4 x 1"), "Crossing multiple thresholds leaves one head at 1 HP");
     }
 
     private static void hydraImmunity() {
@@ -277,9 +278,9 @@ public final class AdventureTests {
         new PoisonCard("Poison", 1, 3, 3).applyEffect(p, hydra);
         new WeakAttackCard().applyEffect(p, hydra);
         hydra.onTurnStart();
-        check(hydra.getHp() == 447 && hydra.getStatusDescriptions().isEmpty(), "Jab hits, both debuffs rejected");
+        check(hydra.getHp() == 357 && hydra.getStatusDescriptions().isEmpty(), "Jab hits, both debuffs rejected");
         hydra.takeTurn(p);
-        check(p.getHp() == 3, "Immune bites deal full damage");
+        check(p.getHp() == 21, "Immune bites deal full damage");
     }
 
     private static void slimeWeak() {

@@ -13,7 +13,7 @@
 <rect x="581" y="151" width="618" height="45" fill="#E8F0FE" stroke="none"/>
 <line x1="580" y1="195" x2="1200" y2="195" stroke="#9eacc0" stroke-width="1"/>
 <text x="594" y="180" font-family="Consolas,monospace" font-size="19" font-weight="bold" font-style="normal" fill="#203047">GameController</text>
-<text x="594" y="222" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} STARTING_STRIKE_DAMAGE: int = 50</text>
+<text x="594" y="222" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- {static, final} STARTING_STRIKE_DAMAGE: int = 6</text>
 <text x="594" y="245" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- view: GameView {final}</text>
 <text x="594" y="268" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- random: Random {final}</text>
 <text x="594" y="291" font-family="Consolas,monospace" font-size="16" font-weight="normal" font-style="normal" fill="#203047">- completedRun: Consumer&lt;RunSummary&gt; {final}</text>

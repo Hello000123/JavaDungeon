@@ -163,8 +163,7 @@ choice the next menu is route selection.
 STARTING PLAYER, ENEMIES AND CARDS
 Player: 60 maximum/current HP, 3 maximum/current MP.
 Starting deck: 6 Strike, 4 Defend, 1 Empower and 1 Poison (12 cards total).
-    Strike  - 1 MP, 50 damage to one enemy (temporary playtest value; restore
-              STARTING_STRIKE_DAMAGE in GameController.java to 6 after testing).
+    Strike  - 1 MP, 6 damage to one enemy.
     Defend  - 1 MP, 5 block.
     Empower - 1 MP, double the next attack in this fight.
     Poison  - 1 MP, 3 direct damage at enemy turn start for 3 enemy turns.
@@ -191,11 +190,11 @@ Alternative normal fight:
     Children are targetable immediately. An area attack hits only its original
     targets; children spawned by poison act starting with the next enemy phase.
 Boss fight:
-    Hydra: 450 HP, nine heads, immune to all debuffs including Weak and Poison.
-    On odd turns each remaining head bites once, starting at 3 damage per hit.
-    On even turns it gains 20 block and increases future bite damage by 5.
-    Each 50 HP of damage permanently removes one head. Blocked damage does
-    not count. At 400 HP it has eight heads; at 50 HP it has one.
+    Hydra: 360 HP, nine heads, immune to all debuffs including Weak and Poison.
+    On odd turns each remaining head bites once, starting at 1 damage per hit.
+    On even turns it gains 20 block and increases future bite damage by 3.
+    Each 40 HP of damage permanently removes one head. Blocked damage does
+    not count. At 320 HP it has eight heads; at 40 HP it has one.
 
 TURN LOOP
 At player turn start, unused block remains, status start hooks run, MP refills to its
